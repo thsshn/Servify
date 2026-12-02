@@ -1646,96 +1646,160 @@ async function resumeMyListing(id) {
 }
 
 // ════════════════════════════════════
-// TRIAL BANNER — uses auth created_at (tamper-proof, not localStorage)
+// PLAN & BILLING (2026-12-02) — the server decides the plan state (billing function + profiles row);
+// nothing here can be changed from the browser.
 // ════════════════════════════════════
-function setupTrialBanner() {
-  // Never show for admins
-  if (isAdmin(currentUser)) {
-    document.getElementById('trial-banner-wrap').style.display = 'none';
-    return;
-  }
-  // Only show for providers
-  if (currentUserRole !== 'provider') {
-    document.getElementById('trial-banner-wrap').style.display = 'none';
-    return;
-  }
-  const TRIAL_DAYS = 30;
-  // Use Supabase auth account creation date — cannot be manipulated by user
-  const signupDate = currentUser?.created_at;
-  if (!signupDate) return;
+const SERVIFY_WA = '601136181913';
+let _billing = null;
+function fmtMY(iso) { return new Date(iso).toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }); }
 
-  const start = new Date(signupDate);
-  const now = new Date();
-  const daysElapsed = Math.floor((now - start) / (1000*60*60*24));
-  const daysLeft = TRIAL_DAYS - daysElapsed;
-  const pct = Math.max(0, Math.min(100, (daysLeft/TRIAL_DAYS)*100));
+async function fetchBilling() {
+  try {
+    const r = await db.functions.invoke('billing', { body: { action: 'status' } });
+    if (r && r.data && !r.error && r.data.status) return r.data;
+  } catch (e) { console.warn('[billing] status', e?.message); }
+  const { data: p } = await db.from('profiles')
+    .select('subscription_status, trial_started_at, current_period_end, auto_renew, gateway_subscription_id')
+    .eq('id', currentUser.id).single();
+  if (!p) return null;
+  return {
+    status: p.subscription_status,
+    trial_end: p.trial_started_at ? new Date(new Date(p.trial_started_at).getTime() + 30 * 864e5).toISOString() : null,
+    current_period_end: p.current_period_end, auto_renew: p.auto_renew !== false,
+    has_card: !!p.gateway_subscription_id, online_available: false, price: 'RM29/month',
+  };
+}
 
+function planState(b) {
+  const now = Date.now();
+  const trialLeft = b.trial_end ? Math.ceil((new Date(b.trial_end) - now) / 864e5) : 0;
+  if (b.status === 'active' && b.current_period_end && new Date(b.current_period_end) > now)
+    return { kind: 'active', until: b.current_period_end, daysLeft: Math.ceil((new Date(b.current_period_end) - now) / 864e5) };
+  if (b.status === 'past_due') return { kind: 'past_due', until: b.current_period_end };
+  if ((b.status === 'trial' || b.status === 'pending_payment') && trialLeft > 0) return { kind: 'trial', daysLeft: trialLeft, until: b.trial_end };
+  return { kind: 'ended' };
+}
+
+async function setupTrialBanner() {
   const wrap = document.getElementById('trial-banner-wrap');
-  wrap.style.display = '';
+  if (isAdmin(currentUser) || currentUserRole !== 'provider') { wrap.style.display = 'none'; return; }
+  _billing = await fetchBilling();
+  if (!_billing) return;
+  renderTrialBanner();
+  renderBillingPage();
+  if (location.hash === '#billing') goTo('subscription');
+}
 
-  if (daysLeft <= 0) {
-    wrap.innerHTML = `
-      <div class="trial-card expired">
-        <div class="trial-icon">⚠️</div>
-        <div style="flex:1">
-          <div class="trial-title">Your listing is paused</div>
-          <div class="trial-sub">Your free trial has ended. Your listing is currently hidden from customers. Online payment is temporarily paused — message us on WhatsApp and we'll reactivate it manually.</div>
-          <a href="https://wa.me/601136181913?text=Hi%2C%20I%27d%20like%20to%20reactivate%20my%20Servify%20Pro%20subscription%20(RM29%2Fmonth)." target="_blank" class="btn btn-danger" style="margin-right:8px;text-decoration:none">💬 Reactivate via WhatsApp →</a>
-        </div>
-      </div>`;
-  } else if (daysLeft <= 7) {
-    wrap.innerHTML = `
-      <div class="trial-card warning">
-        <div class="trial-icon">⏳</div>
-        <div style="flex:1">
-          <div class="trial-title">${daysLeft} day${daysLeft===1?'':'s'} left on your free trial</div>
-          <div class="trial-sub">After your trial ends, subscribe for RM 29/month to keep your listings live. Online payment is temporarily paused — message us on WhatsApp to set it up manually.</div>
-          <div class="trial-bar-wrap"><div class="trial-bar" style="width:${pct}%;background:var(--warning)"></div></div>
-          <a href="https://wa.me/601136181913?text=Hi%2C%20I%27d%20like%20to%20subscribe%20to%20Servify%20Pro%20early%20(RM29%2Fmonth)." target="_blank" class="btn btn-accent" style="text-decoration:none">💬 Subscribe via WhatsApp →</a>
-        </div>
-      </div>`;
+function renderTrialBanner() {
+  const wrap = document.getElementById('trial-banner-wrap');
+  const b = _billing, s = planState(b);
+  const autoOn = b.has_card && b.auto_renew;
+  const go = `<button class="btn btn-accent" onclick="goTo('subscription')">`;
+  let html = '';
+  if (s.kind === 'ended') {
+    html = `<div class="trial-card expired"><div class="trial-icon">⚠️</div><div style="flex:1">
+      <div class="trial-title">Your listings are paused</div>
+      <div class="trial-sub">Your trial or plan has ended, so customers can't see your listings. Renew for ${sanitize(b.price)} to go live again.</div>
+      ${go}Renew now →</button></div></div>`;
+  } else if (s.kind === 'past_due') {
+    html = `<div class="trial-card expired"><div class="trial-icon">💳</div><div style="flex:1">
+      <div class="trial-title">Your last payment didn't go through</div>
+      <div class="trial-sub">Update your card within 3 days to keep your listings live.</div>
+      ${go}Fix payment →</button></div></div>`;
+  } else if (s.kind === 'trial') {
+    const pct = Math.max(0, Math.min(100, (s.daysLeft / 30) * 100));
+    const warn = s.daysLeft <= 7 && !autoOn;
+    html = `<div class="trial-card ${warn ? 'warning' : ''}"><div class="trial-icon">${warn ? '⏳' : '🎉'}</div><div style="flex:1">
+      <div class="trial-title">${s.daysLeft} day${s.daysLeft === 1 ? '' : 's'} left on your free trial</div>
+      <div class="trial-sub">${autoOn ? `Auto-renew is on: ${sanitize(b.price)} will be charged on ${fmtMY(s.until)}, then monthly until you turn it off.` : `After ${fmtMY(s.until)}, continue for ${sanitize(b.price)} to keep your listings live.`}</div>
+      <div class="trial-bar-wrap"><div class="trial-bar" style="width:${pct}%${warn ? ';background:var(--warning)' : ''}"></div></div>
+      ${warn ? `${go}Keep my listings live →</button>` : ''}</div></div>`;
+  } else if (s.kind === 'active' && !autoOn && s.daysLeft <= 7) {
+    html = `<div class="trial-card warning"><div class="trial-icon">⏳</div><div style="flex:1">
+      <div class="trial-title">Your plan ends on ${fmtMY(s.until)}</div>
+      <div class="trial-sub">Renew before then so your listings stay live.</div>
+      ${go}Renew →</button></div></div>`;
+  }
+  wrap.innerHTML = html;
+  wrap.style.display = html ? '' : 'none';
+}
+
+function renderBillingPage() {
+  const b = _billing, s = planState(b);
+  const autoOn = b.has_card && b.auto_renew;
+  const pill = {
+    trial: ['#f0fdf4', '#bbf7d0', 'var(--success)', '✅ Free trial'],
+    active: ['#f0fdf4', '#bbf7d0', 'var(--success)', '✅ Active'],
+    past_due: ['#fffbeb', '#fde68a', 'var(--warning)', '⚠️ Payment failed'],
+    ended: ['#fef2f2', '#fecaca', 'var(--danger)', '⏸ Paused, not renewed'],
+  }[s.kind];
+  const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.875rem"><span style="color:var(--muted)">${k}</span><span style="font-weight:600;text-align:right">${v}</span></div>`;
+  const dateLabel = s.kind === 'trial' ? 'Trial ends' : s.kind === 'ended' ? 'Status' : autoOn ? 'Next charge' : 'Paid until';
+  const dateVal = s.kind === 'ended' ? 'Listings hidden' : s.until ? fmtMY(s.until) : '—';
+  const wa = `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I\'d like to pay RM29 for my Servify plan (' + (currentUser?.email || '') + ').')}`;
+
+  let actions = '';
+  if (b.online_available) {
+    if (!b.has_card) {
+      const firstCharge = (s.kind === 'trial' || s.kind === 'active') && s.until ? fmtMY(s.until) : 'today';
+      actions = `<button id="billing-start-btn" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;font-weight:700" onclick="billingAction('start')">💳 Set up auto-renew →</button>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:10px;line-height:1.5">Your card is charged ${sanitize(b.price)} starting <strong>${firstCharge}</strong>, then every month <strong>until you turn auto-renew off</strong>. Turn it off here any time; your listings stay live until the end of the month you've paid for.</p>`;
+    } else {
+      actions = `${autoOn
+          ? `<button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="billingAction('cancel')">Turn off auto-renew</button>`
+          : `<button class="btn btn-accent" style="width:100%;justify-content:center" onclick="billingAction('resume')">Turn auto-renew back on</button>`}
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:10px" onclick="billingAction('manage')">Manage card &amp; invoices</button>`;
+    }
   } else {
-    wrap.innerHTML = `
-      <div class="trial-card">
-        <div class="trial-icon">🎉</div>
-        <div style="flex:1">
-          <div class="trial-title">Free trial active — ${daysLeft} days remaining</div>
-          <div class="trial-sub">After 30 days, continue for just RM 29/month to keep your listings live.</div>
-          <div class="trial-bar-wrap"><div class="trial-bar" style="width:${pct}%"></div></div>
-        </div>
-      </div>`;
+    actions = `<div style="background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;font-size:0.82rem;color:var(--muted);line-height:1.5">
+        <strong style="color:var(--ink)">Auto-renew by card is launching soon.</strong> For now, pay ${sanitize(b.price)} by DuitNow or bank transfer and we'll add 30 days to your plan within 1 working day.</div>
+      <a href="${wa}" target="_blank" rel="noopener" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;font-weight:700;text-decoration:none">💬 Pay RM29 via WhatsApp →</a>`;
   }
 
-  // Subscription page
   document.getElementById('subscription-content').innerHTML = `
     <div class="grid2">
-      <div class="card">
-        <div class="card-title" style="margin-bottom:16px">Current Plan</div>
-        ${daysLeft > 0 ? `
-          <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:16px;margin-bottom:16px">
-            <div style="font-weight:700;color:var(--success);margin-bottom:4px">✅ Free Trial Active</div>
-            <div style="font-size:0.85rem;color:var(--muted)">${daysLeft} days remaining out of 30</div>
-          </div>` : `
-          <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:16px;margin-bottom:16px">
-            <div style="font-weight:700;color:var(--danger);margin-bottom:4px">❌ Trial Expired</div>
-            <div style="font-size:0.85rem;color:var(--muted)">Your listings are currently frozen</div>
-          </div>`}
-        <div style="font-size:0.875rem;color:var(--muted);margin-bottom:20px">After your trial, continue for <strong style="color:var(--ink)">RM 29/month</strong>. Cancel anytime.</div>
-        <div style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:16px;margin-bottom:16px">
-          <div style="font-weight:700;color:var(--danger);margin-bottom:4px">🔧 Online payment temporarily paused</div>
-          <div style="font-size:0.82rem;color:var(--muted)">We're switching payment providers. Message us on WhatsApp and we'll arrange your subscription manually in the meantime.</div>
-        </div>
-        <a href="https://wa.me/601136181913?text=Hi%2C%20I%27d%20like%20to%20subscribe%20to%20Servify%20Pro%20(RM29%2Fmonth)." target="_blank" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;font-size:1rem;font-weight:700;text-decoration:none">
-          💬 Subscribe via WhatsApp →
-        </a>
+      <div class="card" id="billing">
+        <div class="card-title" style="margin-bottom:16px">Your plan</div>
+        <div style="background:${pill[0]};border:1.5px solid ${pill[1]};border-radius:12px;padding:12px 16px;margin-bottom:8px;font-weight:700;color:${pill[2]}">${pill[3]}</div>
+        ${row('Plan', 'Servify Provider · ' + sanitize(b.price))}
+        ${row(dateLabel, dateVal)}
+        ${b.online_available ? row('Auto-renew', autoOn ? '<span style="color:var(--success)">On</span>' : 'Off') : ''}
+        <div style="margin-top:18px">${actions}</div>
       </div>
       <div class="card">
-        <div class="card-title" style="margin-bottom:16px">What\'s included</div>
+        <div class="card-title" style="margin-bottom:16px">What's included</div>
         <div style="display:flex;flex-direction:column;gap:10px;font-size:0.875rem">
-          ${['Unlimited service listings','Priority search placement','Customer enquiries','Verified provider badge','Analytics & booking stats','Dedicated support'].map(f=>`<div style="display:flex;align-items:center;gap:8px"><span style="color:var(--success)">✓</span>${f}</div>`).join('')}
+          ${['Unlimited service listings', 'Your own public profile page', 'Customer enquiries & WhatsApp contact', 'Verified badge after your ID check', 'Views & enquiry stats in your dashboard', '0% commission on your jobs'].map(f => `<div style="display:flex;align-items:center;gap:8px"><span style="color:var(--success)">✓</span>${f}</div>`).join('')}
         </div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:18px;line-height:1.5">Cancel any time by turning off auto-renew. We email you 3 days before every renewal. See our <a href="refund-policy.html" target="_blank">Refund Policy</a> and <a href="terms.html" target="_blank">Terms</a>.</p>
       </div>
     </div>`;
+}
+
+async function billingAction(action) {
+  if (action === 'cancel') {
+    const until = _billing?.current_period_end || _billing?.trial_end;
+    const ok = await _customConfirm({
+      title: 'Turn off auto-renew?',
+      body: `You won't be charged again. Your listings stay live until ${until ? fmtMY(until) : 'the end of your current month'}, then they're paused.`,
+      confirmLabel: 'Turn off', confirmClass: 'btn-danger', requireTyped: null,
+    });
+    if (!ok) return;
+  }
+  const btn = document.getElementById('billing-start-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Opening secure checkout…'; }
+  try {
+    const { data, error } = await db.functions.invoke('billing', { body: { action } });
+    if (error || data?.error) throw new Error(data?.error || error.message);
+    if (data?.available === false) { showToast('error', 'Online payment isn\'t switched on yet. Please pay via WhatsApp for now.'); return; }
+    if (data?.url) { window.location.href = data.url; return; }
+    showToast('success', action === 'cancel' ? 'Auto-renew is off. You won\'t be charged again.' : 'Auto-renew is back on.');
+    _billing = await fetchBilling(); renderTrialBanner(); renderBillingPage();
+  } catch (e) {
+    showToast('error', e.message || 'Something went wrong. Please try again.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💳 Set up auto-renew →'; }
+  }
 }
 
 // ════════════════════════════════════
