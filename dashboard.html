@@ -21,7 +21,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 // ── Supabase public config ──
 // Anon key is safe client-side — protect data via RLS policies in Supabase dashboard.
@@ -42,7 +42,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON, {
   --cream: #ede9df;
   --accent: #e8521a;
   --accent2: #2d5be3;
-  --muted: #7a7570;
+  --muted: #6b6560;
   --card: #ffffff;
   --border: #e2ddd5;
   --success: #1a9e5c;
@@ -209,6 +209,7 @@ textarea.form-control{resize:vertical;min-height:80px}
 .loading-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;color:var(--accent)}
 .loading-spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+:focus-visible{outline:3px solid #c2410c !important;outline-offset:2px}
 </style>
 <script>
 // ═══════════════════════════════════════════════════════
@@ -533,6 +534,9 @@ SessionGuard.init();
           </div>
         </div>
       </div>
+
+      <!-- IC verification banner (provider only) -->
+      <div id="kyc-banner-wrap" style="display:none;margin-bottom:16px"></div>
 
       <!-- Trial banner (provider only) -->
       <div id="trial-banner-wrap" style="display:none"></div>
@@ -914,7 +918,7 @@ SessionGuard.init();
         <div style="max-width:400px">
           <div class="form-group">
             <label for="new-pw">New Password</label>
-            <input class="form-control" type="password" id="new-pw" placeholder="Min. 8 characters"/>
+            <input class="form-control" type="password" id="new-pw" placeholder="8+ chars, A-Z, a-z, 0-9"/>
           </div>
           <div class="form-group">
             <label for="new-pw-confirm">Confirm New Password</label>
@@ -1029,218 +1033,11 @@ SessionGuard.init();
 
     <!-- ══════════ ADMIN PANEL ══════════ -->
     <div class="page" id="page-admin">
-      <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:20px">
-        <div>
-          <div class="page-title">🛡️ Admin Panel</div>
-          <div class="page-sub">Manage listings, users, and platform activity</div>
-        </div>
-        <button class="btn btn-ghost btn-sm" onclick="adminRefreshAll()">🔄 Refresh</button>
+      <div class="card" style="max-width:560px">
+        <div class="page-title">🛡️ Admin</div>
+        <p class="page-sub" style="margin:6px 0 16px">All admin tools (review queue, IC verification, users, reports, billing) are in the Admin Console.</p>
+        <a href="admin.html" class="btn btn-accent" style="text-decoration:none">Open Admin Console →</a>
       </div>
-
-      <!-- Admin Stats Row -->
-      <div class="stats-grid" style="margin-bottom:24px">
-        <div class="stat-card" style="cursor:pointer" onclick="switchAdminTab('listings')">
-          <div class="stat-card-icon">📋</div>
-          <div class="stat-card-val" id="admin-stat-total">—</div>
-          <div class="stat-card-label">Total Listings</div>
-        </div>
-        <div class="stat-card" style="cursor:pointer;border-color:#fcd5c4" onclick="switchAdminTab('listings');filterAdminListings('pending',document.getElementById('ltab-pending'))">
-          <div class="stat-card-icon">⏳</div>
-          <div class="stat-card-val" id="admin-stat-pending" style="color:var(--accent)">—</div>
-          <div class="stat-card-label">Pending Review</div>
-        </div>
-        <div class="stat-card" style="cursor:pointer" onclick="switchAdminTab('users')">
-          <div class="stat-card-icon">👥</div>
-          <div class="stat-card-val" id="admin-stat-users">—</div>
-          <div class="stat-card-label">Total Users</div>
-        </div>
-        <div class="stat-card" style="cursor:pointer;border-color:#fecaca" onclick="switchAdminTab('users');filterAdminUsers('banned',document.getElementById('utab-banned'))">
-          <div class="stat-card-icon">🚫</div>
-          <div class="stat-card-val" id="admin-stat-banned" style="color:var(--danger)">—</div>
-          <div class="stat-card-label">Banned Users</div>
-        </div>
-      </div>
-
-      <!-- Admin Section Tabs -->
-      <div style="display:flex;gap:4px;margin-bottom:20px;background:var(--cream);padding:4px;border-radius:10px;width:fit-content;flex-wrap:wrap" role="tablist" aria-label="Admin sections">
-        <button class="admin-section-tab active" id="atab-listings" onclick="switchAdminTab('listings')" role="tab" aria-selected="true">📋 Listings</button>
-        <button class="admin-section-tab" id="atab-users" onclick="switchAdminTab('users')" role="tab" aria-selected="false">👥 Users</button>
-        <button class="admin-section-tab" id="atab-logs" onclick="switchAdminTab('logs')" role="tab" aria-selected="false">📜 Activity Log</button>
-        <button class="admin-section-tab" id="atab-settings" onclick="switchAdminTab('settings')" role="tab" aria-selected="false">⚙️ Settings</button>
-        <button class="admin-section-tab" id="atab-trials" onclick="switchAdminTab('trials')" role="tab" aria-selected="false">⏳ Trials <span id="trials-badge" style="background:#e8521a;color:white;border-radius:999px;padding:1px 7px;font-size:0.72rem;margin-left:4px;display:none">!</span></button>
-        <button class="admin-section-tab" id="atab-auditlog" onclick="switchAdminTab('auditlog')" role="tab" aria-selected="false">🧾 Audit Log</button>
-        <button class="admin-section-tab" id="atab-reports" onclick="switchAdminTab('reports')" role="tab" aria-selected="false">🚩 Reports</button>
-      </div>
-
-      <!-- ── TAB: LISTINGS ── -->
-      <div id="admin-tab-listings">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-          <div style="display:flex;gap:6px;flex-wrap:wrap" role="tablist" aria-label="Filter listings by status">
-            <button class="admin-tab active" id="ltab-all"      onclick="filterAdminListings('all',this)" role="tab" aria-selected="true">All</button>
-            <button class="admin-tab"        id="ltab-pending"  onclick="filterAdminListings('pending',this)" role="tab" aria-selected="false">⏳ Pending</button>
-            <button class="admin-tab"        id="ltab-active"   onclick="filterAdminListings('active',this)" role="tab" aria-selected="false">✅ Active</button>
-            <button class="admin-tab"        id="ltab-rejected" onclick="filterAdminListings('rejected',this)" role="tab" aria-selected="false">❌ Rejected</button>
-            <button class="admin-tab"        id="ltab-suspended" onclick="filterAdminListings('suspended',this)" role="tab" aria-selected="false">🔒 Suspended</button>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input class="form-control" id="admin-search" aria-label="Search listings" placeholder="🔍 Search listings…" oninput="searchAdminListings()" style="width:200px;padding:8px 12px;font-size:0.82rem"/>
-            <button class="btn btn-ghost btn-sm" onclick="exportAdminListingsCSV()">⬇️ Export CSV</button>
-            <button class="btn btn-success btn-sm" onclick="approveAllPending()">✅ Approve All Pending</button>
-          </div>
-        </div>
-        <div class="card" style="padding:0;overflow:hidden">
-          <div id="admin-listings-container">
-            <div class="empty-state" style="padding:40px">
-              <div class="empty-icon">⏳</div>
-              <div class="empty-title">Loading listings...</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── TAB: USERS ── -->
-      <div id="admin-tab-users" style="display:none">
-        <div style="background:#fff8f5;border:1.5px solid #fcd5c4;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.82rem;color:var(--muted)">
-          ℹ️ Banning a user immediately signs them out, blocks login, and suspends their listings — unbanning restores login access and returns their listings to Pending for re-review.
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-          <div style="display:flex;gap:6px;flex-wrap:wrap" role="tablist" aria-label="Filter users">
-            <button class="admin-tab active" id="utab-all"      onclick="filterAdminUsers('all',this)" role="tab" aria-selected="true">All</button>
-            <button class="admin-tab"        id="utab-provider" onclick="filterAdminUsers('provider',this)" role="tab" aria-selected="false">🏪 Providers</button>
-            <button class="admin-tab"        id="utab-seeker"   onclick="filterAdminUsers('seeker',this)" role="tab" aria-selected="false">🔍 Seekers</button>
-            <button class="admin-tab"        id="utab-banned"   onclick="filterAdminUsers('banned',this)" role="tab" aria-selected="false">🚫 Banned</button>
-          </div>
-          <div style="display:flex;gap:8px">
-            <input class="form-control" id="user-search" aria-label="Search users by name or email" placeholder="🔍 Search by name or email…" oninput="searchAdminUsers()" style="width:220px;padding:8px 12px;font-size:0.82rem"/>
-            <button class="btn btn-ghost btn-sm" onclick="exportAdminUsersCSV()">⬇️ Export CSV</button>
-          </div>
-        </div>
-        <div class="card" style="padding:0;overflow:hidden">
-          <div id="admin-users-container">
-            <div class="empty-state" style="padding:40px">
-              <div class="empty-icon">👥</div>
-              <div class="empty-title">Loading users…</div>
-              <div class="empty-sub">Connecting to admin-users Edge Function</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── TAB: ACTIVITY LOG ── -->
-      <div id="admin-tab-logs" style="display:none">
-        <div class="card" style="margin-bottom:16px">
-          <div class="card-header">
-            <div class="card-title">📋 Recent Listing Activity</div>
-            <button class="btn btn-ghost btn-sm" onclick="loadActivityLog()">🔄 Refresh</button>
-          </div>
-          <input class="form-control" id="log-search" aria-label="Filter listing activity" placeholder="🔍 Filter by title, provider or category…" oninput="searchActivityLog()" style="margin:0 16px 12px;width:calc(100% - 32px);padding:8px 12px;font-size:0.82rem"/>
-          <div id="admin-log-container">
-            <div class="empty-state" style="padding:24px"><div class="empty-icon">⏳</div><div class="empty-title">Loading…</div></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">📩 Recent Contact Enquiries</div>
-          </div>
-          <input class="form-control" id="enquiries-search" aria-label="Filter contact enquiries" placeholder="🔍 Filter by name, email or subject…" oninput="searchEnquiries()" style="margin:0 16px 12px;width:calc(100% - 32px);padding:8px 12px;font-size:0.82rem"/>
-          <div id="admin-enquiries-container">
-            <div class="empty-state" style="padding:24px"><div class="empty-icon">📩</div><div class="empty-title">Loading…</div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── TAB: SETTINGS ── -->
-      <div id="admin-tab-settings" style="display:none">
-        <div class="grid2" style="margin-bottom:20px">
-          <div class="card">
-            <div class="card-title" style="margin-bottom:16px">🌐 Platform Info</div>
-            <div style="display:flex;flex-direction:column;gap:0;font-size:0.875rem">
-              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Platform</span><span style="font-weight:600">Servify</span></div>
-              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Supabase Project</span><span style="font-weight:600;font-size:0.75rem;color:var(--muted)">cdxxltgowjlfbhcqjqkr</span></div>
-              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">Admin Email</span><span style="font-weight:600">servify.my@gmail.com</span></div>
-              <div style="display:flex;justify-content:space-between;padding:10px 0"><span style="color:var(--muted)">Trial Length</span><span style="font-weight:600">30 days free</span></div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-title" style="margin-bottom:16px">🔗 Quick Links</div>
-            <div style="display:flex;flex-direction:column;gap:10px">
-              <a href="https://supabase.com/dashboard/project/cdxxltgowjlfbhcqjqkr" target="_blank" rel="noopener" class="btn btn-ghost" style="justify-content:flex-start;font-size:0.82rem">🗄️ Supabase Dashboard →</a>
-              <a href="https://supabase.com/dashboard/project/cdxxltgowjlfbhcqjqkr/auth/users" target="_blank" rel="noopener" class="btn btn-ghost" style="justify-content:flex-start;font-size:0.82rem">👤 Auth Users →</a>
-              <a href="https://supabase.com/dashboard/project/cdxxltgowjlfbhcqjqkr/editor" target="_blank" rel="noopener" class="btn btn-ghost" style="justify-content:flex-start;font-size:0.82rem">🛠️ SQL Editor →</a>
-              <a href="https://supabase.com/dashboard/project/cdxxltgowjlfbhcqjqkr/functions" target="_blank" rel="noopener" class="btn btn-ghost" style="justify-content:flex-start;font-size:0.82rem">⚡ Edge Functions →</a>
-            </div>
-          </div>
-        </div>
-        <!-- Admin-only: hidden for moderators via initAdminPanel (bulk email
-             is 403'd server-side for non-admins). -->
-        <div class="card" id="admin-bulk-email-card" style="margin-bottom:20px;max-width:560px">
-          <div class="card-title" style="margin-bottom:16px">📣 Announce to Everyone</div>
-          <div class="form-group">
-            <label for="bulk-email-audience">Audience</label>
-            <select class="form-control" id="bulk-email-audience">
-              <option value="providers">Providers</option>
-              <option value="seekers">Seekers</option>
-              <option value="all">All Users</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="bulk-email-subject">Subject</label>
-            <input class="form-control" id="bulk-email-subject" placeholder="e.g. Upcoming platform maintenance"/>
-          </div>
-          <div class="form-group">
-            <label for="bulk-email-message">Message</label>
-            <textarea class="form-control" id="bulk-email-message" rows="5" placeholder="Write your announcement…"></textarea>
-          </div>
-          <button class="btn btn-accent" id="bulk-email-send-btn" onclick="sendBulkEmail()">📤 Send Announcement</button>
-        </div>
-
-        <div class="card" style="border-color:#fecaca">
-          <div class="card-title" style="color:var(--danger);margin-bottom:8px">⚠️ Danger Zone</div>
-          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px">These actions affect the entire platform. Irreversible.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn btn-danger btn-sm" onclick="adminRejectAllPending()">❌ Reject All Pending</button>
-          </div>
-        </div>
-      </div>
-
-
-      <!-- ── TAB: TRIALS ── -->
-      <div id="admin-tab-trials" style="display:none">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-          <div style="font-weight:600;font-size:1rem">Provider Trial Tracker</div>
-          <button class="btn btn-ghost btn-sm" onclick="loadTrialTracker()">🔄 Refresh</button>
-        </div>
-        <div id="trial-tracker-content">
-          <div style="color:var(--muted);font-size:0.875rem">Loading…</div>
-        </div>
-      </div>
-
-      <!-- ── TAB: AUDIT LOG ── -->
-      <div id="admin-tab-auditlog" style="display:none">
-        <div class="card" style="margin-bottom:0">
-          <div class="card-header">
-            <div class="card-title">🧾 Audit Log</div>
-            <button class="btn btn-ghost btn-sm" onclick="loadAuditLog()">🔄 Refresh</button>
-          </div>
-          <div id="admin-auditlog-container">
-            <div class="empty-state" style="padding:24px"><div class="empty-icon">⏳</div><div class="empty-title">Loading…</div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── TAB: REPORTS ── -->
-      <div id="admin-tab-reports" style="display:none">
-        <div class="card" style="margin-bottom:0">
-          <div class="card-header">
-            <div class="card-title">🚩 Reports</div>
-            <button class="btn btn-ghost btn-sm" onclick="loadReports()">🔄 Refresh</button>
-          </div>
-          <div id="admin-reports-container">
-            <div class="empty-state" style="padding:24px"><div class="empty-icon">⏳</div><div class="empty-title">Loading…</div></div>
-          </div>
-        </div>
-      </div>
-
     </div><!-- end page-admin -->
 
   </main>
@@ -1416,6 +1213,27 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
 });
 
+// IC (MyKad) verification status: listings can't go live until this is approved
+async function loadKycBanner(uid) {
+  const wrap = document.getElementById('kyc-banner-wrap');
+  if (!wrap) return;
+  const { data } = await db.from('provider_verifications').select('status,reject_reason').eq('user_id', uid).order('created_at', { ascending: false }).limit(1);
+  const v = data && data[0];
+  const box = (bg, border, color, html) => `<div style="background:${bg};border:1px solid ${border};color:${color};border-radius:12px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">${html}</div>`;
+  const btn = (t) => `<a href="verify-identity.html" class="btn btn-accent" style="margin-left:auto;text-decoration:none">${t}</a>`;
+  if (!v) {
+    wrap.innerHTML = box('#fdeee6', '#f6cdb8', '#7a2c0c', `<div style="flex:1;min-width:220px"><strong>🪪 Verify your identity to go live</strong><div style="font-size:0.88rem;margin-top:2px">Servify checks every provider's MyKad. Your listings stay hidden until you're verified. It takes about 2 minutes.</div></div>${btn('Verify now')}`);
+  } else if (v.status === 'pending') {
+    wrap.innerHTML = box('#fdf3e1', '#f1dcb3', '#6b4a10', `<div style="flex:1"><strong>⏳ IC verification under review</strong><div style="font-size:0.88rem;margin-top:2px">We'll check it within 1 working day. Your listings go live once you're approved.</div></div>`);
+  } else if (v.status === 'rejected') {
+    const reason = document.createElement('span'); reason.textContent = v.reject_reason || 'Details could not be confirmed';
+    wrap.innerHTML = box('#fdeaea', '#f1cccc', '#7a1f1f', `<div style="flex:1;min-width:220px"><strong>❌ IC verification not approved</strong><div style="font-size:0.88rem;margin-top:2px">Reason: ${reason.innerHTML}</div></div>${btn('Submit again')}`);
+  } else {
+    wrap.innerHTML = box('#e6f4ec', '#bfe3cd', '#145c33', `<div><strong>✅ Identity verified</strong> <span style="font-size:0.88rem">— your listings show a Verified badge.</span></div>`);
+  }
+  wrap.style.display = 'block';
+}
+
 async function initDashboard(user) {
   const name = (user.user_metadata?.full_name || user.email).split(/[ @]/)[0];
   const fullName = user.user_metadata?.full_name || name;
@@ -1484,9 +1302,15 @@ async function initDashboard(user) {
       <button class="btn btn-accent" style="justify-content:flex-start" onclick="window.location.href='admin.html'">Open Admin Console</button>
       <button class="btn btn-ghost" style="justify-content:flex-start" onclick="goTo('profile')">👤 Edit Profile</button>
     `;
-    initAdminPanel(user).catch(e => console.error('[initAdminPanel]', e));
+    // The full admin tools live in admin.html now. Just reveal the sidebar link
+    // and show how many listings are waiting for review.
+    document.querySelectorAll('.admin-only').forEach(el => el.style.display = '');
+    db.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'pending')
+      .then(({ count }) => { const b = document.getElementById('admin-pending-badge'); if (b && count) { b.textContent = count; b.style.display = ''; } })
+      .catch(() => {});
   } else if (role === 'provider') {
     setupProviderUI(user, fullName, joinedDate);
+    loadKycBanner(user.id).catch(e => console.warn('[loadKycBanner]', e));
   } else {
     setupSeekerUI(user);
   }
@@ -2065,7 +1889,7 @@ async function changePassword() {
   const pw2 = document.getElementById('new-pw-confirm').value;
   const err = document.getElementById('pw-change-err');
 
-  if (pw.length < 8) { err.textContent = 'Password must be at least 8 characters.'; err.style.display='block'; return; }
+  if (!(v=>v.length>=8&&/[a-z]/.test(v)&&/[A-Z]/.test(v)&&/[0-9]/.test(v))(pw)) { err.textContent = 'Use at least 8 characters with an uppercase letter, a lowercase letter and a number.'; err.style.display='block'; return; }
   if (pw !== pw2) { err.textContent = 'Passwords do not match.'; err.style.display='block'; return; }
   err.style.display = 'none';
 

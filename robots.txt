@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /admin.html
+Disallow: /auth-callback.html
+Disallow: /verify-identity.html
+Disallow: /offline.html
+
+Sitemap: https://servifymy.com/sitemap.xml

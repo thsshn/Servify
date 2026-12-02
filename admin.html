@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <style>
 :root{
-  --bg:#f6f3ee; --panel:#ffffff; --ink:#1c0d05; --ink-2:#4a3a30; --muted:#8a7668; --faint:#b9aa9e;
+  --bg:#f6f3ee; --panel:#ffffff; --ink:#1c0d05; --ink-2:#4a3a30; --muted:#6f5d50; --faint:#b9aa9e;
   --line:#ebe4db; --line-2:#f2ede6; --cream:#faf7f2;
   --accent:#e8521a; --accent-ink:#b93d0f; --accent-soft:#fdeee6;
   --green:#1f8a4c; --green-soft:#e6f4ec; --amber:#b7791f; --amber-soft:#fdf3e1;
@@ -260,6 +260,7 @@ th.num{text-align:right}
   .search{flex:1;min-width:180px}
   .kpis{grid-template-columns:repeat(2,1fr)}
 }
+:focus-visible{outline:3px solid #c2410c !important;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -389,7 +390,7 @@ function downloadCSV(name, rows) {
 /* ─────────── state ─────────── */
 const S = {
   me: null, role: null,
-  listings: [], profiles: [], providers: {}, users: [], reports: [], contacts: [], actions: [], reviews: [],
+  listings: [], profiles: [], providers: {}, users: [], reports: [], contacts: [], actions: [], reviews: [], kyc: [], kycTab: 'pending', kycUrls: {},
   page: 'overview', listingTab: 'all', listingQ: '', providerTab: 'all', providerQ: '', userTab: 'all', userQ: '',
   reportTab: 'open', contactQ: '', queueId: null, drawer: null, loadedAt: null,
 };
@@ -436,6 +437,8 @@ async function loadAll() {
   S.listings = l.data || []; S.profiles = p.data || []; S.reports = r.data || []; S.contacts = c.data || []; S.actions = a.data || []; S.reviews = rv.data || [];
   S.providers = Object.fromEntries((pr.data || []).map((x) => [x.id, x]));
   if (isAdmin()) {
+    const kv = await db.from('provider_verifications').select('id,user_id,full_name,ic_last4,dob,gender,birth_state,front_path,back_path,selfie_path,images_purged_at,status,reject_reason,reviewed_at,created_at').order('created_at', { ascending: false }).limit(500);
+    if (kv.error) toast('Could not load IC verifications: ' + kv.error.message, true); else S.kyc = kv.data || [];
     try {
       const res = await db.functions.invoke('admin-users');
       if (res.error) throw res.error;
@@ -554,6 +557,7 @@ function afterChange() {
   renderNav();
   if (S.drawer?.type === 'listing') openListing(S.drawer.id);
   else if (S.drawer?.type === 'user') openUser(S.drawer.id);
+  else if (S.drawer?.type === 'kyc') openKyc(S.drawer.id);
   render();
 }
 
@@ -634,6 +638,7 @@ const PAGES = [
   { group: 'Operate' },
   { id: 'overview', label: 'Overview', icon: 'overview', sub: 'What needs your attention today' },
   { id: 'queue', label: 'Review queue', icon: 'queue', sub: 'Approve or reject new listings', count: () => pending().length },
+  { id: 'ic', label: 'IC verification', icon: 'shield', sub: 'Check provider MyKad before their listings can go live', adminOnly: true, count: () => S.kyc.filter((k) => k.status === 'pending').length },
   { id: 'reports', label: 'Reports', icon: 'flag', sub: 'Listings flagged by customers', count: () => S.reports.filter((r) => r.status === 'open').length },
   { id: 'enquiries', label: 'Enquiries', icon: 'mail', sub: 'Messages sent through Servify', count: () => S.contacts.filter((c) => c.status === 'new' && !c.listing_id).length, quiet: true },
   { group: 'Manage' },
@@ -658,7 +663,7 @@ function render() {
   $('#page-title').textContent = page.label;
   $('#page-sub').textContent = page.sub;
   document.title = page.label + ' · Servify Admin';
-  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce }[S.page] || pOverview;
+  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce, ic: pIC }[S.page] || pOverview;
   $('#view').innerHTML = fn();
   if (S.page === 'queue') bindQueue();
 }
@@ -1023,10 +1028,110 @@ function openUser(uid) {
     <div class="drawer-f">${isAdmin() && uid !== S.me.id ? (p?.banned ? `<button class="btn" data-ban="${esc(uid)}" data-v="0">Unban user</button>` : `<button class="btn danger" data-ban="${esc(uid)}" data-v="1">${icon('ban')}Ban user</button>`) : '<span class="help">You can\'t ban yourself.</span>'}</div>`);
 }
 
+
+/* ─────────── IC (MyKad) verification ─────────── */
+const KYC_REJECT_REASONS = ['IC photo is blurry or cut off', 'Name does not match the IC', 'IC number does not match the photo', 'Selfie does not match the IC photo', 'Selfie is not holding the IC', 'IC looks edited or fake', 'IC is expired or damaged'];
+const kycBadge = (s) => s === 'approved' ? '<span class="badge b-green">Approved</span>' : s === 'rejected' ? '<span class="badge b-red">Rejected</span>' : '<span class="badge b-amber">Pending</span>';
+const ageFrom = (dob) => { if (!dob) return '—'; const d = new Date(dob), n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) a--; return a; };
+const kycById = (id) => S.kyc.find((k) => k.id === id);
+function pIC() {
+  const tabs = [['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['all', 'All']];
+  const rows = S.kyc.filter((k) => S.kycTab === 'all' || k.status === S.kycTab);
+  return `<div class="toolbar"><div class="seg" role="tablist">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${S.kycTab === k}" class="${S.kycTab === k ? 'on' : ''}" data-tab="kycTab" data-v="${k}">${v}<span class="n">${k === 'all' ? S.kyc.length : S.kyc.filter((x) => x.status === k).length}</span></button>`).join('')}</div></div>
+    <div class="note">Providers' listings <strong>cannot go live</strong> until their IC is approved here. Check that the name and IC number match the card, that the photo looks real, and that the selfie shows the same person holding the same IC. IC photos are private — only admins can see them, through links that expire after 10 minutes.</div>
+    <div class="panel"><div class="table-wrap">${rows.length ? `<table>
+      <thead><tr><th>Name on IC</th><th>IC</th><th>Age</th><th>Account</th><th>Status</th><th>Submitted</th></tr></thead>
+      <tbody>${rows.map((k) => `<tr data-kyc-open="${esc(k.id)}">
+        <td><div class="primary-t">${esc(k.full_name)}</div><div class="secondary-t">${esc(S.providers[k.user_id]?.business_name || '')}</div></td>
+        <td>••••••-••-${esc(k.ic_last4 || '????')}</td><td>${esc(ageFrom(k.dob))}</td>
+        <td class="help">${esc(personEmail(k.user_id) || k.user_id.slice(0, 8))}</td>
+        <td>${kycBadge(k.status)}</td><td class="help">${esc(ago(k.created_at))}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="empty"><strong>Nothing here</strong>${S.kycTab === 'pending' ? 'No IC checks waiting for review.' : 'Try a different filter.'}</div>`}</div></div>`;
+}
+async function kycSignedUrls(k) {
+  const paths = [k.front_path, k.back_path, k.selfie_path].filter(Boolean);
+  if (!paths.length) return {};
+  const { data, error } = await db.storage.from('kyc-docs').createSignedUrls(paths, 600);
+  if (error) { toast('Could not load IC photos: ' + error.message, true); return {}; }
+  return Object.fromEntries((data || []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
+}
+async function openKyc(id) {
+  const k = kycById(id); if (!k) return;
+  S.drawer = { type: 'kyc', id };
+  const img = (label, path, urls) => `<div style="margin-bottom:14px"><div class="help" style="margin-bottom:6px">${label}</div>${path && urls[path]
+    ? `<a href="${esc(urls[path])}" target="_blank" rel="noopener"><img src="${esc(urls[path])}" alt="${esc(label)}" style="width:100%;border-radius:8px;border:1px solid var(--line);display:block"></a>`
+    : `<div class="empty" style="padding:18px;border:1px dashed var(--line);border-radius:8px">${k.images_purged_at ? 'Photo deleted (privacy clean-up)' : (urls.__loaded ? 'Could not load this photo — try Refresh' : 'Loading…')}</div>`}</div>`;
+  const render = (urls) => {
+    const acts = [];
+    if (k.status === 'pending') acts.push(`<button class="btn success" data-kact="approve" data-id="${esc(id)}">${icon('check')}Approve IC</button>`, `<button class="btn danger" data-kact="reject" data-id="${esc(id)}">${icon('x')}Reject</button>`);
+    if (k.status === 'approved') acts.push(`<button class="btn danger" data-kact="revoke" data-id="${esc(id)}">${icon('ban')}Revoke approval</button>`);
+    if (k.status !== 'pending' && !k.images_purged_at && (k.front_path || k.back_path || k.selfie_path)) acts.push(`<span style="flex:1"></span><button class="btn ghost danger" data-kact="purge" data-id="${esc(id)}">${icon('trash')}Delete IC photos</button>`);
+    showDrawer(`
+      <div class="drawer-h"><div style="flex:1;min-width:0"><div style="margin-bottom:6px">${kycBadge(k.status)}</div><h2 id="drawer-title">${esc(k.full_name)}</h2><div class="sub">Submitted ${esc(fmtDate(k.created_at))}${k.reviewed_at ? ' · reviewed ' + esc(fmtDate(k.reviewed_at)) : ''}</div></div>
+        <button class="btn icon ghost" data-close aria-label="Close">${icon('x')}</button></div>
+      <div class="drawer-b">
+        ${k.reject_reason ? `<div class="note"><strong>Reason shown to provider:</strong> ${esc(k.reject_reason)}</div>` : ''}
+        <div class="sect"><h3>What they entered (already checked by the system)</h3><div class="kv">
+          <div class="k">Name</div><div class="v">${esc(k.full_name)}</div>
+          <div class="k">IC number</div><div class="v">ends in <strong>${esc(k.ic_last4)}</strong> — check these 4 digits match the card</div>
+          <div class="k">Date of birth</div><div class="v">${esc(fmtDate(k.dob))} (age ${esc(ageFrom(k.dob))})</div>
+          <div class="k">Gender (from IC)</div><div class="v">${k.gender === 'M' ? 'Male' : k.gender === 'F' ? 'Female' : '—'}</div>
+          <div class="k">Born in</div><div class="v">${esc(k.birth_state || '—')}</div>
+          <div class="k">Account</div><div class="v">${esc(personEmail(k.user_id) || '—')} · <button class="btn sm" data-open-user="${esc(k.user_id)}">Open</button></div>
+        </div></div>
+        <div class="sect"><h3>Photos</h3>${img('IC front', k.front_path, urls)}${img('IC back', k.back_path, urls)}${img('Selfie holding IC', k.selfie_path, urls)}</div>
+      </div>
+      <div class="drawer-f">${acts.join('') || '<span class="help">No actions available.</span>'}</div>`);
+  };
+  render({});
+  if (!k.images_purged_at) { const urls = await kycSignedUrls(k); urls.__loaded = true; if (S.drawer?.type === 'kyc' && S.drawer.id === id) render(urls); }
+}
+const kycAct = {
+  async approve(id) {
+    const k = kycById(id); if (!k) return;
+    const ok = await confirmBox({ title: 'Approve this IC?', body: `Only approve if the name, the last 4 digits (${k.ic_last4}) and the face all match. ${k.full_name}'s listings will then be allowed to go live with a Verified badge.`, cta: 'Approve IC' });
+    if (!ok) return;
+    if (!await run(db.from('provider_verifications').update({ status: 'approved', reject_reason: null }).eq('id', id), 'IC approved — provider is now verified')) return;
+    await log('kyc_approve', 'provider_verifications', id, { user_id: k.user_id });
+    Object.assign(k, { status: 'approved', reject_reason: null, reviewed_at: new Date().toISOString() });
+    await refresh(false);
+  },
+  async reject(id) {
+    const k = kycById(id); if (!k) return;
+    const reason = await askReason({ title: 'Reject IC verification', body: 'The provider sees this reason and can submit again with new photos.', presets: KYC_REJECT_REASONS, cta: 'Reject', danger: true });
+    if (reason == null) return;
+    if (!await run(db.from('provider_verifications').update({ status: 'rejected', reject_reason: reason }).eq('id', id), 'IC rejected')) return;
+    await log('kyc_reject', 'provider_verifications', id, { user_id: k.user_id, reason });
+    Object.assign(k, { status: 'rejected', reject_reason: reason, reviewed_at: new Date().toISOString() });
+    await refresh(false);
+  },
+  async revoke(id) {
+    const k = kycById(id); if (!k) return;
+    const reason = await askReason({ title: 'Revoke verification', body: 'Their live listings will be suspended straight away and the Verified badge removed.', presets: ['IC found to be fake', 'Account sold or shared', 'Fraud reported by customers'], cta: 'Revoke', danger: true });
+    if (reason == null) return;
+    if (!await run(db.from('provider_verifications').update({ status: 'rejected', reject_reason: reason }).eq('id', id), 'Verification revoked — listings suspended')) return;
+    await log('kyc_revoke', 'provider_verifications', id, { user_id: k.user_id, reason });
+    await refresh(false);
+  },
+  async purge(id) {
+    const k = kycById(id); if (!k) return;
+    const ok = await confirmBox({ title: 'Delete IC photos?', body: 'This permanently deletes the 3 IC photos. The decision, name, date of birth and last 4 IC digits are kept. Do this once you no longer need the photos (PDPA: keep personal data only as long as needed).', cta: 'Delete photos', danger: true });
+    if (!ok) return;
+    const paths = [k.front_path, k.back_path, k.selfie_path].filter(Boolean);
+    const { error } = await db.storage.from('kyc-docs').remove(paths);
+    if (error) { toast('Could not delete photos: ' + error.message, true); return; }
+    if (!await run(db.from('provider_verifications').update({ front_path: null, back_path: null, selfie_path: null, images_purged_at: new Date().toISOString() }).eq('id', id), 'IC photos deleted')) return;
+    await log('kyc_purge_images', 'provider_verifications', id, { user_id: k.user_id });
+    await refresh(false);
+  },
+};
+
 /* ─────────── events ─────────── */
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-act],[data-uact],[data-open-listing],[data-open-user],[data-tab],[data-q-btn],[data-close],[data-report],[data-contact],[data-ban],[data-export],[data-q]');
+  const t = e.target.closest('[data-act],[data-uact],[data-open-listing],[data-open-user],[data-tab],[data-q-btn],[data-close],[data-report],[data-contact],[data-ban],[data-export],[data-q],[data-kyc-open],[data-kact]');
   if (!t || t.matches('input[data-q]')) return;
+  if (t.dataset.kycOpen) { openKyc(t.dataset.kycOpen); return; }
+  if (t.dataset.kact) { await kycAct[t.dataset.kact](t.dataset.id); return; }
   if (t.dataset.q && t.classList.contains('q-item')) { S.queueId = t.dataset.q; render(); return; }
   if (t.dataset.act) { await act[t.dataset.act](t.dataset.id); if (S.page === 'queue' && ['approve', 'reject'].includes(t.dataset.act)) render(); return; }
   if (t.dataset.uact) { await act[t.dataset.uact](t.dataset.id); return; }
@@ -1087,6 +1192,7 @@ async function refresh(showToast) {
   await loadAll(); renderNav(); render();
   if (S.drawer?.type === 'listing') openListing(S.drawer.id);
   else if (S.drawer?.type === 'user') openUser(S.drawer.id);
+  else if (S.drawer?.type === 'kyc') openKyc(S.drawer.id);
   btn.disabled = false; if (showToast) toast('Up to date');
 }
 

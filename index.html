@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
   <!-- SEO Meta Tags -->
   <meta name="description" content="Servify — Malaysia's trusted platform to find local service providers. Browse catering, cleaning, renovation, photography and more. Free for seekers. Start your 30-day free trial as a provider.">
   <meta name="keywords" content="servis malaysia, cari caterer malaysia, cleaning service malaysia, renovation malaysia, servify, khidmat tempatan, vendor malaysia">
@@ -19,7 +20,6 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Servify — Find Local Services in Malaysia">
   <meta name="twitter:description" content="Browse trusted Malaysian service providers. Free to use.">
-<meta charset="UTF-8">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()">
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
@@ -27,8 +27,13 @@
      covers every route and supports frame-ancestors (unlike a <meta> CSP tag). Keeping
      it only in one place avoids a duplicate/conflicting policy and a console warning. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Servify — Services, Simplified</title>
-<meta name="description" content="Servify connects you with trusted local service professionals in Malaysia. Find catering, cleaning, photography, event planning and more — fast, simple and secure.">
+<title>Servify — Find Local Services in Malaysia | Services, Simplified</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://servifymy.com/#org","name":"Servify","legalName":"Servify Exclusive","url":"https://servifymy.com/","logo":"https://servifymy.com/icon-512.png","areaServed":"MY"},
+ {"@type":"WebSite","@id":"https://servifymy.com/#site","url":"https://servifymy.com/","name":"Servify","inLanguage":["en-MY","ms-MY"],"publisher":{"@id":"https://servifymy.com/#org"}}
+]}
+</script>
 <meta property="og:title" content="Servify — Services, Simplified">
 <meta property="og:description" content="Find trusted local service professionals in Malaysia. Catering, cleaning, photography, bridal, personal training, aircond, pest control and more.">
 <meta property="og:type" content="website">
@@ -41,13 +46,17 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-VQFX5XRK4G"></script>
+<!-- Google Analytics: loaded ONLY after the visitor accepts analytics cookies (see cookie banner) -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-VQFX5XRK4G');
+  function loadAnalytics() {
+    if (window._gaLoaded) return; window._gaLoaded = true;
+    const s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-VQFX5XRK4G'; document.head.appendChild(s);
+    gtag('js', new Date()); gtag('config', 'G-VQFX5XRK4G', { anonymize_ip: true });
+  }
+  try { if (localStorage.getItem('servify_cookie_consent') === 'accepted') loadAnalytics(); } catch (e) {}
 </script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#E8521A">
@@ -59,7 +68,7 @@
   in Supabase dashboard → Authentication → Policies.
   Find keys: Supabase dashboard → Settings → API
   ═══════════════════════════════════════════════════════════════ -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 // ── Supabase public config ──
 // These anon keys are safe to expose — RLS policies on your tables
@@ -122,7 +131,7 @@ function _updateNavGuest() {
     --cream: #ede9df;
     --accent: #e8521a;
     --accent2: #2d5be3;
-    --muted: #7a7570;
+    --muted: #6b6560;
     --card: #ffffff;
     --border: #e2ddd5;
     --success: #1a9e5c;
@@ -610,7 +619,7 @@ function _updateNavGuest() {
   .pwa-install-btn{position:fixed;bottom:28px;right:28px;z-index:997;display:flex;align-items:center;gap:9px;background:var(--accent);color:white;border:none;border-radius:100px;padding:13px 22px 13px 17px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;box-shadow:0 4px 24px rgba(232,82,26,0.38);transform:translateY(90px);opacity:0;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),opacity 0.4s ease,background 0.2s;pointer-events:none;white-space:nowrap;}
   .pwa-install-btn.visible{transform:translateY(0);opacity:1;pointer-events:all;}
   .pwa-install-btn:hover{background:#cc4412;box-shadow:0 8px 32px rgba(232,82,26,0.45);transform:translateY(-2px);}
-  @media(max-width:560px){.pwa-install-btn{bottom:16px;right:14px;padding:11px 17px 11px 14px;font-size:0.85rem;}}
+  @media(max-width:560px){.pwa-install-btn{bottom:16px;right:14px;padding:12px;font-size:1.1rem;}.pwa-install-btn span:last-child{display:none}}
 
   /* ── POLICY MODAL ── */
   .policy-modal .modal { max-width:640px; }
@@ -702,6 +711,7 @@ function _updateNavGuest() {
     .cta-pane { padding:36px 16px; }
     .cta-title { font-size:1.5rem; }
   }
+:focus-visible{outline:3px solid #c2410c !important;outline-offset:2px}
 </style>
 <script>
 const ServifyCrypto=(()=>{async function _deriveKey(){const raw=window.location.origin+navigator.userAgent.slice(0,40);const enc=new TextEncoder().encode(raw);const hash=await crypto.subtle.digest('SHA-256',enc);return crypto.subtle.importKey('raw',hash,{name:'AES-GCM'},false,['encrypt','decrypt']);}
@@ -775,10 +785,10 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <div class="hero-stats">
       <div class="stat"><span class="stat-num">23+</span><span class="stat-label">Categories</span></div>
       <div class="stat"><span class="stat-num">20+</span><span class="stat-label">Cities</span></div>
-      <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Support</span></div>
+      <div class="stat"><span class="stat-num">Free</span><span class="stat-label">For customers</span></div>
     </div>
   </div>
-  <div class="hero-visual">
+  <div class="hero-visual" aria-hidden="true">
     <div class="float-card fc1">
       <div class="fc-cat">Catering</div>
       <div class="fc-avatar" style="background:#fff4f0">🍽️</div>
@@ -853,61 +863,43 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div class="section-title">Every service,<br>all in one place</div>
   <p class="section-sub">Explore our wide range of service categories and find exactly what you need.</p>
   <div class="categories-grid">
-    <div class="cat-card" onclick="jumpToCategory('Catering')"><div class="cat-icon">🍽️</div><div class="cat-name">Catering</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Events')"><div class="cat-icon">🎉</div><div class="cat-name">Event Management</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Cleaning')"><div class="cat-icon">🧹</div><div class="cat-name">Cleaning</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Photography')"><div class="cat-icon">📸</div><div class="cat-name">Photography</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Moving')"><div class="cat-icon">📦</div><div class="cat-name">Moving & Delivery</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Repair')"><div class="cat-icon">🔧</div><div class="cat-name">Home Repair</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Tutoring')"><div class="cat-icon">📚</div><div class="cat-name">Tutoring</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Beauty')"><div class="cat-icon">💄</div><div class="cat-name">Beauty & Wellness</div></div>
-    <div class="cat-card" onclick="jumpToCategory('IT')"><div class="cat-icon">💻</div><div class="cat-name">IT & Tech</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Fitness')"><div class="cat-icon">🏋️</div><div class="cat-name">Fitness & Sports</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Music')"><div class="cat-icon">🎵</div><div class="cat-name">Music & Performing</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Pets')"><div class="cat-icon">🐾</div><div class="cat-name">Pet Care</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Bridal')"><div class="cat-icon">👰</div><div class="cat-name">Bridal & Wedding</div></div>
-    <div class="cat-card" onclick="jumpToCategory('PersonalTrainer')"><div class="cat-icon">🏃</div><div class="cat-name">Personal Training</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Massage')"><div class="cat-icon">💆</div><div class="cat-name">Massage & Spa</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Laundry')"><div class="cat-icon">👕</div><div class="cat-name">Laundry & Ironing</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Landscaping')"><div class="cat-icon">🌿</div><div class="cat-name">Landscaping</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Childcare')"><div class="cat-icon">👶</div><div class="cat-name">Childcare</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Elderly')"><div class="cat-icon">🧓</div><div class="cat-name">Elderly Care</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Pest')"><div class="cat-icon">🪲</div><div class="cat-name">Pest Control</div></div>
-    <div class="cat-card" onclick="jumpToCategory('AirCon')"><div class="cat-icon">❄️</div><div class="cat-name">Aircond Services</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Printing')"><div class="cat-icon">🖨️</div><div class="cat-name">Printing & Design</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Tailor')"><div class="cat-icon">🪡</div><div class="cat-name">Tailoring</div></div>
-    <div class="cat-card" onclick="jumpToCategory('Driver')"><div class="cat-icon">🚗</div><div class="cat-name">Driver & Transport</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Catering')"><div class="cat-icon">🍽️</div><div class="cat-name">Catering</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Events')"><div class="cat-icon">🎉</div><div class="cat-name">Event Management</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Cleaning')"><div class="cat-icon">🧹</div><div class="cat-name">Cleaning</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Photography')"><div class="cat-icon">📸</div><div class="cat-name">Photography</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Moving')"><div class="cat-icon">📦</div><div class="cat-name">Moving & Delivery</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Repair')"><div class="cat-icon">🔧</div><div class="cat-name">Home Repair</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Tutoring')"><div class="cat-icon">📚</div><div class="cat-name">Tutoring</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Beauty')"><div class="cat-icon">💄</div><div class="cat-name">Beauty & Wellness</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('IT')"><div class="cat-icon">💻</div><div class="cat-name">IT & Tech</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Fitness')"><div class="cat-icon">🏋️</div><div class="cat-name">Fitness & Sports</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Music')"><div class="cat-icon">🎵</div><div class="cat-name">Music & Performing</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Pets')"><div class="cat-icon">🐾</div><div class="cat-name">Pet Care</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Bridal')"><div class="cat-icon">👰</div><div class="cat-name">Bridal & Wedding</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('PersonalTrainer')"><div class="cat-icon">🏃</div><div class="cat-name">Personal Training</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Massage')"><div class="cat-icon">💆</div><div class="cat-name">Massage & Spa</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Laundry')"><div class="cat-icon">👕</div><div class="cat-name">Laundry & Ironing</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Landscaping')"><div class="cat-icon">🌿</div><div class="cat-name">Landscaping</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Childcare')"><div class="cat-icon">👶</div><div class="cat-name">Childcare</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Elderly')"><div class="cat-icon">🧓</div><div class="cat-name">Elderly Care</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Pest')"><div class="cat-icon">🪲</div><div class="cat-name">Pest Control</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('AirCon')"><div class="cat-icon">❄️</div><div class="cat-name">Aircond Services</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Printing')"><div class="cat-icon">🖨️</div><div class="cat-name">Printing & Design</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Tailor')"><div class="cat-icon">🪡</div><div class="cat-name">Tailoring</div></div>
+    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Driver')"><div class="cat-icon">🚗</div><div class="cat-name">Driver & Transport</div></div>
   </div>
 </section>
 
 <!-- LISTINGS -->
 <section class="section" id="listings" style="background:var(--cream)">
-  <div class="verify-notice">ℹ️ Servify doesn't independently verify every provider's credentials — please use good judgment before hiring.</div>
+  <div class="verify-notice">🪪 Every provider's identity (MyKad) is checked by Servify before their listing goes live. We don't check professional licences or insurance, so ask the provider before you hire.</div>
   <div class="listings-header">
     <div>
       <div class="section-label" id="listings-label">Top Listings</div>
       <div class="section-title" style="margin-bottom:0" id="listings-title">Featured Services</div>
     </div>
     <div class="filters" id="filter-bar">
-      <button class="filter-btn active" onclick="setFilter(this,'All')">All</button>
-      <button class="filter-btn active" onclick="setFilter(this,'All')">All</button>
-      <button class="filter-btn" onclick="setFilter(this,'Catering')">Catering</button>
-      <button class="filter-btn" onclick="setFilter(this,'Bridal')">Bridal & Wedding</button>
-      <button class="filter-btn" onclick="setFilter(this,'PersonalTrainer')">Personal Training</button>
-      <button class="filter-btn" onclick="setFilter(this,'Massage')">Massage & Spa</button>
-      <button class="filter-btn" onclick="setFilter(this,'Laundry')">Laundry</button>
-      <button class="filter-btn" onclick="setFilter(this,'Landscaping')">Landscaping</button>
-      <button class="filter-btn" onclick="setFilter(this,'Childcare')">Childcare</button>
-      <button class="filter-btn" onclick="setFilter(this,'Elderly')">Elderly Care</button>
-      <button class="filter-btn" onclick="setFilter(this,'Pest')">Pest Control</button>
-      <button class="filter-btn" onclick="setFilter(this,'AirCon')">Aircond</button>
-      <button class="filter-btn" onclick="setFilter(this,'Printing')">Printing & Design</button>
-      <button class="filter-btn" onclick="setFilter(this,'Tailor')">Tailoring</button>
-      <button class="filter-btn" onclick="setFilter(this,'Driver')">Driver & Transport</button>
-      <button class="filter-btn" onclick="setFilter(this,'Events')">Events</button>
-      <button class="filter-btn" onclick="setFilter(this,'Cleaning')">Cleaning</button>
-      <button class="filter-btn" onclick="setFilter(this,'Photography')">Photography</button>
-      <button class="filter-btn" onclick="setFilter(this,'Moving')">Moving</button>
+      <button class="filter-btn active" data-cat="All" onclick="setFilter(this,'All')">All</button>
     </div>
   </div>
   <div class="range-filters" id="range-filters">
@@ -991,12 +983,12 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <div class="step">
       <div class="step-num">02</div>
       <div class="step-title">Compare & Book</div>
-      <p class="step-desc">Read reviews, compare pricing, and connect directly with providers. Request a quote or book instantly.</p>
+      <p class="step-desc">Read reviews, compare prices, and message providers directly on WhatsApp to get a quote.</p>
     </div>
     <div class="step">
       <div class="step-num">03</div>
       <div class="step-title">Review & Repeat</div>
-      <p class="step-desc">Service done? Leave a review to help others and earn loyalty rewards for future bookings.</p>
+      <p class="step-desc">Service done? Leave an honest review to help other customers choose well.</p>
     </div>
   </div>
 </section>
@@ -1006,56 +998,14 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div class="cta-pane">
     <div class="cta-eyebrow">For Service Seekers</div>
     <div class="cta-title">Find the perfect service for any occasion</div>
-    <p class="cta-sub">Access hundreds of verified providers. Compare, contact, and book with confidence.</p>
+    <p class="cta-sub">Browse identity-checked local providers. Compare, contact, and hire with confidence.</p>
     <button class="btn-white" onclick="document.getElementById('search-section').scrollIntoView({behavior:'smooth'})">Start Searching →</button>
   </div>
   <div class="cta-pane">
     <div class="cta-eyebrow">For Service Providers</div>
     <div class="cta-title">Grow your business with Servify</div>
-    <p class="cta-sub">List your services, reach thousands of customers, and manage bookings — all in one place. Free to start.</p>
+    <p class="cta-sub">List your services, get found by customers near you, and manage enquiries in one place. Free for 30 days.</p>
     <button class="btn-white" onclick="openPostModal()">List Your Service →</button>
-  </div>
-</section>
-
-<!-- ISSUE 6d FIX: Beta tester social proof (replaces hidden testimonials) -->
-<section class="section" id="testimonials" style="background:var(--cream)">
-  <div class="section-label">Early Community</div>
-  <div class="section-title">What our beta testers say</div>
-  <p class="section-sub">A small group of early users have been testing Servify. Here's what they think about the concept.</p>
-  <div class="testimonials-grid">
-    <div class="testimonial-card">
-      <div class="t-stars">⭐⭐⭐⭐⭐</div>
-      <p class="t-text">"Finally, a marketplace that actually makes sense for Malaysia. I've been looking for a reliable caterer in PJ for months — the way Servify organises listings by location is exactly what was missing."</p>
-      <div class="t-author">
-        <div class="t-avatar" style="background:#fff4f0">👩</div>
-        <div>
-          <div class="t-name">Nurul Ain</div>
-          <div class="t-role">Beta Tester · Petaling Jaya</div>
-        </div>
-      </div>
-    </div>
-    <div class="testimonial-card">
-      <div class="t-stars">⭐⭐⭐⭐⭐</div>
-      <p class="t-text">"As a freelance photographer, I've struggled to get found online. Servify's concept of a single trusted platform for all service types is something I've genuinely needed. Can't wait for the full launch."</p>
-      <div class="t-author">
-        <div class="t-avatar" style="background:#f0f4ff">👨</div>
-        <div>
-          <div class="t-name">Haziq Farhan</div>
-          <div class="t-role">Beta Tester · Kuala Lumpur</div>
-        </div>
-      </div>
-    </div>
-    <div class="testimonial-card">
-      <div class="t-stars">⭐⭐⭐⭐⭐</div>
-      <p class="t-text">"I love that it's built for Malaysia — real local categories, prices in Ringgit, and providers from my area. Most platforms feel foreign or generic. This one actually gets it."</p>
-      <div class="t-author">
-        <div class="t-avatar" style="background:#e8f7ef">👩</div>
-        <div>
-          <div class="t-name">Siti Rahmah</div>
-          <div class="t-role">Beta Tester · Shah Alam</div>
-        </div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -1064,7 +1014,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div style="max-width:640px;margin:0 auto;text-align:center">
     <div class="section-label">Be First</div>
     <div class="section-title">We're just getting started 🚀</div>
-    <p class="section-sub" style="max-width:100%;margin-bottom:32px">Servify is a brand new platform built for Malaysia. Be one of our founding service providers and get featured at the top of every search — completely free for 30 days.</p>
+    <p class="section-sub" style="max-width:100%;margin-bottom:32px">Servify is a brand new platform built for Malaysia. Be one of our founding service providers. Your first 30 days are completely free.</p>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
       <button class="btn btn-primary" style="padding:14px 32px;font-size:1rem" onclick="openPostModal()">List Your Service Free →</button>
       <button class="btn btn-ghost" style="padding:14px 32px;font-size:1rem" onclick="openModal('contact-modal')">Get in Touch</button>
@@ -1078,116 +1028,70 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div class="section-title" style="text-align:center">Simple, transparent pricing</div>
   <p class="section-sub" style="text-align:center;max-width:100%;margin-left:auto;margin-right:auto;margin-bottom:8px">For service providers only. <strong>Browsing and booking is always free</strong> for service seekers.</p>
   <p class="section-sub" style="text-align:center;max-width:100%;margin-left:auto;margin-right:auto;margin-bottom:48px">Start free for 30 days. No credit card required.</p>
-  <div class="pricing-grid">
-    <div class="pricing-card">
-      <div class="pricing-label">Free Trial</div>
-      <div class="pricing-price">RM 0</div>
-      <div class="pricing-period">for your first 30 days</div>
-      <ul class="pricing-features">
-        <li>List up to 3 services</li>
-        <li>Full profile visibility</li>
-        <li>Customer enquiries</li>
-        <li>Verified provider badge</li>
-      </ul>
-      <button class="btn btn-ghost" style="width:100%;justify-content:center;padding:13px" onclick="openPostModal()">Start Free Trial →</button>
-    </div>
+  <div class="pricing-grid" style="grid-template-columns:minmax(0,440px);justify-content:center">
     <div class="pricing-card featured">
-      <div class="pricing-badge">Most Popular</div>
-      <div class="pricing-label">Pro Provider</div>
+      <div class="pricing-badge">One simple plan</div>
+      <div class="pricing-label">Servify Provider</div>
       <div class="pricing-price">RM 29</div>
-      <div class="pricing-period">per month after trial</div>
+      <div class="pricing-period">per month · first 30 days free</div>
       <ul class="pricing-features">
         <li>Unlimited service listings</li>
-        <li>Priority search placement</li>
-        <li>Customer enquiries</li>
-        <li>Verified provider badge</li>
-        <li>Analytics & booking stats</li>
-        <li>Dedicated support</li>
+        <li>Your own public profile page</li>
+        <li>Customer enquiries &amp; WhatsApp contact</li>
+        <li>Verified badge after MyKad check</li>
+        <li>Views &amp; enquiry stats in your dashboard</li>
+        <li>0% commission — keep everything you earn</li>
       </ul>
-      <button class="btn btn-accent" style="width:100%;justify-content:center;padding:13px" onclick="openPostModal()">Get Started Free →</button>
+      <button class="btn btn-accent" style="width:100%;justify-content:center;padding:13px" onclick="openPostModal()">Start Free for 30 Days →</button>
     </div>
   </div>
-  <p class="pricing-note">After your 30-day free trial, your account will be charged RM 29/month. Cancel anytime before trial ends. Unpaid accounts will be frozen until payment is made. <a href="#payment" onclick="smoothScroll('payment');return false;" style="color:var(--accent);font-weight:600">View payment methods →</a></p>
+  <p class="pricing-note">No card needed to start. After 30 days, pay RM 29/month to keep your listings live. Nothing is charged automatically: if you don't pay, your listings are simply paused until you do. <a href="#payment" onclick="smoothScroll('payment');return false;" style="color:var(--accent);font-weight:600">View payment methods →</a></p>
 </section>
 
 <!-- PAYMENT METHODS -->
 <section class="section payment-section" id="payment">
   <div class="section-label">For Service Providers</div>
   <div class="section-title">How to pay your<br>subscription fee</div>
-  <p class="section-sub">After your 30-day free trial, keep your listing live with a simple RM 29/month subscription. Multiple payment options available.</p>
+  <p class="section-sub">After your 30-day free trial, keep your listings live for RM 29/month. Online checkout is being set up, so for now payment is by DuitNow or bank transfer.</p>
 
   <div class="payment-grid">
     <div>
-      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;margin-bottom:16px;letter-spacing:0.02em;color:var(--muted);text-transform:uppercase;font-size:0.78rem">Accepted Payment Methods</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:16px;letter-spacing:0.02em;color:var(--muted);text-transform:uppercase;font-size:0.78rem">How to pay right now</div>
       <div class="payment-methods">
-        <div class="payment-method-card" onclick="openPaymentModal('online-banking')">
-          <div class="payment-method-icon">🏦</div>
-          <div>
-            <div class="payment-method-name">Online Banking (FPX)</div>
-            <div class="payment-method-desc">Maybank2u, CIMB Clicks, RHB, Public Bank & more</div>
-          </div>
-          <div class="payment-method-badge">Instant</div>
-        </div>
-        <div class="payment-method-card" onclick="openPaymentModal('ewallet')">
-          <div class="payment-method-icon">📱</div>
-          <div>
-            <div class="payment-method-name">e-Wallet</div>
-            <div class="payment-method-desc">Touch 'n Go eWallet, GrabPay, Boost</div>
-          </div>
-          <div class="payment-method-badge">Instant</div>
-        </div>
-        <div class="payment-method-card" onclick="openPaymentModal('card')">
-          <div class="payment-method-icon">💳</div>
-          <div>
-            <div class="payment-method-name">Debit / Credit Card</div>
-            <div class="payment-method-desc">Visa, Mastercard — Malaysian & international cards accepted</div>
-          </div>
-          <div class="payment-method-badge">Instant</div>
-        </div>
-        <div class="payment-method-card" onclick="openPaymentModal('transfer')">
+        <div class="payment-method-card" onclick="openPaymentModal()">
           <div class="payment-method-icon">🔄</div>
           <div>
-            <div class="payment-method-name">Bank Transfer (DuitNow)</div>
-            <div class="payment-method-desc">Direct transfer to our DuitNow account</div>
+            <div class="payment-method-name">DuitNow / bank transfer</div>
+            <div class="payment-method-desc">Message us on WhatsApp and we'll send our account details</div>
           </div>
-          <div class="payment-method-badge" style="background:#fff9e6;color:#d97706">1–2 days</div>
+          <div class="payment-method-badge" style="background:#fff9e6;color:#d97706">Within 1 day</div>
+        </div>
+        <div class="payment-method-card" style="opacity:.6;cursor:default">
+          <div class="payment-method-icon">🏦</div>
+          <div>
+            <div class="payment-method-name">FPX, e-Wallet &amp; card</div>
+            <div class="payment-method-desc">Online checkout is coming soon</div>
+          </div>
+          <div class="payment-method-badge" style="background:#f0ece7;color:#8a7668">Soon</div>
         </div>
       </div>
     </div>
 
     <div class="payment-flow">
-      <div class="payment-flow-title">How subscription billing works</div>
-      <div class="payment-step">
-        <div class="payment-step-num">1</div>
-        <div class="payment-step-content">
-          <div class="payment-step-title">Start your 30-day free trial</div>
-          <div class="payment-step-desc">List your service and get full visibility with zero payment required. No credit card needed to start.</div>
-        </div>
-      </div>
-      <div class="payment-step">
-        <div class="payment-step-num">2</div>
-        <div class="payment-step-content">
-          <div class="payment-step-title">Receive a payment reminder</div>
-          <div class="payment-step-desc">7 days before your trial ends, we'll email you with a secure payment link for RM 29/month.</div>
-        </div>
-      </div>
-      <div class="payment-step">
-        <div class="payment-step-num">3</div>
-        <div class="payment-step-content">
-          <div class="payment-step-title">Choose your payment method</div>
-          <div class="payment-step-desc">Pay via FPX, e-Wallet, card, or DuitNow bank transfer — whichever is most convenient for you.</div>
-        </div>
-      </div>
-      <div class="payment-step">
-        <div class="payment-step-num">4</div>
-        <div class="payment-step-content">
-          <div class="payment-step-title">Stay live, keep growing</div>
-          <div class="payment-step-desc">Your listing stays active. You'll be billed every 30 days. Cancel anytime from your dashboard — no lock-in.</div>
-        </div>
-      </div>
-      <div class="payment-secure-note">
-        🔒 All payments are processed securely. Your data is protected under Malaysia's PDPA 2010.
-      </div>
+      <div class="payment-flow-title">How it works</div>
+      <div class="payment-step"><div class="payment-step-num">1</div><div class="payment-step-content">
+        <div class="payment-step-title">Sign up and verify your MyKad</div>
+        <div class="payment-step-desc">Create your listing and verify your identity. It takes about 2 minutes, and we review within 1 working day.</div></div></div>
+      <div class="payment-step"><div class="payment-step-num">2</div><div class="payment-step-content">
+        <div class="payment-step-title">30 days free</div>
+        <div class="payment-step-desc">Your approved listings are live with full visibility. No card needed.</div></div></div>
+      <div class="payment-step"><div class="payment-step-num">3</div><div class="payment-step-content">
+        <div class="payment-step-title">We remind you before it ends</div>
+        <div class="payment-step-desc">We email you before your trial ends. Pay RM 29 by DuitNow or bank transfer, and we activate your month within 1 working day.</div></div></div>
+      <div class="payment-step"><div class="payment-step-num">4</div><div class="payment-step-content">
+        <div class="payment-step-title">No lock-in</div>
+        <div class="payment-step-desc">Nothing is charged automatically. Stop paying and your listings simply pause until you renew.</div></div></div>
+      <div class="payment-secure-note">🔒 Servify never asks for your card number or banking password. Your data is protected under Malaysia's PDPA 2010.</div>
     </div>
   </div>
 </section>
@@ -1203,13 +1107,13 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
       <h4>For Seekers</h4>
       <a href="#categories" onclick="smoothScroll('categories')">Browse Services</a>
       <a href="#how" onclick="smoothScroll('how')">How It Works</a>
-      <a href="#testimonials" onclick="smoothScroll('testimonials')">Reviews</a>
+      <a href="#listings" onclick="smoothScroll('listings');return false;">Top Listings</a>
 
     </div>
     <div class="footer-col">
       <h4>For Providers</h4>
       <a href="#" onclick="openPostModal();return false;">List a Service</a>
-      <a href="#how" onclick="smoothScroll('how')">Provider Guide</a>
+      <a href="#pricing" onclick="smoothScroll('pricing');return false;">How It Works for Providers</a>
       <a href="#pricing" onclick="smoothScroll('pricing')">Pricing Plans</a>
       <a href="#payment" onclick="smoothScroll('payment')">Payment Methods</a>
       <a href="#" onclick="openContactModal();return false;">Get Support</a>
@@ -1225,7 +1129,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© 2026 Servify. All rights reserved.</p>
+    <p>© 2026 Servify Exclusive (SSM 202603135762 (003854282-V)) · Ipoh, Perak, Malaysia · <a href="#" onclick="openContactModal();return false;" style="color:inherit">Contact us</a></p>
     <p>
       <a href="/privacy-policy.html" style="color:rgba(255,255,255,0.35);text-decoration:none;margin-right:12px">Privacy Policy</a>
       <a href="/terms.html" style="color:rgba(255,255,255,0.35);text-decoration:none;margin-right:12px">Terms & Conditions</a>
@@ -1308,10 +1212,10 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
       <div class="form-group" style="margin-bottom:8px">
         <label for="su-password">Password</label>
         <div style="position:relative">
-          <input class="form-control" type="password" id="su-password" placeholder="Min. 8 characters" autocomplete="new-password" oninput="updatePasswordStrength(this.value)" style="padding-right:44px"/>
+          <input class="form-control" type="password" id="su-password" placeholder="8+ chars, A-Z, a-z, 0-9" autocomplete="new-password" oninput="updatePasswordStrength(this.value)" style="padding-right:44px"/>
           <button type="button" onclick="togglePw('su-password',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:var(--muted)">👁</button>
         </div>
-        <div class="field-error" id="su-password-err">Password must be at least 8 characters.</div>
+        <div class="field-error" id="su-password-err">Use at least 8 characters with an uppercase letter, a lowercase letter and a number.</div>
       </div>
       <!-- Password strength meter -->
       <div id="pw-strength-wrap" style="margin-bottom:14px;display:none">
@@ -1330,7 +1234,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
       </div>
       <div class="form-group" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:20px">
         <input type="checkbox" id="su-terms" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;margin-top:2px;flex-shrink:0"/>
-        <label for="su-terms" style="font-size:0.82rem;color:var(--muted);cursor:pointer;margin:0;line-height:1.5">I agree to Servify's <a href="#" onclick="openPolicyModal('terms');return false;" style="color:var(--accent)">Terms of Service</a> and <a href="#" onclick="openPolicyModal('privacy');return false;" style="color:var(--accent)">Privacy Policy</a></label>
+        <label for="su-terms" style="font-size:0.82rem;color:var(--muted);cursor:pointer;margin:0;line-height:1.5">I'm 18 or older (or have my parent or guardian's permission), and I agree to Servify's <a href="/terms.html" target="_blank" rel="noopener" style="color:var(--accent-text,#c2410c)">Terms of Service</a> and <a href="/privacy-policy.html" target="_blank" rel="noopener" style="color:var(--accent-text,#c2410c)">Privacy Policy</a>. Service providers must be 18+.</label>
       </div>
       <div class="field-error" id="su-terms-err" style="margin-top:-14px;margin-bottom:14px">You must agree to the terms to continue.</div>
       <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px" onclick="handleSignUp()">Create Account →</button>
@@ -1385,7 +1289,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div class="modal" onclick="event.stopPropagation()" style="max-width:540px">
     <button class="modal-close" onclick="closeModal('post-modal')" aria-label="Close">✕</button>
     <div class="modal-title">List Your Service</div>
-    <p class="modal-sub">Reach thousands of potential customers on Servify</p>
+    <p class="modal-sub">Get found by customers looking for your service</p>
     <div class="trial-banner">
       <div class="trial-banner-icon">🎉</div>
       <p><strong>30 days free</strong> — Your first month is completely free. After that, just <strong>RM 29/month</strong> to keep your listing live and active. Cancel anytime before your trial ends.</p>
@@ -1521,15 +1425,15 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div class="modal" onclick="event.stopPropagation()" style="max-width:560px">
     <button class="modal-close" onclick="closeModal('about-modal')" aria-label="Close">✕</button>
     <div class="modal-title">About Servify</div>
-    <p class="modal-sub">Malaysia's trusted services marketplace</p>
+    <p class="modal-sub">A local services marketplace, built in Malaysia</p>
     <div class="policy-content">
       <p>Servify was founded with one mission: to make finding and hiring local service professionals as simple as possible for everyone in Malaysia.</p>
       <h3>Our Mission</h3>
       <p>We believe every Malaysian deserves access to quality, affordable local services — and every skilled professional deserves a platform to grow their business. Servify bridges that gap.</p>
       <h3>What We Offer</h3>
-      <p>From catering and cleaning to photography, tutoring, and beyond — Servify hosts thousands of verified service listings across every major Malaysian city. All providers are vetted and reviewed by real customers.</p>
+      <p>From catering and cleaning to photography, tutoring and more — Servify lists local service providers across Malaysia. Every provider's identity (MyKad) is checked before their listing goes live, and only signed-in customers can leave reviews.</p>
       <h3>Our Values</h3>
-      <p><strong>Trust:</strong> Every provider is screened and reviews are genuine. <strong>Transparency:</strong> Prices are clear, no hidden fees.</p>
+      <p><strong>Trust:</strong> identity-checked providers and one review per customer. <strong>Transparency:</strong> free for customers, no commission, no hidden fees.</p>
       <h3>Contact</h3>
       <p>Email: servify.my@gmail.com | Response within 24 hours</p>
     </div>
@@ -1544,108 +1448,23 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   </div>
 </div>
 
-<!-- PAYMENT MODAL -->
+<!-- PAYMENT MODAL (manual payment while online checkout is being set up) -->
 <div class="modal-overlay payment-modal" id="payment-modal" onclick="closeModal('payment-modal')">
-  <div class="modal" onclick="event.stopPropagation()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:460px">
     <button class="modal-close" onclick="closeModal('payment-modal')" aria-label="Close">✕</button>
-    <div class="modal-title">Subscribe to Pro Provider</div>
-    <p class="modal-sub">Complete your payment to keep your listing live</p>
-
+    <div class="modal-title">Renew your listings</div>
+    <p class="modal-sub">RM 29 for 30 days · no automatic charges</p>
     <div class="plan-summary">
-      <div>
-        <div class="plan-summary-label">Plan</div>
-        <div class="plan-summary-name">Pro Provider — Monthly</div>
-      </div>
-      <div style="text-align:right">
-        <div class="plan-summary-price">RM 29</div>
-        <div class="plan-summary-period">per month · cancel anytime</div>
-      </div>
+      <div><div class="plan-summary-label">Plan</div><div class="plan-summary-name">Servify Provider — 30 days</div></div>
+      <div style="text-align:right"><div class="plan-summary-price">RM 29</div><div class="plan-summary-period">one-off · renew anytime</div></div>
     </div>
-
-    <div class="payment-tab-bar">
-      <button class="ptab active" id="ptab-fpx" onclick="switchPayTab('fpx')">🏦 FPX</button>
-      <button class="ptab" id="ptab-ewallet" onclick="switchPayTab('ewallet')">📱 eWallet</button>
-      <button class="ptab" id="ptab-card" onclick="switchPayTab('card')">💳 Card</button>
-      <!-- ISSUE 5 FIX: DuitNow removed — using WhatsApp flow instead (see Issue 1) -->
-    </div>
-
-    <!-- FPX -->
-    <div id="pay-fpx">
-      <div class="form-group">
-        <label>Select your bank</label>
-        <select class="form-control" id="fpx-bank">
-          <option value="">Choose bank…</option>
-          <option>Maybank2u</option>
-          <option>CIMB Clicks</option>
-          <option>RHB Now</option>
-          <option>Public Bank</option>
-          <option>Hong Leong Connect</option>
-          <option>AmOnline</option>
-          <option>Bank Islam</option>
-          <option>Bank Rakyat</option>
-          <option>BSN Online</option>
-          <option>OCBC</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Account holder name</label>
-        <input class="form-control" type="text" id="fpx-name" placeholder="As shown in your bank account"/>
-      </div>
-      <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px" onclick="processPayment('fpx')">Pay RM 29 via FPX →</button>
-    </div>
-
-    <!-- eWallet -->
-    <div id="pay-ewallet" style="display:none">
-      <div class="form-group">
-        <label>Select e-Wallet</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px">
-          <div class="payment-method-card" style="flex-direction:column;align-items:center;text-align:center;padding:16px 12px;gap:8px" id="ew-tng" onclick="selectWallet('tng')">
-            <div style="font-size:1.5rem">💚</div>
-            <div style="font-size:0.78rem;font-weight:600">Touch 'n Go</div>
-          </div>
-          <div class="payment-method-card" style="flex-direction:column;align-items:center;text-align:center;padding:16px 12px;gap:8px" id="ew-grab" onclick="selectWallet('grab')">
-            <div style="font-size:1.5rem">🟢</div>
-            <div style="font-size:0.78rem;font-weight:600">GrabPay</div>
-          </div>
-          <div class="payment-method-card" style="flex-direction:column;align-items:center;text-align:center;padding:16px 12px;gap:8px" id="ew-boost" onclick="selectWallet('boost')">
-            <div style="font-size:1.5rem">🔴</div>
-            <div style="font-size:0.78rem;font-weight:600">Boost</div>
-          </div>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Mobile number linked to e-Wallet</label>
-        <input class="form-control" type="tel" id="ew-phone" placeholder="+60 12-345 6789"/>
-      </div>
-      <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px" onclick="processPayment('ewallet')">Pay RM 29 via e-Wallet →</button>
-    </div>
-
-    <!-- Card -->
-    <div id="pay-card" style="display:none">
-      <div class="form-group">
-        <label>Card number</label>
-        <input class="form-control" type="text" id="card-num" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCardNum(this)"/>
-      </div>
-      <div class="form-row">
-        <div class="form-group" style="margin-bottom:0">
-          <label>Expiry date</label>
-          <input class="form-control" type="text" id="card-exp" placeholder="MM / YY" maxlength="7"/>
-        </div>
-        <div class="form-group" style="margin-bottom:0">
-          <label>CVV</label>
-          <input class="form-control" type="text" id="card-cvv" placeholder="123" maxlength="4"/>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Cardholder name</label>
-        <input class="form-control" type="text" id="card-name" placeholder="As shown on card"/>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--muted);margin-bottom:16px">🔒 Secured by SSL encryption. We never store your card details.</div>
-      <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px" onclick="processPayment('card')">Pay RM 29 →</button>
-    </div>
-
-    <!-- ISSUE 5 FIX: DuitNow section removed — payments via WhatsApp (Issue 1 fix) -->
-
+    <ol style="margin:16px 0 18px 18px;color:var(--muted);font-size:0.9rem;line-height:1.7">
+      <li>Tap the button below to message us on WhatsApp.</li>
+      <li>We'll reply with our DuitNow / bank details.</li>
+      <li>Send RM 29 and the receipt. We activate your account within 1 working day.</li>
+    </ol>
+    <a id="pay-wa-link" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;text-decoration:none" target="_blank" rel="noopener" href="#">💬 Pay via WhatsApp →</a>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:12px;text-align:center">🔒 Servify will never ask for your card number, CVV or online-banking password.</p>
   </div>
 </div>
 
@@ -1733,7 +1552,28 @@ async function loadListingsFromDB() {
     console.error('[loadListingsFromDB] rating aggregation failed', e);
   }
 
+  buildFilterBar();
   renderListings('All');
+}
+
+// Category codes → labels. Read from the category grid so there is ONE list.
+function categoryLabels() {
+  const map = {};
+  document.querySelectorAll('.cat-card').forEach(c => {
+    const m = (c.getAttribute('onclick') || '').match(/jumpToCategory\('([^']+)'\)/);
+    if (m) map[m[1]] = c.querySelector('.cat-name')?.textContent || m[1];
+  });
+  return map;
+}
+// Only show filter chips for categories that actually have live listings (no empty filters)
+function buildFilterBar() {
+  const bar = document.getElementById('filter-bar'); if (!bar) return;
+  const labels = categoryLabels();
+  const counts = {};
+  (allServices || []).forEach(s => { if (s.category) counts[s.category] = (counts[s.category] || 0) + 1; });
+  const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  bar.innerHTML = `<button class="filter-btn active" data-cat="All" onclick="setFilter(this,'All')">All</button>` +
+    cats.map(c => { const safe = sanitize(c); return `<button class="filter-btn" data-cat="${safe}" onclick="setFilter(this, this.dataset.cat)">${sanitize(labels[c] || c)}</button>`; }).join('');
 }
 
 // ── SEARCH ──
@@ -1928,10 +1768,7 @@ function jumpToCategory(cat) {
   document.getElementById('listings').scrollIntoView({behavior:'smooth'});
   setTimeout(() => {
     const btns = document.querySelectorAll('.filter-btn');
-    btns.forEach(b => {
-      b.classList.remove('active');
-      if(b.textContent === cat || b.textContent.includes(cat)) b.classList.add('active');
-    });
+    btns.forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
     activeFilter = cat;
     renderListings(cat);
   }, 400);
@@ -2042,6 +1879,11 @@ function openAboutModal() {
   document.getElementById('about-modal').classList.add('open');
 }
 function openPolicyModal(type) {
+  // One source of truth: always open the real, up-to-date policy pages.
+  const pages = { terms: '/terms.html', privacy: '/privacy-policy.html', refund: '/refund-policy.html' };
+  window.open(pages[type] || '/privacy-policy.html', '_blank', 'noopener');
+}
+function _oldPolicyModalUnused(type) {
   const privacy = `
     <div class="modal-title">Privacy Policy</div>
     <p class="modal-sub">Last updated: April 2026 &middot; Servify &middot; Ipoh, Perak, Malaysia</p>
@@ -2136,6 +1978,17 @@ function showForgotPassword() {
 
 function showSignIn() {
   switchTab('signin');
+}
+
+// Shows the "check your inbox to verify your email" panel inside the auth modal
+function _showVerifyEmailPanel(email) {
+  ['signin-form','signup-form','forgot-form','forgot-sent-form'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.style.display = 'none';
+  });
+  const tabs = document.getElementById('auth-tabs'); if (tabs) tabs.style.display = 'none';
+  const sent = document.getElementById('verify-sent-email'); if (sent) sent.textContent = email;
+  if (su) su.value = email;
+  document.getElementById('verify-form').style.display = 'block';
 }
 
 // ── TOGGLE PASSWORD VISIBILITY ──
@@ -2263,8 +2116,13 @@ async function handleSignIn() {
   if (error) {
     // Friendly error messages
     const msg = error.message.includes('Invalid') ? 'Wrong email or password. Please try again.' :
-                error.message.includes('confirmed') ? 'Account not found. Please sign up first.' :
                 error.message;
+    if (/not confirmed/i.test(error.message)) {
+      // Account exists but the email link hasn't been clicked yet
+      _showVerifyEmailPanel(emailEl.value.trim());
+      showToast('error', 'Please verify your email first — check your inbox for our link.');
+      return;
+    }
     showToast('error', msg);
     return;
   }
@@ -2290,7 +2148,7 @@ async function handleSignUp() {
   if (!first.value.trim()) { setFieldError(first,'su-first-err',true); valid=false; } else setFieldError(first,'su-first-err',false);
   if (!last.value.trim()) { setFieldError(last,'su-last-err',true); valid=false; } else setFieldError(last,'su-last-err',false);
   if (!isValidEmail(emailEl.value)) { setFieldError(emailEl,'su-email-err',true); valid=false; } else setFieldError(emailEl,'su-email-err',false);
-  if (passEl.value.length < 8) { setFieldError(passEl,'su-password-err',true); valid=false; } else setFieldError(passEl,'su-password-err',false);
+  if (!(v=>v.length>=8&&/[a-z]/.test(v)&&/[A-Z]/.test(v)&&/[0-9]/.test(v))(passEl.value)) { setFieldError(passEl,'su-password-err',true); valid=false; } else setFieldError(passEl,'su-password-err',false);
   if (confirm.value !== passEl.value) { setFieldError(confirm,'su-confirm-err',true); valid=false; } else setFieldError(confirm,'su-confirm-err',false);
   const termsErr = document.getElementById('su-terms-err');
   if (!terms.checked) { termsErr.classList.add('show'); valid=false; } else termsErr.classList.remove('show');
@@ -2322,6 +2180,14 @@ async function handleSignUp() {
     return;
   }
 
+  // Email confirmation is ON: no session until the user clicks the link in
+  // their inbox. Show the "verify your email" screen and stop here. The DB
+  // trigger (handle_new_user) already created their profile row server-side.
+  if (!data.session) {
+    _showVerifyEmailPanel(emailEl.value.trim());
+    return;
+  }
+
   // Create profiles row for all users
   // NOTE: role is deliberately NOT set here. The DB trigger (handle_new_user)
   // already assigns it from the same signup selection via auth user_metadata,
@@ -2347,8 +2213,8 @@ async function handleSignUp() {
     });
   }
 
-  // Show the "check your inbox" screen
-  // Email confirmation disabled — redirect straight to dashboard
+  // Session returned immediately (only happens if email confirmation is
+  // switched off in Supabase) — go straight to the dashboard.
   closeModal('auth-modal');
   showToast('success', '\u2705 Account created! Taking you to your dashboard…');
   setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
@@ -2441,7 +2307,7 @@ function showNewPasswordModal() {
       <p class="modal-sub">Enter your new password below.</p>
       <div class="form-group">
         <label>New Password</label>
-        <input class="form-control" type="password" id="new-pw" placeholder="Min. 8 characters" />
+        <input class="form-control" type="password" id="new-pw" placeholder="8+ chars, A-Z, a-z, 0-9" />
       </div>
       <div class="form-group">
         <label>Confirm New Password</label>
@@ -2457,7 +2323,7 @@ async function saveNewPassword() {
   const pw  = document.getElementById('new-pw').value;
   const pw2 = document.getElementById('new-pw-confirm').value;
   const err = document.getElementById('new-pw-err');
-  if (pw.length < 8) { err.textContent = 'Password must be at least 8 characters.'; err.style.display='block'; return; }
+  if (!(v=>v.length>=8&&/[a-z]/.test(v)&&/[A-Z]/.test(v)&&/[0-9]/.test(v))(pw)) { err.textContent = 'Use at least 8 characters with an uppercase letter, a lowercase letter and a number.'; err.style.display='block'; return; }
   if (pw !== pw2)    { err.textContent = 'Passwords do not match.'; err.style.display='block'; return; }
   err.style.display = 'none';
 
@@ -2561,7 +2427,8 @@ async function submitService() {
 
   loadListingsFromDB();
   closeModal('post-modal');
-  showToast('success', `🚀 "${newService.title}" submitted! We'll review it within 24 hours.`);
+  showToast('success', `🚀 "${newService.title}" submitted! It goes live once we've reviewed it and verified your MyKad.`);
+  setTimeout(() => { if (confirm('One more step: verify your identity (MyKad) so your listing can go live. It takes about 2 minutes. Verify now?')) window.location.href = 'verify-identity.html'; }, 1500);
   // Trial tracking is now based on account creation date (tamper-proof)
   setTimeout(() => showTrialBar(), 1500);
   setTimeout(() => document.getElementById('listings').scrollIntoView({behavior:'smooth'}), 300);
@@ -2702,64 +2569,20 @@ document.addEventListener('keydown', e => {
 // ── PAYMENT MODAL ──
 let selectedWallet = '';
 
-function openPaymentModal(method) {
-  // Auth guard: payment modal requires sign-in
+// Servify's WhatsApp number (same one used on the dashboard)
+const SERVIFY_WA = '601136181913';
+function openPaymentModal() {
+  // Auth guard: payment needs a signed-in provider so we know whose account to activate
   getCurrentUser().then(user => {
     if (!user) {
       showToast('info', 'Please sign in to continue with payment.');
       openAuthModal('signin');
       return;
     }
+    const msg = `Hi Servify, I'd like to pay RM 29 to renew my provider listings.\nAccount email: ${user.email || ''}`;
+    document.getElementById('pay-wa-link').href = `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent(msg)}`;
     document.getElementById('payment-modal').classList.add('open');
-    const tabMap = { 'online-banking': 'fpx', 'ewallet': 'ewallet', 'card': 'card', 'transfer': 'fpx' }; // transfer now maps to fpx since DuitNow removed (Issue 5)
-    switchPayTab(tabMap[method] || 'fpx');
   });
-}
-
-function switchPayTab(tab) {
-  // ISSUE 5 FIX: duitnow removed — only iterate available tabs
-  ['fpx','ewallet','card'].forEach(t => {
-    const panel = document.getElementById('pay-' + t);
-    const btn   = document.getElementById('ptab-' + t);
-    if (panel) panel.style.display = t === tab ? 'block' : 'none';
-    if (btn)   btn.classList.toggle('active', t === tab);
-  });
-}
-
-function selectWallet(w) {
-  selectedWallet = w;
-  ['tng','grab','boost'].forEach(id => {
-    const el = document.getElementById('ew-' + id);
-    if (el) el.style.borderColor = id === w ? 'var(--accent)' : 'var(--border)';
-  });
-}
-
-function formatCardNum(input) {
-  let v = input.value.replace(/\D/g,'').substring(0,16);
-  input.value = v.replace(/(.{4})/g,'$1 ').trim();
-}
-
-function processPayment(method) {
-  // Validate card fields before processing
-  if (method === 'card') {
-    const cardNum = document.getElementById('card-num')?.value?.replace(/\s/g,'') || '';
-    const expiry  = document.getElementById('card-exp')?.value || '';
-    const cvv     = document.getElementById('card-cvv')?.value || '';
-    const name    = document.getElementById('card-name')?.value?.trim() || '';
-    if (cardNum.length < 16) { showToast('error','Please enter a valid 16-digit card number.'); return; }
-    if (!expiry || expiry.length < 5) { showToast('error','Please enter a valid expiry date (MM / YY).'); return; }
-    if (!cvv || cvv.length < 3) { showToast('error','Please enter a valid CVV.'); return; }
-    if (!name) { showToast('error','Please enter the cardholder name.'); return; }
-  }
-  // In production this would call your payment gateway (e.g. Billplz, Stripe, iPay88)
-  closeModal('payment-modal');
-  const msgs = {
-    fpx: '🏦 Redirecting to your bank for secure payment…',
-    ewallet: '📱 Opening your e-Wallet app to confirm payment…',
-    card: '💳 Processing your card payment securely…',
-    duitnow: '✅ Transfer noted! We\'ll activate your account within 1–2 business days once confirmed.'
-  };
-  showToast('success', msgs[method] || 'Processing payment…');
 }
 
 // ── RATE LIMITING for contact form ──
@@ -2773,123 +2596,10 @@ function _isContactRateLimited() {
   return false;
 }
 
-// ── TRIAL EXPIRY: NOTE ──
-// Trial freeze logic has been moved to a Supabase Edge Function / DB trigger
-// for security. Client-side code cannot be trusted to modify listing status.
-// Set up a Supabase scheduled function or pg_cron job to run:
-//   UPDATE listings SET status='frozen'
-//   WHERE status='active'
-//   AND created_at < NOW() - INTERVAL '30 days'
-//   AND id NOT IN (SELECT listing_id FROM payments WHERE status='confirmed')
-async function checkAndFreezeExpiredTrials() {
-  // Intentionally left empty — handled server-side via Supabase Edge Functions.
-  // This prevents any client from manipulating listing statuses.
-}
 
 
-// ══════════════════════════════════════════════════════════
-// ISSUE 6 FIX — DEMO LISTINGS SEED
-// Inserts 6 demo listings if table has < 3 active listings.
-// Runs only once per browser (localStorage guard).
-// NOTE: Demo listings use user_id = '00000000-0000-0000-0000-000000000001'
-// You MUST add an RLS policy on listings allowing INSERT for this UUID,
-// OR allow null user_id for rows where metadata->>'is_demo' = 'true'.
-// Simplest approach: allow anon insert for demo rows only, or run seed manually via Supabase SQL editor.
-// ══════════════════════════════════════════════════════════
-const DEMO_USER_ID = '00000000-0000-0000-0000-000000000001';
 
-const DEMO_LISTINGS = [
-  {
-    title: 'Professional Wedding Photography',
-    category: 'Photography',
-    price: 1800,
-    description: 'Full-day wedding coverage including pre-wedding shoots, ceremony, and reception. Edited gallery delivered within 4 weeks. Serving Kuala Lumpur and surrounding areas.',
-    provider_name: '[DEMO] Ahmad Razif Photography',
-    location: 'Kuala Lumpur',
-    phone: '0123456789',
-    status: 'active',
-    user_id: DEMO_USER_ID
-  },
-  {
-    title: 'Home Cleaning Service',
-    category: 'Cleaning',
-    price: 120,
-    description: 'Professional home deep-cleaning service. We bring all equipment and eco-friendly cleaning products. Available 7 days a week, flexible scheduling.',
-    provider_name: '[DEMO] CleanPro MY',
-    location: 'Petaling Jaya',
-    phone: '0123456789',
-    status: 'active',
-    user_id: DEMO_USER_ID
-  },
-  {
-    title: 'Private Tutor — SPM Maths & Science',
-    category: 'Tutoring',
-    price: 60,
-    description: 'Experienced SPM tutor specialising in Mathematics and Science. Home or online sessions available. Proven track record of student improvement.',
-    provider_name: '[DEMO] Cikgu Hafiza',
-    location: 'Shah Alam',
-    phone: '0123456789',
-    status: 'active',
-    user_id: DEMO_USER_ID
-  },
-  {
-    title: 'Catering — Malay Cuisine (min 50 pax)',
-    category: 'Catering',
-    price: 25,
-    description: 'Traditional Malay cuisine catering for weddings, kenduri, and corporate events. Minimum 50 pax. Menu includes nasi minyak, lauk pauk, desserts, and drinks.',
-    provider_name: '[DEMO] Dapur Mak Teh',
-    location: 'Subang Jaya',
-    phone: '0123456789',
-    status: 'active',
-    user_id: DEMO_USER_ID
-  },
-  {
-    title: 'AC Servicing & Repair',
-    category: 'Repair',
-    price: 80,
-    description: 'Professional air-conditioning servicing, gas top-up, and repair for all brands. Residential and commercial units. Same-day appointments available.',
-    provider_name: '[DEMO] CoolTech Services',
-    location: 'Selangor',
-    phone: '0123456789',
-    status: 'active',
-    user_id: DEMO_USER_ID
-  },
-  {
-    title: 'Event Emcee — Bahasa & English',
-    category: 'Events',
-    price: 500,
-    description: 'Bilingual event emcee (Bahasa Malaysia & English) for corporate dinners, award nights, weddings, and product launches. Professional, energetic, and well-presented.',
-    provider_name: '[DEMO] MC Danial',
-    location: 'Kuala Lumpur',
-    phone: '0123456789',
-    status: 'active',
-    user_id: DEMO_USER_ID
-  }
-];
 
-async function seedDemoListings() {
-  // Only seed once per browser session
-  if (localStorage.getItem('demo_seeded') === '1') return;
-
-  // Check how many active listings exist
-  const { count, error } = await db.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'active');
-  if (error) { console.warn('[seedDemoListings] Count check failed:', error.message); return; }
-  if (count >= 3) {
-    // Table already has real listings — mark as seeded so we don't re-check every load
-    localStorage.setItem('demo_seeded', '1');
-    return;
-  }
-
-  // Insert demo listings
-  const { error: insertErr } = await db.from('listings').insert(DEMO_LISTINGS);
-  if (insertErr) {
-    console.warn('[seedDemoListings] Insert failed (check RLS — demo user_id must be allowed):', insertErr.message);
-    return;
-  }
-
-  localStorage.setItem('demo_seeded', '1');
-  console.log('[seedDemoListings] 6 demo listings seeded successfully.');
-}
 
 
 // ── SAVE / UNSAVE LISTING ──
@@ -2942,7 +2652,6 @@ async function highlightSavedListings() {
   });
 }
 window.addEventListener('load', () => setTimeout(highlightSavedListings, 1500));
-checkAndFreezeExpiredTrials();
 
 // ── FIX #11 — Idle session timeout for logged-in users on index page ──
 (async function() {
@@ -3025,5 +2734,31 @@ window.addEventListener('load', async () => {
   </div>
 </div>
 
+<!-- COOKIE CONSENT -->
+<div id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie choice" style="display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:1000;max-width:560px;margin:0 auto;background:#1c0d05;color:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:0.88rem;line-height:1.5">
+  <div style="margin-bottom:12px">We use essential storage to keep you signed in. With your OK, we'd also use Google Analytics cookies to see which pages people use. <a href="/privacy-policy.html#cookies" target="_blank" rel="noopener" style="color:#ffb38f">Learn more</a></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" onclick="setCookieConsent('rejected')" style="flex:1;min-width:120px;padding:10px 14px;border-radius:9px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600;cursor:pointer">Essential only</button>
+    <button type="button" onclick="setCookieConsent('accepted')" style="flex:1;min-width:120px;padding:10px 14px;border-radius:9px;border:1.5px solid #e8521a;background:#e8521a;color:#fff;font-weight:600;cursor:pointer">Accept analytics</button>
+  </div>
+</div>
+<script>
+function setCookieConsent(v) {
+  try { localStorage.setItem('servify_cookie_consent', v); } catch (e) {}
+  document.getElementById('cookie-banner').style.display = 'none';
+  if (v === 'accepted') loadAnalytics();
+}
+(function () {
+  let c = null; try { c = localStorage.getItem('servify_cookie_consent'); } catch (e) {}
+  if (!c) document.getElementById('cookie-banner').style.display = 'block';
+})();
+// Keyboard: Enter/Space activates anything acting as a button (category cards etc.)
+document.addEventListener('keydown', (e) => {
+  const el = e.target;
+  if ((e.key === 'Enter' || e.key === ' ') && el && el.getAttribute && el.getAttribute('role') === 'button' && el.tagName !== 'BUTTON' && el.tagName !== 'A') {
+    e.preventDefault(); el.click();
+  }
+});
+</script>
 </body>
 </html>
