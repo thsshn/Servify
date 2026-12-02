@@ -1694,7 +1694,12 @@ async function submitReview() {
   btn.textContent = orig; btn.disabled = false;
 
   if (error) {
-    showToast('error', 'Could not submit review. Please try again.');
+    const m = (error.message || '');
+    const friendly = error.code === '23505' ? "You've already reviewed this listing."
+      : /own listing/i.test(m) ? "You can't review your own listing."
+      : /not accepting reviews/i.test(m) ? 'This listing is not accepting reviews right now.'
+      : 'Could not submit review. Please try again.';
+    showToast('error', friendly);
     return;
   }
 

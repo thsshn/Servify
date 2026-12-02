@@ -453,7 +453,7 @@ SessionGuard.init();
 
       <!-- Admin only -->
       <div class="sidebar-section admin-only" style="display:none">Admin</div>
-      <button class="sidebar-link admin-only" style="display:none" onclick="goTo('admin',this)">
+      <button class="sidebar-link admin-only" style="display:none" onclick="window.location.href='admin.html'">
         <span class="sidebar-icon">🛡️</span> Admin Panel
         <span class="sb-badge" id="admin-pending-badge" style="display:none">0</span>
       </button>
@@ -1481,7 +1481,7 @@ async function initDashboard(user) {
     document.getElementById('profile-role-badge').style.color = 'white';
     // Admin quick actions
     document.getElementById('quick-actions').innerHTML = `
-      <button class="btn btn-accent" style="justify-content:flex-start" onclick="goTo('admin')">🛡️ Go to Admin Panel</button>
+      <button class="btn btn-accent" style="justify-content:flex-start" onclick="window.location.href='admin.html'">Open Admin Console</button>
       <button class="btn btn-ghost" style="justify-content:flex-start" onclick="goTo('profile')">👤 Edit Profile</button>
     `;
     initAdminPanel(user).catch(e => console.error('[initAdminPanel]', e));

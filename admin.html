@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Servify</title>
+<link rel="icon" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#f6f3ee; --panel:#ffffff; --ink:#1c0d05; --ink-2:#4a3a30; --muted:#8a7668; --faint:#b9aa9e;
+  --line:#ebe4db; --line-2:#f2ede6; --cream:#faf7f2;
+  --accent:#e8521a; --accent-ink:#b93d0f; --accent-soft:#fdeee6;
+  --green:#1f8a4c; --green-soft:#e6f4ec; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --red:#c53030; --red-soft:#fdeaea; --blue:#2b6cb0; --blue-soft:#e8f0fa; --grey-soft:#f0ece7;
+  --sidebar:#1c0d05; --sidebar-2:#2c1a0e; --sidebar-ink:#e9dfd6; --sidebar-muted:#a08070;
+  --radius:10px; --shadow:0 1px 2px rgba(28,13,5,.05),0 1px 3px rgba(28,13,5,.04);
+  --shadow-lg:0 12px 40px rgba(28,13,5,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit}
+svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Gate */
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:32px;max-width:380px;text-align:center;box-shadow:var(--shadow)}
+.gate-card h1{font-family:Syne;font-size:20px;margin-bottom:8px}
+.gate-card p{color:var(--muted);margin-bottom:20px}
+.spinner{width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Layout */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.sidebar{background:var(--sidebar);color:var(--sidebar-ink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 18px 18px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-family:Syne;font-weight:800;color:#fff;font-size:16px}
+.brand-name{font-family:Syne;font-weight:800;font-size:17px;letter-spacing:-.01em}
+.brand-tag{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--sidebar-muted);margin-top:-2px}
+.nav{padding:6px 10px;flex:1;overflow-y:auto}
+.nav-group{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--sidebar-muted);padding:16px 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--sidebar-ink);text-decoration:none;font-weight:500;font-size:13.5px;opacity:.82}
+.nav a:hover{background:var(--sidebar-2);opacity:1}
+.nav a.active{background:var(--sidebar-2);opacity:1;box-shadow:inset 2px 0 0 var(--accent)}
+.nav a .count{margin-left:auto;font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px;min-width:20px;text-align:center}
+.nav a .count.quiet{background:rgba(255,255,255,.12);color:var(--sidebar-ink)}
+.side-foot{border-top:1px solid rgba(255,255,255,.08);padding:12px 14px;font-size:12px}
+.side-foot .who{color:var(--sidebar-ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-foot .role{color:var(--sidebar-muted);font-size:11px;text-transform:capitalize;margin-bottom:10px}
+.side-foot .links{display:flex;gap:6px}
+.side-foot .links a,.side-foot .links button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px;border-radius:7px;background:rgba(255,255,255,.06);color:var(--sidebar-ink);text-decoration:none;font-size:12px}
+.side-foot .links a:hover,.side-foot .links button:hover{background:rgba(255,255,255,.12)}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;padding:16px 28px;border-bottom:1px solid var(--line);background:rgba(246,243,238,.9);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+.topbar h1{font-family:Syne;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.topbar .sub{color:var(--muted);font-size:12.5px}
+.topbar .spacer{flex:1}
+.btn.menu-btn{display:none}
+.content{padding:24px 28px 60px;max-width:1280px;width:100%}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:8px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{border-color:#d9cfc4;background:var(--cream)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.btn.success{background:var(--green);border-color:var(--green);color:#fff}
+.btn.success:hover{filter:brightness(.93)}
+.btn.danger{color:var(--red);border-color:#f1cccc}
+.btn.danger:hover{background:var(--red-soft)}
+.btn.danger-solid{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--grey-soft)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:7px}
+.btn.icon{width:34px;padding:0;justify-content:center}
+kbd{font-family:ui-monospace,monospace;font-size:10.5px;padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--cream);color:var(--muted)}
+.btn kbd{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:inherit;opacity:.85}
+.btn:not(.primary):not(.success):not(.danger-solid) kbd{background:var(--cream);border-color:var(--line);color:var(--muted)}
+
+/* Cards / panels */
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(6,1fr)}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);text-align:left;transition:border-color .12s,transform .12s}
+.kpi:hover{border-color:#dccfc2;transform:translateY(-1px)}
+.kpi .label{font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:6px}
+.kpi .val{font-family:Syne;font-size:26px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+.kpi .hint{font-size:11.5px;color:var(--faint);margin-top:2px}
+.kpi.alert .val{color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.panel-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+.panel-h h2{font-size:14px;font-weight:700}
+.panel-h .sub{color:var(--muted);font-size:12px}
+.panel-h .spacer{flex:1}
+.panel-b{padding:16px}
+.two{grid-template-columns:1.4fr 1fr}
+
+/* Tasks list */
+.task{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line-2);text-decoration:none}
+.task:last-child{border-bottom:0}
+.task:hover{background:var(--cream)}
+.task .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.task .t{font-weight:600}
+.task .d{color:var(--muted);font-size:12.5px}
+.task .go{margin-left:auto;color:var(--faint)}
+.empty{padding:36px 16px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink-2);margin-bottom:4px;font-size:14px}
+
+/* Feed */
+.feed-item{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line-2);font-size:13px}
+.feed-item:last-child{border-bottom:0}
+.feed-item .ic{width:26px;height:26px;border-radius:7px;background:var(--grey-soft);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.feed-item .meta{color:var(--muted);font-size:11.5px}
+
+/* Chart */
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;padding-top:8px}
+.bars div{flex:1;background:var(--accent);opacity:.85;border-radius:3px 3px 0 0;min-height:2px}
+.bars div.zero{background:var(--line);opacity:1}
+.bars-axis{display:flex;justify-content:space-between;color:var(--faint);font-size:11px;margin-top:6px}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{padding:5px 11px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button .n{font-size:11px;opacity:.7;font-weight:500}
+.search{position:relative}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.search input{height:34px;width:260px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 12px 0 32px;outline:none}
+.search input:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.toolbar .spacer{flex:1}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:10px 14px;background:var(--cream);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--cream)}
+td .primary-t{font-weight:600;color:var(--ink)}
+td .secondary-t{color:var(--muted);font-size:12px}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+th.num{text-align:right}
+.clip{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.plain::before{display:none}
+.b-green{background:var(--green-soft);color:var(--green)}
+.b-amber{background:var(--amber-soft);color:var(--amber)}
+.b-red{background:var(--red-soft);color:var(--red)}
+.b-blue{background:var(--blue-soft);color:var(--blue)}
+.b-grey{background:var(--grey-soft);color:var(--muted)}
+.b-accent{background:var(--accent-soft);color:var(--accent-ink)}
+
+/* Progress */
+.progress{width:120px;height:6px;background:var(--line-2);border-radius:999px;overflow:hidden}
+.progress > div{height:100%;background:var(--green);border-radius:999px}
+.progress.warn > div{background:var(--amber)}
+.progress.over > div{background:var(--red)}
+
+/* Queue */
+.queue{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+.q-list{max-height:calc(100vh - 170px);overflow-y:auto}
+.q-item{display:block;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line-2)}
+.q-item:hover{background:var(--cream)}
+.q-item.on{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.q-item .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-item .d{color:var(--muted);font-size:12px;display:flex;gap:8px}
+.q-detail .panel-b{padding:22px}
+.q-title{font-family:Syne;font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px 20px;margin:18px 0}
+.fact .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.fact .v{font-weight:600;margin-top:2px;word-break:break-word}
+.desc{white-space:pre-wrap;background:var(--cream);border:1px solid var(--line-2);border-radius:8px;padding:14px;color:var(--ink-2);max-height:260px;overflow:auto}
+.checks{margin-top:18px;display:grid;gap:6px}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.check .ok{color:var(--green)} .check .no{color:var(--amber)}
+.q-actions{display:flex;gap:8px;align-items:center;padding:14px 22px;border-top:1px solid var(--line-2);background:var(--cream);flex-wrap:wrap}
+.q-actions .spacer{flex:1}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(28,13,5,.28);z-index:40;opacity:0;pointer-events:none;transition:opacity .15s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--panel);z-index:41;box-shadow:var(--shadow-lg);transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-h{display:flex;align-items:flex-start;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer-h h2{font-family:Syne;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.drawer-h .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.drawer-b{padding:20px;overflow-y:auto;flex:1}
+.drawer-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;background:var(--cream)}
+.sect{margin-bottom:22px}
+.sect h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;font-weight:700}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:13px}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:500;word-break:break-word}
+.mini-list > *{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+.mini-list > *:last-child{border-bottom:0}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.switch input{width:36px;height:20px;appearance:none;background:var(--line);border-radius:999px;position:relative;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked{background:var(--blue)}
+.switch input:checked::after{left:18px}
+
+/* Modal */
+.modal-wrap{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(28,13,5,.35)}
+.modal{background:var(--panel);border-radius:14px;width:min(460px,100%);box-shadow:var(--shadow-lg);overflow:hidden}
+.modal-b{padding:22px}
+.modal h2{font-family:Syne;font-size:17px;font-weight:700;margin-bottom:6px}
+.modal p{color:var(--muted);margin-bottom:14px}
+.modal-f{padding:12px 22px;background:var(--cream);border-top:1px solid var(--line-2);display:flex;justify-content:flex-end;gap:8px}
+.field{display:grid;gap:6px;margin-bottom:12px}
+.field label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--panel);outline:none;width:100%}
+.field textarea{resize:vertical;min-height:90px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:500;color:var(--ink-2)}
+.chip:hover,.chip.on{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+
+/* Toast */
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:80;display:grid;gap:8px}
+.toast{background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;animation:up .18s ease}
+.toast.err{background:var(--red)}
+@keyframes up{from{transform:translateY(8px);opacity:0}}
+
+/* Enquiries */
+.msg{padding:14px 16px;border-bottom:1px solid var(--line-2)}
+.msg:last-child{border-bottom:0}
+.msg .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msg .body{white-space:pre-wrap;color:var(--ink-2);margin-top:6px;font-size:13px}
+.msg .meta{color:var(--muted);font-size:12px}
+
+.help{color:var(--muted);font-size:12px}
+.note{background:var(--amber-soft);color:#7a5212;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:14px}
+
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:50;transform:translateX(-100%);transition:transform .2s}
+  .sidebar.on{transform:none}
+  .btn.menu-btn{display:inline-flex}
+  #synced{display:none}
+  .content{padding:18px 16px 60px}
+  .topbar{padding:12px 16px}
+  .queue{grid-template-columns:1fr}
+  .q-list{max-height:260px}
+  .search input{width:100%}
+  .search{flex:1;min-width:180px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="gate"><div class="gate-card"><div class="spinner"></div><p style="margin:14px 0 0">Checking your access…</p></div></div>
+
+<div class="app hidden" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div><div class="brand-name">Servify</div><div class="brand-tag">Admin console</div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="who" id="me-email"></div>
+      <div class="role" id="me-role"></div>
+      <div class="links">
+        <a href="/dashboard.html" title="Back to dashboard"><svg class="i"><use href="#i-back"/></svg>Dashboard</a>
+        <button id="signout" title="Sign out"><svg class="i"><use href="#i-logout"/></svg>Sign out</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn icon menu-btn" id="menu-btn" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <div class="sub" id="page-sub"></div>
+      </div>
+      <div class="spacer"></div>
+      <span class="help" id="synced"></span>
+      <button class="btn" id="refresh"><svg class="i"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+    </header>
+    <section class="content" id="view"></section>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"></aside>
+<div id="modal-root"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></symbol>
+</svg>
+
+<script>
+'use strict';
+const SUPABASE_URL  = 'https://cdxxltgowjlfbhcqjqkr.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNkeHhsdGdvd2psZmJoY3FqcWtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1MDU3OTQsImV4cCI6MjA5MjA4MTc5NH0.WCyz_pEqI0a_NHCYyIY_eF6YCj-4PKmQQUTc4i5vWF4';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } });
+
+const TRIAL_DAYS = 30;
+const PRICE_RM = 29;
+const REJECT_REASONS = ['Incomplete or unclear description', 'Service not allowed on Servify', 'Invalid phone number', 'Duplicate listing', 'Misleading price or photos'];
+const SUSPEND_REASONS = ['Reported by customers', 'Trial ended — subscription required', 'Violates terms of service', 'Under investigation'];
+
+/* ─────────── helpers ─────────── */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (n, cls = '') => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
+const DAY = 86400000;
+const now = () => Date.now();
+function ago(iso) {
+  if (!iso) return '—';
+  const s = Math.round((now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  if (s < 86400 * 30) return Math.floor(s / 86400) + 'd ago';
+  return new Date(iso).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const fmtRM = (n) => (n == null || isNaN(n)) ? '—' : 'RM' + Number(n).toLocaleString('en-MY', { maximumFractionDigits: 2 });
+function waLink(phone) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (!d) return null;
+  if (d.startsWith('0')) d = '6' + d;
+  return 'https://wa.me/' + d;
+}
+function toast(msg, err = false) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.innerHTML = icon(err ? 'x' : 'check') + '<span>' + esc(msg) + '</span>';
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3600);
+}
+function csvCell(v) {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;          // block spreadsheet formula injection
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function downloadCSV(name, rows) {
+  const blob = new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ─────────── state ─────────── */
+const S = {
+  me: null, role: null,
+  listings: [], profiles: [], providers: {}, users: [], reports: [], contacts: [], actions: [], reviews: [],
+  page: 'overview', listingTab: 'all', listingQ: '', providerTab: 'all', providerQ: '', userTab: 'all', userQ: '',
+  reportTab: 'open', contactQ: '', queueId: null, drawer: null, loadedAt: null,
+};
+const isAdmin = () => S.role === 'admin';
+const profileById = (id) => S.profiles.find((p) => p.id === id);
+const userById = (id) => S.users.find((u) => u.id === id);
+const listingById = (id) => S.listings.find((l) => l.id === id);
+function personName(id) {
+  const pr = S.providers[id], p = profileById(id), u = userById(id);
+  return pr?.business_name || p?.full_name || u?.full_name || u?.email || 'Unknown';
+}
+function personEmail(id) { return userById(id)?.email || ''; }
+function trial(p) {
+  if (!p) return null;
+  const start = p.trial_started_at ? new Date(p.trial_started_at).getTime() : null;
+  if (!start) return null;
+  const day = Math.max(1, Math.ceil((now() - start) / DAY));
+  return { day, left: TRIAL_DAYS - day, ends: new Date(start + TRIAL_DAYS * DAY).toISOString() };
+}
+const pending = () => S.listings.filter((l) => l.status === 'pending').sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+const providerProfiles = () => S.profiles.filter((p) => p.role === 'provider' || S.listings.some((l) => l.user_id === p.id));
+function trialsEndingSoon() {
+  return providerProfiles().filter((p) => p.subscription_status !== 'active' && !p.banned).filter((p) => { const t = trial(p); return t && t.left >= 0 && t.left <= 7; });
+}
+function expiredButLive() {
+  return providerProfiles().filter((p) => p.subscription_status !== 'active' && !p.banned).filter((p) => {
+    const t = trial(p); return t && t.left < 0 && S.listings.some((l) => l.user_id === p.id && l.status === 'active');
+  });
+}
+
+/* ─────────── data ─────────── */
+async function loadAll() {
+  const [l, p, pr, r, c, a, rv] = await Promise.all([
+    db.from('listings').select('*').order('created_at', { ascending: false }),
+    db.from('profiles').select('*'),
+    db.from('providers').select('id,business_name,category,tagline,city,state,ssm,phone,email,avatar_url,updated_at'),
+    db.from('reports').select('*').order('created_at', { ascending: false }).limit(500),
+    db.from('contacts').select('*').order('created_at', { ascending: false }).limit(500),
+    db.from('admin_actions').select('*').order('created_at', { ascending: false }).limit(300),
+    db.from('reviews').select('id,listing_id,rating,created_at').limit(2000),
+  ]);
+  const firstErr = [l, p, pr, r, c, a, rv].find((x) => x.error);
+  if (firstErr) toast('Some data failed to load: ' + firstErr.error.message, true);
+  S.listings = l.data || []; S.profiles = p.data || []; S.reports = r.data || []; S.contacts = c.data || []; S.actions = a.data || []; S.reviews = rv.data || [];
+  S.providers = Object.fromEntries((pr.data || []).map((x) => [x.id, x]));
+  if (isAdmin()) {
+    try {
+      const res = await db.functions.invoke('admin-users');
+      if (res.error) throw res.error;
+      S.users = res.data?.users || [];
+    } catch (e) { toast('Could not load user accounts', true); }
+  }
+  S.loadedAt = new Date();
+  $('#synced').textContent = 'Updated ' + S.loadedAt.toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' });
+}
+async function log(action, target_table, target_id, details = {}) {
+  try { await db.from('admin_actions').insert({ admin_id: S.me.id, action, target_table, target_id: target_id != null ? String(target_id) : null, details }); } catch (_) {}
+}
+async function run(promise, okMsg) {
+  const { error } = await promise;
+  if (error) { toast(error.message || 'Something went wrong', true); return false; }
+  if (okMsg) toast(okMsg);
+  return true;
+}
+
+/* ─────────── actions ─────────── */
+const act = {
+  async approve(id) {
+    if (!await run(db.from('listings').update({ status: 'active', suspension_reason: null }).eq('id', id), 'Listing approved and live')) return;
+    await log('approve_listing', 'listings', id); patchListing(id, { status: 'active', suspension_reason: null });
+  },
+  async reject(id) {
+    const reason = await askReason({ title: 'Reject listing', body: 'The provider will see this reason in their dashboard and can fix and resubmit.', presets: REJECT_REASONS, cta: 'Reject listing', danger: true });
+    if (reason == null) return;
+    if (!await run(db.from('listings').update({ status: 'rejected', suspension_reason: reason }).eq('id', id), 'Listing rejected')) return;
+    await log('reject_listing', 'listings', id, { reason }); patchListing(id, { status: 'rejected', suspension_reason: reason });
+  },
+  async suspend(id) {
+    const reason = await askReason({ title: 'Suspend listing', body: 'Hides the listing from customers immediately.', presets: SUSPEND_REASONS, cta: 'Suspend', danger: true });
+    if (reason == null) return;
+    if (!await run(db.from('listings').update({ status: 'suspended', suspension_reason: reason }).eq('id', id), 'Listing suspended')) return;
+    await log('suspend_listing', 'listings', id, { reason }); patchListing(id, { status: 'suspended', suspension_reason: reason });
+  },
+  async reactivate(id) {
+    if (!await run(db.from('listings').update({ status: 'active', suspension_reason: null }).eq('id', id), 'Listing is live again')) return;
+    await log('reactivate_listing', 'listings', id); patchListing(id, { status: 'active', suspension_reason: null });
+  },
+  async verify(id, on) {
+    if (!await run(db.from('listings').update({ verified: on }).eq('id', id), on ? 'Marked as verified' : 'Verified badge removed')) { render(); return; }
+    await log('toggle_verified', 'listings', id, { verified: on }); patchListing(id, { verified: on });
+  },
+  async deleteListing(id) {
+    const l = listingById(id);
+    const ok = await confirmBox({ title: 'Delete listing permanently?', body: `“${l?.title || 'This listing'}” and its reviews will be deleted. This can't be undone.`, cta: 'Delete', danger: true, typeToConfirm: 'DELETE' });
+    if (!ok) return;
+    if (!await run(db.from('listings').delete().eq('id', id), 'Listing deleted')) return;
+    await log('delete_listing', 'listings', id, { title: l?.title });
+    S.listings = S.listings.filter((x) => x.id !== id); closeDrawer(); render();
+  },
+  async markPaid(uid) {
+    const ok = await confirmBox({ title: 'Mark as paid?', body: `Sets ${personName(uid)} to an active subscription (RM${PRICE_RM}/month) starting today and brings back any listings that were frozen.`, cta: 'Mark as paid' });
+    if (!ok) return;
+    const nowIso = new Date().toISOString();
+    if (!await run(db.from('profiles').update({ subscription_status: 'active', trial_started_at: nowIso }).eq('id', uid))) return;
+    await run(db.from('listings').update({ status: 'active', suspension_reason: null }).eq('user_id', uid).eq('status', 'suspended'));
+    await log('mark_paid', 'profiles', uid, { manual: true, amount: PRICE_RM });
+    toast('Subscription active'); await refresh(false);
+  },
+  async revertTrial(uid) {
+    if (!await run(db.from('profiles').update({ subscription_status: 'trial' }).eq('id', uid), 'Moved back to trial')) return;
+    await log('revert_to_trial', 'profiles', uid); patchProfile(uid, { subscription_status: 'trial' });
+  },
+  async extendTrial(uid) {
+    const p = profileById(uid); const t = trial(p);
+    const start = new Date(Math.max(now() - (TRIAL_DAYS - 7) * DAY, new Date(p.trial_started_at || now()).getTime() + 7 * DAY)).toISOString();
+    const ok = await confirmBox({ title: 'Extend trial by 7 days?', body: `${personName(uid)} currently has ${t ? Math.max(0, t.left) : 0} days left.`, cta: 'Extend 7 days' });
+    if (!ok) return;
+    if (!await run(db.from('profiles').update({ trial_started_at: start, trial_reminder_stage: 0 }).eq('id', uid), 'Trial extended by 7 days')) return;
+    await log('extend_trial', 'profiles', uid, { days: 7 }); patchProfile(uid, { trial_started_at: start, trial_reminder_stage: 0 });
+  },
+  async freeze(uid) {
+    const ok = await confirmBox({ title: 'Freeze provider?', body: `Hides all of ${personName(uid)}'s live listings until they pay.`, cta: 'Freeze listings', danger: true });
+    if (!ok) return;
+    if (!await run(db.from('listings').update({ status: 'suspended', suspension_reason: 'Trial ended — subscription required' }).eq('user_id', uid).eq('status', 'active'), 'Listings frozen')) return;
+    await log('freeze_provider', 'profiles', uid); await refresh(false);
+  },
+  async unfreeze(uid) {
+    if (!await run(db.from('listings').update({ status: 'active', suspension_reason: null }).eq('user_id', uid).eq('status', 'suspended'), 'Listings restored')) return;
+    await log('unfreeze_provider', 'profiles', uid); await refresh(false);
+  },
+  async setRole(uid, role) {
+    if (uid === S.me.id) { toast("You can't change your own role", true); render(); return; }
+    const ok = await confirmBox({ title: `Change role to ${role}?`, body: role === 'admin' ? 'Admins get full control of Servify, including banning users and emailing everyone. Only do this for people you fully trust.' : `This changes what ${personName(uid)} can do on Servify.`, cta: 'Change role', danger: role === 'admin' || role === 'moderator', typeToConfirm: role === 'admin' ? 'ADMIN' : null });
+    if (!ok) { openUser(uid); return; }
+    if (!await run(db.from('profiles').update({ role }).eq('id', uid), 'Role updated')) return;
+    await log('change_role', 'profiles', uid, { role }); patchProfile(uid, { role });
+    const u = userById(uid); if (u) u.role = role; openUser(uid);
+  },
+  async ban(uid, suspend) {
+    const ok = await confirmBox(suspend
+      ? { title: 'Ban this user?', body: `${personName(uid)} will be signed out, blocked from logging in, and all their listings suspended.`, cta: 'Ban user', danger: true }
+      : { title: 'Unban this user?', body: 'They can log in again. Their listings go back to Pending for review.', cta: 'Unban' });
+    if (!ok) return;
+    const res = await db.functions.invoke('admin-ban-user', { body: { userId: uid, suspend } });
+    if (res.error || res.data?.error) { toast(res.data?.error || res.error.message, true); return; }
+    await log(suspend ? 'ban_user' : 'unban_user', 'profiles', uid);
+    toast(suspend ? 'User banned' : 'User unbanned'); await refresh(false); openUser(uid);
+  },
+  async reportStatus(id, status) {
+    if (!await run(db.from('reports').update({ status }).eq('id', id), status === 'resolved' ? 'Report resolved' : status === 'dismissed' ? 'Report dismissed' : 'Report reopened')) return;
+    await log('report_' + status, 'reports', id);
+    const r = S.reports.find((x) => x.id === id); if (r) r.status = status; render();
+  },
+  async contactStatus(id, status) {
+    if (!await run(db.from('contacts').update({ status }).eq('id', id))) return;
+    const c = S.contacts.find((x) => x.id === id); if (c) c.status = status; render();
+  },
+};
+function patchListing(id, patch) { const l = listingById(id); if (l) Object.assign(l, patch); afterChange(); }
+function patchProfile(id, patch) { const p = profileById(id); if (p) Object.assign(p, patch); afterChange(); }
+function afterChange() {
+  renderNav();
+  if (S.drawer?.type === 'listing') openListing(S.drawer.id);
+  else if (S.drawer?.type === 'user') openUser(S.drawer.id);
+  render();
+}
+
+/* ─────────── modals ─────────── */
+function modal(html) {
+  return new Promise((resolve) => {
+    const root = $('#modal-root');
+    root.innerHTML = `<div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+    const wrap = root.firstElementChild;
+    const done = (v) => { root.innerHTML = ''; document.removeEventListener('keydown', onKey, true); resolve(v); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } };
+    document.addEventListener('keydown', onKey, true);
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) done(null); });
+    wrap._done = done;
+    setTimeout(() => (wrap.querySelector('textarea,input') || wrap.querySelector('[data-ok]'))?.focus(), 30);
+    resolve.wrap = wrap;
+    wrap.querySelector('[data-cancel]').onclick = () => done(null);
+    wrap._resolve = done;
+  });
+}
+function confirmBox({ title, body, cta = 'Confirm', danger = false, typeToConfirm = null }) {
+  const p = modal(`<div class="modal-b"><h2>${esc(title)}</h2><p>${esc(body)}</p>
+    ${typeToConfirm ? `<div class="field"><label for="m-type">Type <strong>${esc(typeToConfirm)}</strong> to confirm</label><input id="m-type" autocomplete="off"></div>` : ''}
+    </div><div class="modal-f"><button class="btn" data-cancel>Cancel</button><button class="btn ${danger ? 'danger-solid' : 'primary'}" data-ok ${typeToConfirm ? 'disabled' : ''}>${esc(cta)}</button></div>`);
+  const wrap = $('#modal-root .modal-wrap');
+  const ok = wrap.querySelector('[data-ok]');
+  if (typeToConfirm) wrap.querySelector('#m-type').addEventListener('input', (e) => { ok.disabled = e.target.value.trim() !== typeToConfirm; });
+  ok.onclick = () => wrap._done(true);
+  wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !ok.disabled && e.target.tagName !== 'TEXTAREA') wrap._done(true); });
+  return p.then((v) => !!v);
+}
+function askReason({ title, body, presets = [], cta = 'Save', danger = false }) {
+  const p = modal(`<div class="modal-b"><h2>${esc(title)}</h2><p>${esc(body)}</p>
+    <div class="chips">${presets.map((r) => `<button class="chip" data-preset="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+    <div class="field"><label for="m-reason">Reason</label><textarea id="m-reason" maxlength="300" placeholder="Explain what needs to change…"></textarea></div>
+    </div><div class="modal-f"><button class="btn" data-cancel>Cancel</button><button class="btn ${danger ? 'danger-solid' : 'primary'}" data-ok disabled>${esc(cta)}</button></div>`);
+  const wrap = $('#modal-root .modal-wrap');
+  const ta = wrap.querySelector('#m-reason'), ok = wrap.querySelector('[data-ok]');
+  const sync = () => { ok.disabled = !ta.value.trim(); };
+  ta.addEventListener('input', sync);
+  wrap.querySelectorAll('[data-preset]').forEach((b) => b.onclick = () => {
+    wrap.querySelectorAll('.chip').forEach((c) => c.classList.remove('on')); b.classList.add('on');
+    ta.value = b.dataset.preset; sync(); ta.focus();
+  });
+  ok.onclick = () => wrap._done(ta.value.trim());
+  return p.then((v) => (typeof v === 'string' && v ? v : null));
+}
+
+/* ─────────── badges ─────────── */
+function listingBadge(s) {
+  const m = { active: ['b-green', 'Live'], pending: ['b-amber', 'Pending review'], rejected: ['b-red', 'Rejected'], suspended: ['b-red', 'Suspended'], paused: ['b-grey', 'Paused'] }[s] || ['b-grey', s || 'Unknown'];
+  return `<span class="badge ${m[0]}">${esc(m[1])}</span>`;
+}
+function planBadge(p) {
+  if (!p) return '<span class="badge b-grey">No profile</span>';
+  if (p.banned) return '<span class="badge b-red">Banned</span>';
+  if (p.subscription_status === 'active') return '<span class="badge b-green">Paid</span>';
+  if (p.subscription_status === 'pending_payment') return '<span class="badge b-blue">Payment pending</span>';
+  const t = trial(p);
+  if (t && t.left < 0) return '<span class="badge b-red">Trial expired</span>';
+  if (t && t.left <= 7) return '<span class="badge b-amber">Trial · ' + t.left + 'd left</span>';
+  return '<span class="badge b-grey">Trial</span>';
+}
+function roleBadge(r) {
+  const m = { admin: 'b-accent', moderator: 'b-blue', provider: 'b-green', seeker: 'b-grey' }[r] || 'b-grey';
+  return `<span class="badge plain ${m}" style="text-transform:capitalize">${esc(r || 'seeker')}</span>`;
+}
+function trialBar(p) {
+  if (!p || p.subscription_status === 'active') return '<span class="help">—</span>';
+  const t = trial(p); if (!t) return '<span class="help">—</span>';
+  const pct = Math.min(100, Math.round((t.day / TRIAL_DAYS) * 100));
+  const cls = t.left < 0 ? 'over' : t.left <= 7 ? 'warn' : '';
+  return `<div style="display:flex;align-items:center;gap:8px"><div class="progress ${cls}"><div style="width:${pct}%"></div></div><span class="help">${t.left < 0 ? 'ended ' + Math.abs(t.left) + 'd ago' : 'day ' + t.day + '/' + TRIAL_DAYS}</span></div>`;
+}
+
+/* ─────────── nav ─────────── */
+const PAGES = [
+  { group: 'Operate' },
+  { id: 'overview', label: 'Overview', icon: 'overview', sub: 'What needs your attention today' },
+  { id: 'queue', label: 'Review queue', icon: 'queue', sub: 'Approve or reject new listings', count: () => pending().length },
+  { id: 'reports', label: 'Reports', icon: 'flag', sub: 'Listings flagged by customers', count: () => S.reports.filter((r) => r.status === 'open').length },
+  { id: 'enquiries', label: 'Enquiries', icon: 'mail', sub: 'Messages sent through Servify', count: () => S.contacts.filter((c) => c.status === 'new' && !c.listing_id).length, quiet: true },
+  { group: 'Manage' },
+  { id: 'listings', label: 'Listings', icon: 'list', sub: 'Every listing on the marketplace' },
+  { id: 'providers', label: 'Providers & billing', icon: 'store', sub: 'Trials, subscriptions and payments', count: () => trialsEndingSoon().length + expiredButLive().length, quiet: true },
+  { id: 'users', label: 'Users', icon: 'users', sub: 'Accounts, roles and bans', adminOnly: true },
+  { group: 'Platform' },
+  { id: 'activity', label: 'Activity log', icon: 'activity', sub: 'Every admin action, newest first' },
+  { id: 'announce', label: 'Announcements', icon: 'megaphone', sub: 'Email providers or customers', adminOnly: true },
+];
+function renderNav() {
+  $('#nav').innerHTML = PAGES.filter((p) => !p.adminOnly || isAdmin()).map((p) => {
+    if (p.group) return `<div class="nav-group">${p.group}</div>`;
+    const n = p.count ? p.count() : 0;
+    return `<a href="#${p.id}" class="${S.page === p.id ? 'active' : ''}" ${S.page === p.id ? 'aria-current="page"' : ''}>${icon(p.icon)}<span>${p.label}</span>${n ? `<span class="count ${p.quiet ? 'quiet' : ''}">${n}</span>` : ''}</a>`;
+  }).join('');
+}
+
+/* ─────────── pages ─────────── */
+function render() {
+  const page = PAGES.find((p) => p.id === S.page) || PAGES[1];
+  $('#page-title').textContent = page.label;
+  $('#page-sub').textContent = page.sub;
+  document.title = page.label + ' · Servify Admin';
+  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce }[S.page] || pOverview;
+  $('#view').innerHTML = fn();
+  if (S.page === 'queue') bindQueue();
+}
+
+function pOverview() {
+  const pend = pending(), live = S.listings.filter((l) => l.status === 'active');
+  const paid = providerProfiles().filter((p) => p.subscription_status === 'active' && !p.banned);
+  const ending = trialsEndingSoon(), expired = expiredButLive();
+  const openReports = S.reports.filter((r) => r.status === 'open');
+  const weekAgo = now() - 7 * DAY;
+  const newEnq = S.contacts.filter((c) => new Date(c.created_at).getTime() > weekAgo);
+  const kpi = (href, label, val, hint, alert, ic) => `<a class="kpi ${alert ? 'alert' : ''}" href="#${href}" style="text-decoration:none;color:inherit"><div class="label">${icon(ic)}${label}</div><div class="val">${val}</div><div class="hint">${hint}</div></a>`;
+
+  const tasks = [];
+  if (pend.length) tasks.push({ href: 'queue', c: 'var(--accent)', t: `${pend.length} listing${pend.length > 1 ? 's' : ''} waiting for review`, d: `Oldest submitted ${ago(pend[0].created_at)} — every day waiting uses up the provider's trial` });
+  if (openReports.length) tasks.push({ href: 'reports', c: 'var(--red)', t: `${openReports.length} open report${openReports.length > 1 ? 's' : ''}`, d: 'Customers flagged a listing as a problem' });
+  if (expired.length) tasks.push({ href: 'providers', c: 'var(--red)', t: `${expired.length} expired trial${expired.length > 1 ? 's' : ''} still live`, d: 'Mark as paid or freeze their listings' });
+  if (ending.length) tasks.push({ href: 'providers', c: 'var(--amber)', t: `${ending.length} trial${ending.length > 1 ? 's' : ''} ending within 7 days`, d: 'Good time for a WhatsApp follow-up' });
+  const unanswered = S.contacts.filter((c) => c.status === 'new' && !c.listing_id);
+  if (unanswered.length) tasks.push({ href: 'enquiries', c: 'var(--blue)', t: `${unanswered.length} unanswered support message${unanswered.length > 1 ? 's' : ''}`, d: 'From the website contact form and provider help' });
+
+  // signups per day, last 30 days
+  const days = 30, buckets = new Array(days).fill(0);
+  const start = new Date(); start.setHours(0, 0, 0, 0); const startMs = start.getTime() - (days - 1) * DAY;
+  const signupSrc = S.users.length ? S.users.map((u) => u.created_at) : S.profiles.map((p) => p.created_at);
+  signupSrc.forEach((iso) => { const t = new Date(iso).getTime(); if (t >= startMs) { const i = Math.floor((t - startMs) / DAY); if (i >= 0 && i < days) buckets[i]++; } });
+  const max = Math.max(1, ...buckets), total = buckets.reduce((a, b) => a + b, 0);
+
+  return `
+  <div class="grid kpis" style="margin-bottom:16px">
+    ${kpi('queue', 'Awaiting review', pend.length, pend.length ? 'Oldest ' + ago(pend[0].created_at) : 'Queue is clear', pend.length > 0, 'queue')}
+    ${kpi('listings', 'Live listings', live.length, S.listings.length + ' total', false, 'list')}
+    ${kpi('providers', 'Paying providers', paid.length, fmtRM(paid.length * PRICE_RM) + ' / month', false, 'card')}
+    ${kpi('providers', 'Trials ending', ending.length, 'Next 7 days', ending.length > 0, 'clock')}
+    ${kpi('reports', 'Open reports', openReports.length, S.reports.length + ' all time', openReports.length > 0, 'flag')}
+    ${kpi('enquiries', 'Enquiries', newEnq.length, 'Last 7 days', false, 'mail')}
+  </div>
+  <div class="grid two">
+    <div class="panel">
+      <div class="panel-h"><h2>Needs attention</h2><span class="sub">${tasks.length ? tasks.length + ' item' + (tasks.length > 1 ? 's' : '') : ''}</span></div>
+      ${tasks.length ? tasks.map((t) => `<a class="task" href="#${t.href}" style="color:inherit"><span class="dot" style="background:${t.c}"></span><div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div></div><span class="go">${icon('chev')}</span></a>`).join('')
+        : `<div class="empty"><strong>You're all caught up</strong>Nothing needs your attention right now.</div>`}
+    </div>
+    <div class="grid" style="gap:16px">
+      <div class="panel">
+        <div class="panel-h"><h2>New accounts</h2><span class="sub">Last 30 days · ${total} total</span></div>
+        <div class="panel-b">
+          <div class="bars" role="img" aria-label="${total} new accounts in the last 30 days">${buckets.map((b, i) => `<div class="${b ? '' : 'zero'}" style="height:${b ? Math.max(6, (b / max) * 100) : 2}%" title="${new Date(startMs + i * DAY).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })}: ${b}"></div>`).join('')}</div>
+          <div class="bars-axis"><span>${new Date(startMs).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })}</span><span>Today</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>Recent activity</h2><span class="spacer"></span><a class="btn sm ghost" href="#activity">View all</a></div>
+        ${feed(S.actions.slice(0, 6))}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* Queue */
+function pQueue() {
+  const items = pending();
+  if (!items.length) return `<div class="panel"><div class="empty" style="padding:70px 16px"><strong>Queue is clear</strong>New listings will show up here for review.</div></div>`;
+  if (!items.some((l) => l.id === S.queueId)) S.queueId = items[0].id;
+  const l = listingById(S.queueId);
+  const idx = items.findIndex((x) => x.id === l.id);
+  const p = profileById(l.user_id), pr = S.providers[l.user_id];
+  const others = S.listings.filter((x) => x.user_id === l.user_id && x.id !== l.id);
+  const priorRejects = others.filter((x) => x.status === 'rejected').length;
+  const phoneOk = /^(\+?6?01)[0-9]{8,9}$/.test(String(l.phone || '').replace(/[\s-]/g, ''));
+  const descLen = (l.description || '').trim().length;
+  const checks = [
+    [descLen >= 40, descLen >= 40 ? 'Description has enough detail' : `Description is short (${descLen} characters)`],
+    [phoneOk, phoneOk ? 'Valid Malaysian mobile number' : 'Phone number looks unusual'],
+    [Number(l.price) > 0, Number(l.price) > 0 ? 'Price is set' : 'No price set'],
+    [!priorRejects, priorRejects ? `Provider has ${priorRejects} rejected listing${priorRejects > 1 ? 's' : ''}` : 'No previous rejections'],
+    [!(p?.banned), p?.banned ? 'Provider account is banned' : 'Provider account in good standing'],
+  ];
+  const wa = waLink(l.phone);
+  return `<div class="queue">
+    <div class="panel"><div class="panel-h"><h2>Pending</h2><span class="sub">${items.length} · oldest first</span></div>
+      <div class="q-list">${items.map((x) => `<button class="q-item ${x.id === l.id ? 'on' : ''}" data-q="${esc(x.id)}"><div class="t">${esc(x.title || 'Untitled')}</div><div class="d"><span>${esc(x.category || '—')}</span><span>·</span><span>${esc(ago(x.created_at))}</span></div></button>`).join('')}</div>
+    </div>
+    <div class="panel q-detail">
+      <div class="panel-b">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">${listingBadge(l.status)}<span class="help">${idx + 1} of ${items.length} · submitted ${esc(ago(l.created_at))}</span></div>
+        <div class="q-title">${esc(l.title || 'Untitled')}</div>
+        <div class="help">${esc(pr?.business_name || l.provider_name || personName(l.user_id))}${personEmail(l.user_id) ? ' · ' + esc(personEmail(l.user_id)) : ''}</div>
+        <div class="facts">
+          <div class="fact"><div class="k">Category</div><div class="v">${esc(l.category || '—')}</div></div>
+          <div class="fact"><div class="k">Price</div><div class="v">${esc(fmtRM(l.price))}</div></div>
+          <div class="fact"><div class="k">Location</div><div class="v">${esc(l.location || '—')}</div></div>
+          <div class="fact"><div class="k">Phone</div><div class="v">${esc(l.phone || '—')}${wa ? ` <a href="${esc(wa)}" target="_blank" rel="noopener" class="help">WhatsApp</a>` : ''}</div></div>
+          <div class="fact"><div class="k">Plan</div><div class="v">${planBadge(p)}</div></div>
+          <div class="fact"><div class="k">Other listings</div><div class="v">${others.length}</div></div>
+        </div>
+        <div class="desc">${esc(l.description || 'No description provided.')}</div>
+        <div class="checks">${checks.map(([ok, t]) => `<div class="check">${icon(ok ? 'check' : 'flag', ok ? 'ok' : 'no')}${esc(t)}</div>`).join('')}</div>
+      </div>
+      <div class="q-actions">
+        <button class="btn success" data-act="approve" data-id="${esc(l.id)}">${icon('check')}Approve <kbd>A</kbd></button>
+        <button class="btn danger" data-act="reject" data-id="${esc(l.id)}">${icon('x')}Reject <kbd>R</kbd></button>
+        <span class="spacer"></span>
+        <a class="btn ghost" href="/provider-profile.html?id=${encodeURIComponent(l.id)}" target="_blank" rel="noopener">${icon('external')}Preview</a>
+        <button class="btn ghost" data-open-listing="${esc(l.id)}">Details</button>
+        <span class="help"><kbd>J</kbd> <kbd>K</kbd> to move</span>
+      </div>
+    </div>
+  </div>`;
+}
+function bindQueue() {}
+function queueMove(d) {
+  const items = pending(); if (!items.length) return;
+  const i = Math.max(0, Math.min(items.length - 1, items.findIndex((x) => x.id === S.queueId) + d));
+  S.queueId = items[i].id; render();
+}
+
+/* Listings */
+function pListings() {
+  const tabs = [['all', 'All'], ['pending', 'Pending'], ['active', 'Live'], ['paused', 'Paused'], ['rejected', 'Rejected'], ['suspended', 'Suspended']];
+  const count = (t) => t === 'all' ? S.listings.length : S.listings.filter((l) => l.status === t).length;
+  const q = S.listingQ.toLowerCase();
+  const rows = S.listings.filter((l) => S.listingTab === 'all' || l.status === S.listingTab)
+    .filter((l) => !q || [l.title, l.category, l.location, l.provider_name, S.providers[l.user_id]?.business_name, personEmail(l.user_id)].some((v) => String(v || '').toLowerCase().includes(q)));
+  return `<div class="toolbar">
+      <div class="seg" role="tablist">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${S.listingTab === k}" class="${S.listingTab === k ? 'on' : ''}" data-tab="listingTab" data-v="${k}">${v}<span class="n">${count(k)}</span></button>`).join('')}</div>
+      <span class="spacer"></span>
+      <label class="search"><span class="sr">Search listings</span>${icon('search')}<input data-q="listingQ" value="${esc(S.listingQ)}" placeholder="Search title, provider, area…"></label>
+      <button class="btn" data-export="listings">${icon('download')}Export</button>
+    </div>
+    <div class="panel"><div class="table-wrap">${rows.length ? `<table>
+      <thead><tr><th>Listing</th><th>Category</th><th>Location</th><th class="num">Price</th><th>Status</th><th class="num">Views</th><th class="num">Rating</th><th>Updated</th></tr></thead>
+      <tbody>${rows.map((l) => { const rv = S.reviews.filter((r) => r.listing_id === l.id); const avg = rv.length ? (rv.reduce((a, r) => a + r.rating, 0) / rv.length).toFixed(1) : null; return `<tr data-open-listing="${esc(l.id)}">
+        <td><div class="primary-t clip">${esc(l.title || 'Untitled')}${l.verified ? ` <span title="Verified" style="color:var(--blue)">${icon('shield')}</span>` : ''}</div><div class="secondary-t clip">${esc(S.providers[l.user_id]?.business_name || l.provider_name || personName(l.user_id))}</div></td>
+        <td>${esc(l.category || '—')}</td><td>${esc(l.location || '—')}</td><td class="num">${esc(fmtRM(l.price))}</td>
+        <td>${listingBadge(l.status)}</td><td class="num">${l.view_count || 0}</td><td class="num">${avg ? avg + ' <span class="help">(' + rv.length + ')</span>' : '<span class="help">—</span>'}</td><td class="help">${esc(ago(l.updated_at || l.created_at))}</td></tr>`; }).join('')}</tbody></table>`
+      : `<div class="empty"><strong>No listings match</strong>Try a different filter or search.</div>`}</div></div>`;
+}
+
+/* Providers */
+function pProviders() {
+  const all = providerProfiles();
+  const tabs = [['all', 'All'], ['attention', 'Needs action'], ['trial', 'On trial'], ['active', 'Paid'], ['banned', 'Banned']];
+  const needs = new Set([...trialsEndingSoon(), ...expiredButLive()].map((p) => p.id));
+  const match = (p, t) => t === 'all' || (t === 'attention' && needs.has(p.id)) || (t === 'trial' && p.subscription_status !== 'active' && !p.banned) || (t === 'active' && p.subscription_status === 'active' && !p.banned) || (t === 'banned' && p.banned);
+  const q = S.providerQ.toLowerCase();
+  const rows = all.filter((p) => match(p, S.providerTab)).filter((p) => !q || [personName(p.id), personEmail(p.id), p.full_name].some((v) => String(v || '').toLowerCase().includes(q)))
+    .sort((a, b) => (trial(a)?.left ?? 999) - (trial(b)?.left ?? 999));
+  return `<div class="toolbar">
+      <div class="seg" role="tablist">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${S.providerTab === k}" class="${S.providerTab === k ? 'on' : ''}" data-tab="providerTab" data-v="${k}">${v}<span class="n">${all.filter((p) => match(p, k)).length}</span></button>`).join('')}</div>
+      <span class="spacer"></span>
+      <label class="search"><span class="sr">Search providers</span>${icon('search')}<input data-q="providerQ" value="${esc(S.providerQ)}" placeholder="Search business or email…"></label>
+    </div>
+    <div class="note">Online payments are paused while Servify switches payment provider. Use <strong>Mark as paid</strong> after a provider pays you manually.</div>
+    <div class="panel"><div class="table-wrap">${rows.length ? `<table>
+      <thead><tr><th>Provider</th><th>Plan</th><th>Trial</th><th class="num">Live / total</th><th>Joined</th></tr></thead>
+      <tbody>${rows.map((p) => { const ls = S.listings.filter((l) => l.user_id === p.id); return `<tr data-open-user="${esc(p.id)}">
+        <td><div class="primary-t">${esc(personName(p.id))}</div><div class="secondary-t">${esc(personEmail(p.id) || p.full_name || '')}</div></td>
+        <td>${planBadge(p)}</td><td>${trialBar(p)}</td>
+        <td class="num">${ls.filter((l) => l.status === 'active').length} / ${ls.length}</td><td class="help">${esc(fmtDate(p.created_at))}</td></tr>`; }).join('')}</tbody></table>`
+      : `<div class="empty"><strong>No providers here</strong>${S.providerTab === 'attention' ? 'Nobody needs follow-up right now.' : 'Try a different filter.'}</div>`}</div></div>`;
+}
+
+/* Users */
+function pUsers() {
+  if (!isAdmin()) return `<div class="panel"><div class="empty">Only admins can manage user accounts.</div></div>`;
+  const tabs = [['all', 'All'], ['provider', 'Providers'], ['seeker', 'Customers'], ['staff', 'Staff'], ['banned', 'Banned']];
+  const match = (u, t) => t === 'all' || (t === 'banned' && u.banned) || (t === 'staff' && ['admin', 'moderator'].includes(u.role)) || u.role === t;
+  const q = S.userQ.toLowerCase();
+  const rows = S.users.filter((u) => match(u, S.userTab)).filter((u) => !q || [u.email, u.full_name].some((v) => String(v || '').toLowerCase().includes(q)))
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  return `<div class="toolbar">
+      <div class="seg" role="tablist">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${S.userTab === k}" class="${S.userTab === k ? 'on' : ''}" data-tab="userTab" data-v="${k}">${v}<span class="n">${S.users.filter((u) => match(u, k)).length}</span></button>`).join('')}</div>
+      <span class="spacer"></span>
+      <label class="search"><span class="sr">Search users</span>${icon('search')}<input data-q="userQ" value="${esc(S.userQ)}" placeholder="Search name or email…"></label>
+      <button class="btn" data-export="users">${icon('download')}Export</button>
+    </div>
+    <div class="panel"><div class="table-wrap">${rows.length ? `<table>
+      <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th>Last sign-in</th></tr></thead>
+      <tbody>${rows.map((u) => `<tr data-open-user="${esc(u.id)}">
+        <td><div class="primary-t">${esc(u.full_name || u.email)}</div><div class="secondary-t">${esc(u.email)}</div></td>
+        <td>${roleBadge(u.role)}</td>
+        <td>${u.banned ? '<span class="badge b-red">Banned</span>' : u.email_confirmed ? '<span class="badge b-green">Active</span>' : '<span class="badge b-amber">Email unconfirmed</span>'}</td>
+        <td class="help">${esc(fmtDate(u.created_at))}</td><td class="help">${esc(ago(u.last_sign_in_at))}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="empty"><strong>No users match</strong></div>`}</div></div>`;
+}
+
+/* Reports */
+function pReports() {
+  const tabs = [['open', 'Open'], ['resolved', 'Resolved'], ['dismissed', 'Dismissed'], ['all', 'All']];
+  const rows = S.reports.filter((r) => S.reportTab === 'all' || r.status === S.reportTab);
+  return `<div class="toolbar"><div class="seg" role="tablist">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${S.reportTab === k}" class="${S.reportTab === k ? 'on' : ''}" data-tab="reportTab" data-v="${k}">${v}<span class="n">${k === 'all' ? S.reports.length : S.reports.filter((r) => r.status === k).length}</span></button>`).join('')}</div></div>
+    <div class="panel">${rows.length ? rows.map((r) => { const l = listingById(r.listing_id); return `<div class="msg">
+      <div class="top"><span class="badge ${r.status === 'open' ? 'b-red' : 'b-grey'}">${esc(r.status)}</span><strong>${esc(r.reason || 'No reason given')}</strong><span class="meta">· ${esc(ago(r.created_at))} · by ${esc(r.reporter_id ? personName(r.reporter_id) : 'a visitor')}</span></div>
+      <div class="meta" style="margin-top:4px">Listing: ${l ? `<button class="help" style="text-decoration:underline" data-open-listing="${esc(l.id)}">${esc(l.title)}</button> ${listingBadge(l.status)}` : 'deleted listing'}</div>
+      ${r.details ? `<div class="body">${esc(r.details)}</div>` : ''}
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        ${r.status === 'open' ? `${l && l.status === 'active' ? `<button class="btn sm danger" data-act="suspend" data-id="${esc(l.id)}">${icon('pause')}Suspend listing</button>` : ''}
+          <button class="btn sm" data-report="${esc(r.id)}" data-status="resolved">${icon('check')}Mark resolved</button>
+          <button class="btn sm ghost" data-report="${esc(r.id)}" data-status="dismissed">Dismiss</button>`
+        : `<button class="btn sm ghost" data-report="${esc(r.id)}" data-status="open">Reopen</button>`}
+      </div></div>`; }).join('') : `<div class="empty"><strong>No ${S.reportTab === 'all' ? '' : S.reportTab} reports</strong>When customers flag a listing it shows up here.</div>`}</div>`;
+}
+
+/* Enquiries */
+function pEnquiries() {
+  const q = S.contactQ.toLowerCase();
+  const rows = S.contacts.filter((c) => !q || [c.name, c.email, c.subject, c.message].some((v) => String(v || '').toLowerCase().includes(q)));
+  const support = rows.filter((c) => !c.listing_id), leads = rows.filter((c) => c.listing_id);
+  const item = (c) => { const l = c.listing_id ? listingById(c.listing_id) : null; return `<div class="msg">
+      <div class="top">${c.status === 'new' ? '<span class="badge b-accent">New</span>' : `<span class="badge b-grey">${esc(c.status || 'read')}</span>`}<strong>${esc(c.name || 'Visitor')}</strong>${c.email ? `<a class="meta" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}<span class="meta">· ${esc(ago(c.created_at))}</span></div>
+      <div class="meta" style="margin-top:3px">${esc(c.subject || '')}${l ? ` · for <button class="help" style="text-decoration:underline" data-open-listing="${esc(l.id)}">${esc(l.title)}</button>` : ''}</div>
+      ${c.message ? `<div class="body">${esc(c.message)}</div>` : ''}
+      ${!c.listing_id ? `<div style="display:flex;gap:6px;margin-top:10px">${c.email ? `<a class="btn sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Re: ' + (c.subject || 'Your message to Servify'))}">${icon('mail')}Reply</a>` : ''}${c.status === 'new' ? `<button class="btn sm ghost" data-contact="${esc(c.id)}" data-status="replied">Mark handled</button>` : `<button class="btn sm ghost" data-contact="${esc(c.id)}" data-status="new">Mark unread</button>`}</div>` : ''}
+    </div>`; };
+  return `<div class="toolbar"><label class="search"><span class="sr">Search messages</span>${icon('search')}<input data-q="contactQ" value="${esc(S.contactQ)}" placeholder="Search name, email, message…"></label></div>
+    <div class="grid two">
+      <div class="panel"><div class="panel-h"><h2>Support messages</h2><span class="sub">Contact form and provider help</span></div>${support.length ? support.map(item).join('') : '<div class="empty">No support messages.</div>'}</div>
+      <div class="panel"><div class="panel-h"><h2>Customer leads</h2><span class="sub">Customers contacting providers</span></div>${leads.length ? leads.slice(0, 100).map(item).join('') : '<div class="empty">No leads yet.</div>'}</div>
+    </div>`;
+}
+
+/* Activity */
+const ACTION_LABEL = {
+  approve_listing: 'approved a listing', reject_listing: 'rejected a listing', suspend_listing: 'suspended a listing', reactivate_listing: 'reactivated a listing',
+  delete_listing: 'deleted a listing', toggle_verified: 'changed a verified badge', edit_listing: 'edited a listing', mark_paid: 'marked a provider as paid',
+  revert_to_trial: 'moved a provider back to trial', extend_trial: 'extended a trial', freeze_provider: 'froze a provider', unfreeze_provider: 'unfroze a provider',
+  change_role: 'changed a user role', ban_user: 'banned a user', unban_user: 'unbanned a user', bulk_email: 'sent an announcement',
+  payment_received: 'Payment received', report_resolved: 'resolved a report', report_dismissed: 'dismissed a report', report_open: 'reopened a report',
+};
+function describeTarget(a) {
+  if (a.target_table === 'listings') { const l = listingById(a.target_id); return l ? l.title : (a.details?.title || 'a deleted listing'); }
+  if (a.target_table === 'profiles' && a.target_id && a.target_id.length > 20) return personName(a.target_id);
+  if (a.action === 'bulk_email') return `“${a.details?.subject || ''}” to ${a.target_id} (${a.details?.sent ?? 0} sent)`;
+  return '';
+}
+function feed(list) {
+  if (!list.length) return '<div class="empty">No activity yet.</div>';
+  return list.map((a) => {
+    const who = a.admin_id ? (a.admin_id === S.me.id ? 'You' : personName(a.admin_id)) : 'System';
+    const label = ACTION_LABEL[a.action] || a.action.replace(/_/g, ' ');
+    const target = describeTarget(a);
+    const ic = a.action.includes('reject') || a.action.includes('ban') || a.action.includes('suspend') || a.action.includes('delete') || a.action.includes('freeze') ? 'x' : a.action.includes('email') ? 'megaphone' : a.action.includes('paid') || a.action.includes('payment') ? 'card' : 'check';
+    const reason = a.details?.reason ? ` — “${a.details.reason}”` : '';
+    return `<div class="feed-item"><div class="ic">${icon(ic)}</div><div><div>${a.action === 'payment_received' ? '<strong>Payment received</strong>' : `<strong>${esc(who)}</strong> ${esc(label)}`}${target ? ' · ' + esc(target) : ''}${esc(reason)}</div><div class="meta">${esc(ago(a.created_at))}</div></div></div>`;
+  }).join('');
+}
+function pActivity() { return `<div class="panel">${feed(S.actions)}</div>`; }
+
+/* Announcements */
+function pAnnounce() {
+  if (!isAdmin()) return `<div class="panel"><div class="empty">Only admins can send announcements.</div></div>`;
+  const c = (r) => S.users.filter((u) => !u.banned && (r === 'all' || u.role === r)).length;
+  return `<div class="grid two">
+    <div class="panel"><div class="panel-h"><h2>New announcement</h2></div><div class="panel-b">
+      <div class="field"><label for="ann-aud">Send to</label><select id="ann-aud">
+        <option value="providers">Providers (${c('provider')})</option><option value="seekers">Customers (${c('seeker')})</option><option value="all">Everyone (${c('all')})</option></select></div>
+      <div class="field"><label for="ann-sub">Subject</label><input id="ann-sub" maxlength="150" placeholder="e.g. New: get verified on Servify"></div>
+      <div class="field"><label for="ann-msg">Message</label><textarea id="ann-msg" rows="8" maxlength="5000" placeholder="Write in plain text. Line breaks are kept."></textarea></div>
+      <button class="btn primary" id="ann-send">${icon('megaphone')}Review and send</button>
+    </div></div>
+    <div class="panel"><div class="panel-h"><h2>Past announcements</h2></div>${feed(S.actions.filter((a) => a.action === 'bulk_email').slice(0, 10))}</div>
+  </div>`;
+}
+async function sendAnnouncement() {
+  const audience = $('#ann-aud').value, subject = $('#ann-sub').value.trim(), message = $('#ann-msg').value.trim();
+  if (!subject || !message) { toast('Add a subject and a message first', true); return; }
+  const label = $('#ann-aud').selectedOptions[0].textContent;
+  const ok = await confirmBox({ title: 'Send this email?', body: `“${subject}” will be emailed to ${label}. Emails can't be unsent.`, cta: 'Send now' });
+  if (!ok) return;
+  const btn = $('#ann-send'); btn.disabled = true; btn.lastChild.textContent = 'Sending…';
+  const res = await db.functions.invoke('admin-bulk-email', { body: { audience, subject, message } });
+  btn.disabled = false; btn.lastChild.textContent = 'Review and send';
+  if (res.error || res.data?.error) { toast(res.data?.error || 'Send failed', true); return; }
+  toast(`Sent to ${res.data.sent} people${res.data.failed ? ` · ${res.data.failed} failed` : ''}`);
+  $('#ann-sub').value = ''; $('#ann-msg').value = '';
+  await refresh(false);
+}
+
+/* ─────────── drawers ─────────── */
+function showDrawer(html) {
+  $('#drawer').innerHTML = html;
+  $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
+  setTimeout(() => $('#drawer [data-close]')?.focus(), 50);
+}
+function closeDrawer() { $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); S.drawer = null; }
+
+function openListing(id) {
+  const l = listingById(id); if (!l) return;
+  S.drawer = { type: 'listing', id };
+  const p = profileById(l.user_id), pr = S.providers[l.user_id];
+  const reps = S.reports.filter((r) => r.listing_id === id);
+  const rv = S.reviews.filter((r) => r.listing_id === id);
+  const leads = S.contacts.filter((c) => c.listing_id === id).length;
+  const wa = waLink(l.phone);
+  const actions = [];
+  if (l.status === 'pending') actions.push(`<button class="btn success" data-act="approve" data-id="${esc(id)}">${icon('check')}Approve</button>`, `<button class="btn danger" data-act="reject" data-id="${esc(id)}">${icon('x')}Reject</button>`);
+  if (l.status === 'active') actions.push(`<button class="btn danger" data-act="suspend" data-id="${esc(id)}">${icon('pause')}Suspend</button>`);
+  if (['suspended', 'rejected', 'paused'].includes(l.status)) actions.push(`<button class="btn success" data-act="reactivate" data-id="${esc(id)}">${icon('play')}Make live</button>`);
+  if (isAdmin()) actions.push(`<span style="flex:1"></span><button class="btn ghost danger" data-act="deleteListing" data-id="${esc(id)}">${icon('trash')}Delete</button>`);
+  showDrawer(`
+    <div class="drawer-h"><div style="flex:1;min-width:0"><div style="margin-bottom:6px">${listingBadge(l.status)}</div><h2 id="drawer-title">${esc(l.title || 'Untitled')}</h2><div class="sub">${esc(l.category || '')} · created ${esc(fmtDate(l.created_at))}</div></div>
+      <button class="btn icon ghost" data-close aria-label="Close">${icon('x')}</button></div>
+    <div class="drawer-b">
+      ${l.suspension_reason && l.status !== 'active' ? `<div class="note"><strong>Reason shown to provider:</strong> ${esc(l.suspension_reason)}</div>` : ''}
+      <div class="sect"><h3>Listing</h3><div class="kv">
+        <div class="k">Price</div><div class="v">${esc(fmtRM(l.price))}</div>
+        <div class="k">Location</div><div class="v">${esc(l.location || '—')}</div>
+        <div class="k">Phone</div><div class="v">${esc(l.phone || '—')}${wa ? ` · <a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+        <div class="k">Performance</div><div class="v">${l.view_count || 0} views · ${leads} leads · ${rv.length} reviews${rv.length ? ' (' + (rv.reduce((a, r) => a + r.rating, 0) / rv.length).toFixed(1) + '★)' : ''}</div>
+        <div class="k">Last updated</div><div class="v">${esc(ago(l.updated_at))}</div>
+      </div></div>
+      <div class="sect"><h3>Description</h3><div class="desc">${esc(l.description || 'No description.')}</div></div>
+      <div class="sect"><label class="switch"><span><strong>Verified badge</strong><br><span class="help">Shown to customers on the listing</span></span><input type="checkbox" data-verify="${esc(id)}" ${l.verified ? 'checked' : ''}></label></div>
+      <div class="sect"><h3>Provider</h3><div class="kv">
+        <div class="k">Business</div><div class="v">${esc(pr?.business_name || l.provider_name || '—')}</div>
+        <div class="k">Account</div><div class="v">${esc(personEmail(l.user_id) || '—')}</div>
+        <div class="k">Plan</div><div class="v">${planBadge(p)}</div>
+      </div><div style="margin-top:10px"><button class="btn sm" data-open-user="${esc(l.user_id)}">Open provider</button></div></div>
+      ${reps.length ? `<div class="sect"><h3>Reports (${reps.length})</h3><div class="mini-list">${reps.map((r) => `<div><span class="badge ${r.status === 'open' ? 'b-red' : 'b-grey'}">${esc(r.status)}</span><span>${esc(r.reason || '')}</span><span class="help" style="margin-left:auto">${esc(ago(r.created_at))}</span></div>`).join('')}</div></div>` : ''}
+    </div>
+    <div class="drawer-f"><a class="btn ghost" href="/provider-profile.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">${icon('external')}View public page</a>${actions.join('')}</div>`);
+}
+
+function openUser(uid) {
+  S.drawer = { type: 'user', id: uid };
+  const p = profileById(uid), u = userById(uid), pr = S.providers[uid];
+  const ls = S.listings.filter((l) => l.user_id === uid);
+  const t = trial(p);
+  const isProv = p?.role === 'provider' || ls.length > 0;
+  const prof = pr || {};
+  const phone = prof.phone || p?.phone || ls[0]?.phone || '';
+  const wa = waLink(phone);
+  const billing = isProv && p ? `<div class="sect"><h3>Billing</h3><div class="kv">
+      <div class="k">Plan</div><div class="v">${planBadge(p)}</div>
+      ${p.subscription_status !== 'active' && t ? `<div class="k">Trial</div><div class="v">${trialBar(p)}<div class="help" style="margin-top:4px">Ends ${esc(fmtDate(t.ends))}</div></div>` : ''}
+      ${p.subscription_status === 'active' && p.trial_started_at ? `<div class="k">Paid since</div><div class="v">${esc(fmtDate(p.trial_started_at))}</div>` : ''}
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+      ${p.subscription_status !== 'active' ? `<button class="btn sm primary" data-uact="markPaid" data-id="${esc(uid)}">${icon('card')}Mark as paid</button><button class="btn sm" data-uact="extendTrial" data-id="${esc(uid)}">${icon('clock')}Extend trial 7 days</button>` : `<button class="btn sm" data-uact="revertTrial" data-id="${esc(uid)}">Move back to trial</button>`}
+      ${ls.some((l) => l.status === 'active') ? `<button class="btn sm danger" data-uact="freeze" data-id="${esc(uid)}">${icon('pause')}Freeze listings</button>` : ''}
+      ${ls.some((l) => l.status === 'suspended') && !p.banned ? `<button class="btn sm" data-uact="unfreeze" data-id="${esc(uid)}">${icon('play')}Unfreeze listings</button>` : ''}
+    </div></div>` : '';
+  showDrawer(`
+    <div class="drawer-h"><div style="flex:1;min-width:0"><div style="margin-bottom:6px;display:flex;gap:6px">${roleBadge(p?.role || u?.role)}${p?.banned ? '<span class="badge b-red">Banned</span>' : ''}</div>
+      <h2 id="drawer-title">${esc(personName(uid))}</h2><div class="sub">${esc(u?.email || p?.full_name || '')}</div></div>
+      <button class="btn icon ghost" data-close aria-label="Close">${icon('x')}</button></div>
+    <div class="drawer-b">
+      <div class="sect"><h3>Account</h3><div class="kv">
+        <div class="k">Name</div><div class="v">${esc(p?.full_name || u?.full_name || '—')}</div>
+        <div class="k">Email</div><div class="v">${u?.email ? `<a href="mailto:${esc(u.email)}">${esc(u.email)}</a>` : '—'}${u && !u.email_confirmed ? ' <span class="badge b-amber">unconfirmed</span>' : ''}</div>
+        <div class="k">Phone</div><div class="v">${esc(phone || '—')}${wa ? ` · <a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+        <div class="k">Joined</div><div class="v">${esc(fmtDate(u?.created_at || p?.created_at))}</div>
+        <div class="k">Last sign-in</div><div class="v">${esc(ago(u?.last_sign_in_at))}</div>
+        ${prof.ssm ? `<div class="k">SSM</div><div class="v">${esc(prof.ssm)}</div>` : ''}
+        ${prof.city || prof.state ? `<div class="k">Area</div><div class="v">${esc([prof.city, prof.state].filter(Boolean).join(', '))}</div>` : ''}
+      </div></div>
+      ${billing}
+      ${ls.length ? `<div class="sect"><h3>Listings (${ls.length})</h3><div class="mini-list">${ls.map((l) => `<button data-open-listing="${esc(l.id)}" style="width:100%;text-align:left">${listingBadge(l.status)}<span class="clip" style="flex:1">${esc(l.title)}</span><span class="help">${l.view_count || 0} views</span></button>`).join('')}</div></div>` : ''}
+      ${isAdmin() && uid !== S.me.id ? `<div class="sect"><h3>Role</h3><div class="field"><select data-role="${esc(uid)}" aria-label="Role">${['seeker', 'provider', 'moderator', 'admin'].map((r) => `<option value="${r}" ${(p?.role || u?.role) === r ? 'selected' : ''}>${r[0].toUpperCase() + r.slice(1)}</option>`).join('')}</select></div><div class="help">Moderators can review listings and reports. Admins can do everything.</div></div>` : ''}
+    </div>
+    <div class="drawer-f">${isAdmin() && uid !== S.me.id ? (p?.banned ? `<button class="btn" data-ban="${esc(uid)}" data-v="0">Unban user</button>` : `<button class="btn danger" data-ban="${esc(uid)}" data-v="1">${icon('ban')}Ban user</button>`) : '<span class="help">You can\'t ban yourself.</span>'}</div>`);
+}
+
+/* ─────────── events ─────────── */
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-act],[data-uact],[data-open-listing],[data-open-user],[data-tab],[data-q-btn],[data-close],[data-report],[data-contact],[data-ban],[data-export],[data-q]');
+  if (!t || t.matches('input[data-q]')) return;
+  if (t.dataset.q && t.classList.contains('q-item')) { S.queueId = t.dataset.q; render(); return; }
+  if (t.dataset.act) { await act[t.dataset.act](t.dataset.id); if (S.page === 'queue' && ['approve', 'reject'].includes(t.dataset.act)) render(); return; }
+  if (t.dataset.uact) { await act[t.dataset.uact](t.dataset.id); return; }
+  if (t.dataset.openListing) { openListing(t.dataset.openListing); return; }
+  if (t.dataset.openUser) { openUser(t.dataset.openUser); return; }
+  if (t.dataset.tab) { S[t.dataset.tab] = t.dataset.v; render(); return; }
+  if (t.dataset.close !== undefined) { closeDrawer(); return; }
+  if (t.dataset.report) { act.reportStatus(t.dataset.report, t.dataset.status); return; }
+  if (t.dataset.contact) { act.contactStatus(t.dataset.contact, t.dataset.status); return; }
+  if (t.dataset.ban) { act.ban(t.dataset.ban, t.dataset.v === '1'); return; }
+  if (t.dataset.export === 'listings') {
+    downloadCSV('servify-listings.csv', [['Title', 'Provider', 'Email', 'Category', 'Location', 'Price', 'Status', 'Verified', 'Views', 'Created'],
+      ...S.listings.map((l) => [l.title, S.providers[l.user_id]?.business_name || l.provider_name, personEmail(l.user_id), l.category, l.location, l.price, l.status, l.verified ? 'yes' : 'no', l.view_count || 0, l.created_at])]);
+  }
+  if (t.dataset.export === 'users') {
+    downloadCSV('servify-users.csv', [['Name', 'Email', 'Role', 'Banned', 'Joined', 'Last sign-in'], ...S.users.map((u) => [u.full_name, u.email, u.role, u.banned ? 'yes' : 'no', u.created_at, u.last_sign_in_at])]);
+  }
+});
+document.addEventListener('change', (e) => {
+  if (e.target.dataset.verify) act.verify(e.target.dataset.verify, e.target.checked);
+  if (e.target.dataset.role) act.setRole(e.target.dataset.role, e.target.value);
+});
+let qTimer;
+document.addEventListener('input', (e) => {
+  const k = e.target.dataset.q; if (!k || e.target.tagName !== 'INPUT') return;
+  S[k] = e.target.value; clearTimeout(qTimer);
+  qTimer = setTimeout(() => { const pos = e.target.selectionStart; render(); const inp = document.querySelector(`input[data-q="${k}"]`); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); } }, 150);
+});
+document.addEventListener('click', (e) => { if (e.target.id === 'ann-send' || e.target.closest('#ann-send')) sendAnnouncement(); });
+$('#scrim').addEventListener('click', closeDrawer);
+$('#refresh').addEventListener('click', () => refresh(true));
+$('#menu-btn').addEventListener('click', () => $('#sidebar').classList.toggle('on'));
+$('#signout').addEventListener('click', async () => { await db.auth.signOut(); location.href = '/index.html'; });
+document.addEventListener('keydown', (e) => {
+  if ($('#modal-root').children.length) return;
+  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+  if (e.key === 'Escape') { if ($('#drawer').classList.contains('on')) closeDrawer(); else if (typing) document.activeElement.blur(); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '/') { const s = $('#view input[data-q]'); if (s) { e.preventDefault(); s.focus(); } return; }
+  if (S.page === 'queue' && !$('#drawer').classList.contains('on')) {
+    const k = e.key.toLowerCase();
+    if (k === 'a' && S.queueId) { e.preventDefault(); act.approve(S.queueId).then(render); }
+    if (k === 'r' && S.queueId) { e.preventDefault(); act.reject(S.queueId).then(render); }
+    if (k === 'j' || e.key === 'ArrowDown') { e.preventDefault(); queueMove(1); }
+    if (k === 'k' || e.key === 'ArrowUp') { e.preventDefault(); queueMove(-1); }
+  }
+});
+function route() {
+  const id = (location.hash || '#overview').slice(1);
+  const page = PAGES.find((p) => p.id === id && (!p.adminOnly || isAdmin()));
+  S.page = page ? page.id : 'overview';
+  closeDrawer(); $('#sidebar').classList.remove('on');
+  renderNav(); render(); window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+async function refresh(showToast) {
+  const btn = $('#refresh'); btn.disabled = true;
+  await loadAll(); renderNav(); render();
+  if (S.drawer?.type === 'listing') openListing(S.drawer.id);
+  else if (S.drawer?.type === 'user') openUser(S.drawer.id);
+  btn.disabled = false; if (showToast) toast('Up to date');
+}
+
+/* ─────────── boot ─────────── */
+function gate(title, body, cta) {
+  $('#gate').innerHTML = `<div class="gate-card"><h1>${esc(title)}</h1><p>${esc(body)}</p>${cta}</div>`;
+}
+(async function boot() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) { gate('Sign in required', 'Sign in with your Servify admin account to continue.', '<a class="btn primary" href="/index.html">Go to sign in</a>'); return; }
+  const { data: prof, error } = await db.from('profiles').select('id, role, full_name, banned').eq('id', session.user.id).maybeSingle();
+  if (error || !prof || !['admin', 'moderator'].includes(prof.role) || prof.banned) {
+    gate('No access', "This account doesn't have admin access.", '<a class="btn" href="/dashboard.html">Back to dashboard</a>'); return;
+  }
+  S.me = session.user; S.role = prof.role;
+  $('#me-email').textContent = session.user.email;
+  $('#me-role').textContent = prof.role;
+  await loadAll();
+  $('#gate').classList.add('hidden'); $('#app').classList.remove('hidden');
+  route();
+  setInterval(() => { if (!document.hidden && !$('#modal-root').children.length && !$('#drawer').classList.contains('on')) refresh(false); }, 120000);
+})();
+</script>
+</body>
+</html>
