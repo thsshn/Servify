@@ -426,7 +426,7 @@ async function loadAll() {
   const [l, p, pr, r, c, a, rv] = await Promise.all([
     db.from('listings').select('*').order('created_at', { ascending: false }),
     db.from('profiles').select('*'),
-    db.from('providers').select('id,business_name,category,tagline,city,state,ssm,phone,email,avatar_url,updated_at'),
+    db.from('providers').select('id,business_name,category,tagline,city,state,ssm,phone,email,avatar_url,updated_at,founding'),
     db.from('reports').select('*').order('created_at', { ascending: false }).limit(500),
     db.from('contacts').select('*').order('created_at', { ascending: false }).limit(500),
     db.from('admin_actions').select('*').order('created_at', { ascending: false }).limit(300),
@@ -1001,6 +1001,8 @@ function openUser(uid) {
       <div class="k">Plan</div><div class="v">${planBadge(p)}</div>
       ${p.subscription_status !== 'active' && t ? `<div class="k">Trial</div><div class="v">${trialBar(p)}<div class="help" style="margin-top:4px">Ends ${esc(fmtDate(t.ends))}</div></div>` : ''}
       ${p.subscription_status === 'active' && p.trial_started_at ? `<div class="k">Paid since</div><div class="v">${esc(fmtDate(p.trial_started_at))}</div>` : ''}
+      ${p.referral_credits ? `<div class="k">Referral credits</div><div class="v"><strong>${esc(p.referral_credits)} free month${p.referral_credits > 1 ? 's' : ''}</strong> earned <span class="help">(give it when you mark them paid)</span></div>` : ''}
+      ${S.providers[uid]?.founding ? `<div class="k">Badge</div><div class="v"><span class="badge b-amber">⭐ Founding Provider</span></div>` : ''}
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
       ${p.subscription_status !== 'active' ? `<button class="btn sm primary" data-uact="markPaid" data-id="${esc(uid)}">${icon('card')}Mark as paid</button><button class="btn sm" data-uact="extendTrial" data-id="${esc(uid)}">${icon('clock')}Extend trial 7 days</button>` : `<button class="btn sm" data-uact="revertTrial" data-id="${esc(uid)}">Move back to trial</button>`}

@@ -537,6 +537,8 @@ SessionGuard.init();
 
       <!-- IC verification banner (provider only) -->
       <div id="kyc-banner-wrap" style="display:none;margin-bottom:16px"></div>
+      <!-- Referral card (provider only) -->
+      <div id="referral-wrap" style="display:none;margin-bottom:16px"></div>
 
       <!-- Trial banner (provider only) -->
       <div id="trial-banner-wrap" style="display:none"></div>
@@ -1213,6 +1215,25 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
 });
 
+// Invite-a-provider referral: 1 free month for each referred provider who passes IC verification
+async function loadReferralCard(uid) {
+  const wrap = document.getElementById('referral-wrap'); if (!wrap) return;
+  const { data: p } = await db.from('profiles').select('referral_code, referral_credits').eq('id', uid).maybeSingle();
+  if (!p || !p.referral_code) return;
+  const link = `https://servifymy.com/?ref=${encodeURIComponent(p.referral_code)}`;
+  const msg = encodeURIComponent(`I list my services on Servify — it's free for 30 days. Sign up here: ${link}`);
+  const credits = p.referral_credits || 0;
+  wrap.innerHTML = `<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px"><strong>🎁 Invite a provider, get 1 month free</strong>
+      <div style="font-size:0.86rem;color:var(--muted);margin-top:2px">For every provider who joins with your link and passes MyKad verification, you get a free month. ${credits ? `<strong style="color:#1a7a48">You've earned ${credits} free month${credits > 1 ? 's' : ''}</strong> — message us to use ${credits > 1 ? 'them' : 'it'}.` : ''}</div>
+      <div style="font-size:0.82rem;margin-top:6px;word-break:break-all"><code id="ref-link"></code></div></div>
+    <button class="btn btn-ghost btn-sm" id="ref-copy">Copy link</button>
+    <a class="btn btn-accent btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${msg}">Share on WhatsApp</a></div>`;
+  document.getElementById('ref-link').textContent = link;
+  document.getElementById('ref-copy').onclick = async () => { try { await navigator.clipboard.writeText(link); showToast('success', 'Link copied!'); } catch (e) { showToast('error', 'Copy failed — select the link and copy it'); } };
+  wrap.style.display = 'block';
+}
+
 // IC (MyKad) verification status: listings can't go live until this is approved
 async function loadKycBanner(uid) {
   const wrap = document.getElementById('kyc-banner-wrap');
@@ -1311,6 +1332,7 @@ async function initDashboard(user) {
   } else if (role === 'provider') {
     setupProviderUI(user, fullName, joinedDate);
     loadKycBanner(user.id).catch(e => console.warn('[loadKycBanner]', e));
+    loadReferralCard(user.id).catch(e => console.warn('[loadReferralCard]', e));
   } else {
     setupSeekerUI(user);
   }
