@@ -2032,7 +2032,7 @@ function _showVerifyEmailPanel(email) {
   });
   const tabs = document.getElementById('auth-tabs'); if (tabs) tabs.style.display = 'none';
   const sent = document.getElementById('verify-sent-email'); if (sent) sent.textContent = email;
-  if (su) su.value = email;
+  const su = document.getElementById('su-email'); if (su) su.value = email; // keeps the address for 'Resend verification email'
   document.getElementById('verify-form').style.display = 'block';
 }
 
