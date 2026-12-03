@@ -493,13 +493,14 @@ const act = {
     S.listings = S.listings.filter((x) => x.id !== id); closeDrawer(); render();
   },
   async markPaid(uid) {
-    const ok = await confirmBox({ title: 'Mark as paid?', body: `Sets ${personName(uid)} to an active subscription (RM${PRICE_RM}/month) starting today and brings back any listings that were frozen.`, cta: 'Mark as paid' });
+    const p = profileById(uid);
+    const base = p?.current_period_end && new Date(p.current_period_end) > new Date() ? `their current end date (${fmtDate(p.current_period_end)})` : 'today';
+    const ok = await confirmBox({ title: 'Record a RM' + PRICE_RM + ' payment?', body: `Adds 30 days to ${personName(uid)}'s plan, counted from ${base}, and brings back listings that were paused for non-payment. Only do this after the money is in the bank.`, cta: 'Add 30 days' });
     if (!ok) return;
-    const nowIso = new Date().toISOString();
-    if (!await run(db.from('profiles').update({ subscription_status: 'active', trial_started_at: nowIso }).eq('id', uid))) return;
-    await run(db.from('listings').update({ status: 'active', suspension_reason: null }).eq('user_id', uid).eq('status', 'suspended'));
-    await log('mark_paid', 'profiles', uid, { manual: true, amount: PRICE_RM });
-    toast('Subscription active'); await refresh(false);
+    const { data: until, error } = await db.rpc('admin_mark_paid', { p_uid: uid, p_days: 30 });
+    if (error) { toast(error.message || 'Failed', true); return; }
+    await log('mark_paid', 'profiles', uid, { manual: true, amount: PRICE_RM, until });
+    toast('Paid until ' + fmtDate(until)); await refresh(false);
   },
   async revertTrial(uid) {
     if (!await run(db.from('profiles').update({ subscription_status: 'trial' }).eq('id', uid), 'Moved back to trial')) return;
@@ -614,7 +615,9 @@ function listingBadge(s) {
 function planBadge(p) {
   if (!p) return '<span class="badge b-grey">No profile</span>';
   if (p.banned) return '<span class="badge b-red">Banned</span>';
-  if (p.subscription_status === 'active') return '<span class="badge b-green">Paid</span>';
+  if (p.subscription_status === 'active') return `<span class="badge b-green">Paid${p.current_period_end ? ' · until ' + esc(fmtDate(p.current_period_end)) : ''}</span>${p.gateway_subscription_id && p.auto_renew ? ' <span class="badge b-blue">Auto-renew</span>' : ''}`;
+  if (p.subscription_status === 'past_due') return '<span class="badge b-amber">Payment failed</span>';
+  if (p.subscription_status === 'expired') return '<span class="badge b-red">Plan ended</span>';
   if (p.subscription_status === 'pending_payment') return '<span class="badge b-blue">Payment pending</span>';
   const t = trial(p);
   if (t && t.left < 0) return '<span class="badge b-red">Trial expired</span>';
@@ -1000,12 +1003,14 @@ function openUser(uid) {
   const billing = isProv && p ? `<div class="sect"><h3>Billing</h3><div class="kv">
       <div class="k">Plan</div><div class="v">${planBadge(p)}</div>
       ${p.subscription_status !== 'active' && t ? `<div class="k">Trial</div><div class="v">${trialBar(p)}<div class="help" style="margin-top:4px">Ends ${esc(fmtDate(t.ends))}</div></div>` : ''}
-      ${p.subscription_status === 'active' && p.trial_started_at ? `<div class="k">Paid since</div><div class="v">${esc(fmtDate(p.trial_started_at))}</div>` : ''}
+      ${p.current_period_end ? `<div class="k">Paid until</div><div class="v">${esc(fmtDate(p.current_period_end))}</div>` : ''}
+      ${p.billing_gateway ? `<div class="k">Auto-renew</div><div class="v">${p.gateway_subscription_id && p.auto_renew ? 'On (card, ' + esc(p.billing_gateway) + ')' : 'Off'}</div>` : ''}
       ${p.referral_credits ? `<div class="k">Referral credits</div><div class="v"><strong>${esc(p.referral_credits)} free month${p.referral_credits > 1 ? 's' : ''}</strong> earned <span class="help">(give it when you mark them paid)</span></div>` : ''}
       ${S.providers[uid]?.founding ? `<div class="k">Badge</div><div class="v"><span class="badge b-amber">⭐ Founding Provider</span></div>` : ''}
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
-      ${p.subscription_status !== 'active' ? `<button class="btn sm primary" data-uact="markPaid" data-id="${esc(uid)}">${icon('card')}Mark as paid</button><button class="btn sm" data-uact="extendTrial" data-id="${esc(uid)}">${icon('clock')}Extend trial 7 days</button>` : `<button class="btn sm" data-uact="revertTrial" data-id="${esc(uid)}">Move back to trial</button>`}
+      <button class="btn sm primary" data-uact="markPaid" data-id="${esc(uid)}">${icon('card')}${p.subscription_status === 'active' ? 'Add 30 days (paid)' : 'Mark as paid'}</button>
+      ${p.subscription_status !== 'active' ? `<button class="btn sm" data-uact="extendTrial" data-id="${esc(uid)}">${icon('clock')}Extend trial 7 days</button>` : `<button class="btn sm" data-uact="revertTrial" data-id="${esc(uid)}">Move back to trial</button>`}
       ${ls.some((l) => l.status === 'active') ? `<button class="btn sm danger" data-uact="freeze" data-id="${esc(uid)}">${icon('pause')}Freeze listings</button>` : ''}
       ${ls.some((l) => l.status === 'suspended') && !p.banned ? `<button class="btn sm" data-uact="unfreeze" data-id="${esc(uid)}">${icon('play')}Unfreeze listings</button>` : ''}
     </div></div>` : '';

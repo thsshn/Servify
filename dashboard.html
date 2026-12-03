@@ -2244,6 +2244,14 @@ async function startPayment() {
 // so a missed/delayed webhook doesn't leave the user looking "unpaid".
 async function checkPaymentReturn() {
   const params = new URLSearchParams(window.location.search);
+  const bill = params.get('billing');
+  if (bill) {
+    window.history.replaceState({}, '', '/dashboard.html#billing');
+    if (bill === 'success') showToast('success', '🎉 Auto-renew is set up. It can take a minute to show here.');
+    else showToast('error', 'Checkout was cancelled. Nothing was charged.');
+    setTimeout(async () => { if (currentUserRole === 'provider') { _billing = await fetchBilling(); if (_billing) { renderTrialBanner(); renderBillingPage(); } } goTo('subscription'); }, 4000);
+    return;
+  }
   if (params.get('payment') !== 'success') return;
 
   // Clean URL
