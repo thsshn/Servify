@@ -2400,7 +2400,7 @@ async function loadTrialTracker() {
 
   const { data: profiles, error } = await db
     .from('profiles')
-    .select('id, full_name, trial_started_at, subscription_status, role')
+    .select('id, full_name, phone, trial_started_at, subscription_status, role')
     .eq('role', 'provider')
     .order('trial_started_at', { ascending: true });
 
@@ -2458,7 +2458,12 @@ async function loadTrialTracker() {
 
   function actionBtns(r) {
     const waMsg = encodeURIComponent('Hi ' + (r.full_name || 'there') + ', your 30-day free trial on Servify is ending soon. Subscribe for RM29/month to keep your listing active. Reply here!');
-    let btns = '<a href="https://wa.me/601136181913?text=' + waMsg + '" target="_blank" class="btn btn-ghost btn-sm" style="text-decoration:none;font-size:0.75rem">💬 Remind</a>';
+    // WhatsApp the provider directly (Malaysian numbers: 01x... -> 601x...)
+    let waNum = String(r.phone || '').replace(/\D/g, '');
+    if (waNum.startsWith('0')) waNum = '6' + waNum;
+    let btns = waNum.length >= 10
+      ? '<a href="https://wa.me/' + waNum + '?text=' + waMsg + '" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="text-decoration:none;font-size:0.75rem">💬 Remind</a>'
+      : '';
     if (r.status !== 'active') {
       btns += '<button class="btn btn-accent btn-sm" style="font-size:0.75rem" onclick="markSubscribed(\'' + r.id + '\')">✓ Mark Paid</button>';
     } else {
