@@ -1538,7 +1538,8 @@ async function loadProviderOwnData() {
 
 // ── FETCH LISTING FROM SUPABASE (seeker view) ──
 async function loadListingForSeeker(id) {
-  const { data, error } = await db.from('listings').select('*').eq('id', id).eq('status', 'active').single();
+  // Public columns only: phone numbers are fetched separately, and only for signed-in users
+  const { data, error } = await db.from('listings').select('id,user_id,title,category,price,description,provider_name,location,status,created_at,updated_at,view_count,verified,founding,verified_business').eq('id', id).eq('status', 'active').single();
 
   if (error || !data) {
     document.title = 'Not Found — Servify';
@@ -1571,9 +1572,19 @@ async function loadListingForSeeker(id) {
   profileData.category     = data.category || 'Service';
   profileData.about        = data.description || '';
   profileData.memberSince  = data.created_at ? new Date(data.created_at).getFullYear().toString() : '';
-  profileData.verified     = true;
+  profileData.verified     = data.verified === true;
+  profileData.verifiedBusiness = data.verified_business === true;
 
-  contactData.phone = data.phone || '';
+  contactData.phone = '';
+  window._signedIn = false;
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    window._signedIn = !!session;
+    if (session && !(data.provider_name || '').startsWith('[DEMO]')) {
+      const { data: ph } = await db.from('listings').select('phone').eq('id', data.id).maybeSingle();
+      contactData.phone = ph?.phone || '';
+    }
+  } catch (_) {}
   locationData.city = data.location || '';
 
   services = [{
@@ -1615,7 +1626,7 @@ async function loadListingForSeeker(id) {
     // open table policy, so this page keeps working exactly as before while the
     // providers table itself can no longer be bulk-scraped by an anonymous request.
     const { data: profile } = await db.rpc('get_public_provider_profile', { p_id: data.user_id });
-    db.rpc('get_provider_stats', { p_id: data.user_id }).then(({ data: st }) => renderProviderStats(st)).catch(() => {});
+    Promise.resolve(db.rpc('get_provider_stats', { p_id: data.user_id })).then(({ data: st }) => renderProviderStats(st)).catch(() => {});
     if (profile) {
       if (profile.about)        profileData.about = profile.about;
       if (profile.tagline)      profileData.tagline = profile.tagline;
@@ -1745,7 +1756,7 @@ async function incrementViewCount() {
   sessionStorage.setItem(sessionKey, '1');
 
   // Increment view_count on listings table
-  await db.rpc('increment_listing_views', { listing_id: _listingId }).catch(() => {
+  await Promise.resolve(db.rpc('increment_listing_views', { listing_id: _listingId })).catch(() => {
     // RPC might not exist yet — silently fail
   });
 
@@ -1826,7 +1837,10 @@ function applyProfileData() {
   const emojiMap = { Catering:'🍽️', Events:'🎉', Cleaning:'🧹', Photography:'📸', Moving:'📦', Repair:'🔧', Tutoring:'📚', Beauty:'💄', IT:'💻', Fitness:'🏋️', Music:'🎵', Pets:'🐾', Bridal:'👰', PersonalTrainer:'🏃', Massage:'💆', Laundry:'👕', Landscaping:'🌿', Childcare:'👶', Elderly:'🧓', Pest:'🪲', AirCon:'❄️', Printing:'🖨️', Tailor:'🪡', Driver:'🚗' };
   document.getElementById('cover-emoji').textContent = emojiMap[profileData.category] || '⚡';
 
-  document.getElementById('verified-badge').style.display = profileData.verified ? 'inline-flex' : 'none';
+  const vb = document.getElementById('verified-badge');
+  vb.style.display = profileData.verified ? 'inline-flex' : 'none';
+  vb.textContent = profileData.verifiedBusiness ? '✓ SSM registered' : '✓ ID verified';
+  vb.title = profileData.verifiedBusiness ? 'Servify checked this business\'s SSM registration and the owner\'s MyKad' : 'Servify checked this provider\'s MyKad and a selfie';
 
   // About
   const aboutEl = document.getElementById('display-about');
@@ -2218,6 +2232,7 @@ function renderContactInfo() {
         : sanitize(contactData.phone)
     });
   }
+  if (!contactData.phone && window._signedIn === false && _isSeekerView) items.push({ icon: '🔒', label: 'Phone / WhatsApp', value: `<a href="index.html?login=1&next=${encodeURIComponent(location.pathname + location.search)}">Sign in to see contact details</a>` });
   if (contactData.email) items.push({ icon:'✉️', label:'Email', value:`<a href="mailto:${encodeURI(contactData.email)}">${sanitize(contactData.email)}</a>` });
   if (contactData.website && safeHttpUrl(contactData.website)) items.push({ icon:'🌐', label:'Website', value:`<a href="${sanitize(safeHttpUrl(contactData.website))}" target="_blank" rel="noopener noreferrer">Visit Website</a>` });
   if (contactData.facebook && safeHttpUrl(contactData.facebook)) items.push({ icon:'📘', label:'Facebook', value:`<a href="${sanitize(safeHttpUrl(contactData.facebook))}" target="_blank" rel="noopener noreferrer">Facebook Page</a>` });
@@ -2566,6 +2581,10 @@ async function handleGoogleSignIn() {
 
 // ── WHATSAPP CONTACT MODAL ──
 function openContactModal() {
+  if (!contactData.phone && window._signedIn === false) {
+    location.href = 'index.html?login=1&next=' + encodeURIComponent(location.pathname + location.search);
+    return;
+  }
   // FIX #15: Strict phone sanitisation — digits only, validate length
   const rawPhone = (contactData.phone || '');
   const safeDigits = rawPhone.replace(/[^0-9]/g, '');
@@ -2782,5 +2801,35 @@ async function submitReport() {
 
 
 <script src="/pwa-install.js"></script>
+
+<script>
+// 2026-12-03: scam check before WhatsApp (once per browser session)
+document.addEventListener('click', function (e) {
+  var a = e.target.closest('a[href^="https://wa.me/"]');
+  if (!a || a.dataset.scamOk) return;
+  var seen = false; try { seen = sessionStorage.getItem('sv_scam_tip') === '1'; } catch (_) {}
+  if (seen) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var href = a.href;
+  var wrap = document.createElement('div');
+  wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(28,13,5,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px';
+  wrap.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:DM Sans,sans-serif">'
+    + '<div style="font-family:Syne,sans-serif;font-weight:800;font-size:1.15rem;margin-bottom:10px">🛡️ Before you chat</div>'
+    + '<ul style="margin:0 0 14px 18px;padding:0;font-size:0.9rem;line-height:1.55;color:#4a3a30">'
+    + '<li>Don\'t pay the full amount before the job starts. A small deposit is normal; 100% upfront is a red flag.</li>'
+    + '<li>Pay to a business or named account, and check the account on PDRM\'s <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener" style="color:#e8521a;font-weight:600">Semak Mule</a> first.</li>'
+    + '<li>Servify will never ask for your password, OTP or bank login.</li>'
+    + '<li>Something feels off? Use <strong>Report</strong> on this page.</li></ul>'
+    + '<div style="display:flex;gap:8px"><button type="button" data-x style="flex:1;height:44px;border-radius:10px;border:1.5px solid #ebe4db;background:#fff;font-weight:600;cursor:pointer">Cancel</button>'
+    + '<a data-go target="_blank" rel="noopener noreferrer" style="flex:2;height:44px;border-radius:10px;background:#25D366;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">Got it, open WhatsApp</a></div></div>';
+  document.body.appendChild(wrap);
+  var go = wrap.querySelector('[data-go]'); go.href = href; go.dataset.scamOk = '1';
+  wrap.querySelector('[data-x]').onclick = function () { wrap.remove(); };
+  wrap.addEventListener('click', function (ev) { if (ev.target === wrap) wrap.remove(); });
+  go.addEventListener('click', function () { try { sessionStorage.setItem('sv_scam_tip', '1'); } catch (_) {} setTimeout(function () { wrap.remove(); }, 50); });
+  go.focus();
+}, true);
+</script>
 </body>
 </html>

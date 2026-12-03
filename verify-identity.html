@@ -59,6 +59,13 @@ input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 
 .hidden{display:none!important}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;max-width:90vw;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 .toast.err{background:var(--red)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.types{grid-template-columns:1fr}}
+.type{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;background:#fffdfa}
+.type input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.type strong{display:block;font-size:15px}
+.type span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.type:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 :focus-visible{outline:3px solid #c2410c !important;outline-offset:2px}
 </style>
 </head>
@@ -68,35 +75,49 @@ input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 
   <div id="loading" class="center"><div class="spinner"></div>Loading…</div>
   <div id="content" class="hidden">
     <h1>Verify your identity</h1>
-    <p class="lead">Servify checks every service provider's MyKad before their listings go live. This keeps customers safe and gives you a <strong>Verified</strong> badge. It takes about 2 minutes, and we usually review within 1 working day.</p>
+    <p class="lead">Servify checks every service provider before their listings go live. This keeps customers safe and gives you a <strong>Verified</strong> badge. It takes about 2 minutes, and we usually review within 1 working day.</p>
     <div id="status"></div>
     <form id="form" class="hidden" novalidate>
       <div class="card">
-        <h2>1. Your details</h2>
-        <div class="field"><label class="l" for="fullname">Full name (exactly as on your MyKad)</label>
+        <h2>1. How do you offer your service?</h2>
+        <div class="types" role="radiogroup" aria-label="Provider type">
+          <label class="type"><input type="radio" name="ptype" value="individual" checked><div><strong>Individual</strong><span>I do the work myself, often in people's homes: babysitting, tutoring, cleaning, massage, elderly care, repairs and similar. We'll ask for your MyKad and a selfie.</span></div></label>
+          <label class="type"><input type="radio" name="ptype" value="business"><div><strong>Registered business</strong><span>A company or SSM-registered business. We'll ask for your SSM details and the MyKad of the person registering. No selfie needed.</span></div></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>2. Your details</h2>
+        <div id="biz-fields" class="hidden">
+          <div class="field"><label class="l" for="bizname">Business name (exactly as registered with SSM)</label>
+            <input type="text" id="bizname" maxlength="150" placeholder="e.g. KEDAI AIRCOND MAJU ENTERPRISE"><div class="ferr" id="e-biz"></div></div>
+          <div class="field"><label class="l" for="ssmno">SSM registration number</label>
+            <input type="text" id="ssmno" maxlength="20" autocomplete="off" placeholder="e.g. 202603135762 or 002854282-V"><div class="hint">The new 12-digit number, or the old one ending in a letter.</div><div class="ferr" id="e-ssm"></div></div>
+        </div>
+        <div class="field"><label class="l" for="fullname" id="fullname-label">Full name (exactly as on your MyKad)</label>
           <input type="text" id="fullname" autocomplete="name" maxlength="120" placeholder="e.g. AHMAD BIN ABDULLAH"><div class="ferr" id="e-name"></div></div>
         <div class="field"><label class="l" for="ic">MyKad (IC) number</label>
           <input type="text" id="ic" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="900101-08-1234"><div class="hint">You must be 18 or older to offer services on Servify.</div><div class="ferr" id="e-ic"></div></div>
       </div>
       <div class="card">
-        <h2>2. Photos</h2>
-        <ul class="tips" style="margin-bottom:14px"><li>Use good light, with no glare or blur. All four corners of the card must be visible.</li><li>For the selfie, hold your MyKad next to your face. Both your face and the card must be clear.</li><li>JPG, PNG or WEBP. We shrink big photos automatically.</li></ul>
+        <h2>3. Photos</h2>
+        <ul class="tips" style="margin-bottom:14px"><li>Use good light, with no glare or blur. All four corners of the card must be visible.</li><li id="tip-selfie">For the selfie, hold your MyKad next to your face. Both your face and the card must be clear.</li><li id="tip-ssm" class="hidden">For SSM, upload your SSM certificate or the business profile (e-Info). A clear photo or a PDF is fine.</li><li>JPG, PNG or WEBP. We shrink big photos automatically.</li></ul>
         <div class="shots">
           <label class="shot" id="s-front"><input type="file" accept="image/jpeg,image/png,image/webp" data-k="front"><div class="ic">🪪</div><strong>IC front</strong><span>Tap to add photo</span></label>
           <label class="shot" id="s-back"><input type="file" accept="image/jpeg,image/png,image/webp" data-k="back"><div class="ic">🔄</div><strong>IC back</strong><span>Tap to add photo</span></label>
           <label class="shot" id="s-selfie"><input type="file" accept="image/jpeg,image/png,image/webp" capture="user" data-k="selfie"><div class="ic">🤳</div><strong>Selfie holding IC</strong><span>Tap to take or add photo</span></label>
+          <label class="shot hidden" id="s-ssm"><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-k="ssm"><div class="ic">🏢</div><strong>SSM certificate</strong><span>Photo or PDF</span></label>
         </div>
         <div class="ferr" id="e-photos"></div>
       </div>
       <div class="card">
-        <h2>3. Consent</h2>
+        <h2>4. Consent</h2>
         <div class="privacy" style="margin-bottom:14px"><strong style="color:var(--ink-2)">How we protect your IC (PDPA 2010)</strong><ul style="margin-top:6px">
           <li>Your photos are stored in a <strong>private, encrypted</strong> folder. They are never public and never shown to customers.</li>
           <li>Only Servify admins can view them, through links that expire after 10 minutes.</li>
           <li>We store only the <strong>last 4 digits</strong> of your IC number. The full number is converted to a one-way secure code and then deleted, so it can't be read back.</li>
-          <li>We delete your IC photos once your verification is decided and no longer needed.</li>
+          <li>We delete your IC photos (and SSM document) 30 days after your verification is decided.</li>
           <li>We use this only to confirm your identity and prevent fraud. We never sell or share it. See our <a href="/privacy-policy.html" target="_blank">Privacy Policy</a>.</li></ul></div>
-        <label class="consent"><input type="checkbox" id="consent"><span>I confirm this is my own MyKad and the details are true. I agree to Servify processing my IC details and photos to verify my identity, as described above.</span></label>
+        <label class="consent"><input type="checkbox" id="consent"><span>I confirm this is my own MyKad, the details are true<span id="consent-biz" class="hidden">, and I'm allowed to register this business on Servify</span>. I agree to Servify processing my IC details and photos to verify my identity, as described above.</span></label>
         <div class="ferr" id="e-consent"></div>
       </div>
       <button class="btn" id="submit" type="submit">Submit for verification</button>
@@ -111,7 +132,20 @@ const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } });
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const files = { front: null, back: null, selfie: null };
+const files = { front: null, back: null, selfie: null, ssm: null };
+const ptype = () => document.querySelector('input[name=ptype]:checked').value;
+function applyType() {
+  const biz = ptype() === 'business';
+  $('#biz-fields').classList.toggle('hidden', !biz);
+  $('#s-selfie').classList.toggle('hidden', biz);
+  $('#s-ssm').classList.toggle('hidden', !biz);
+  $('#tip-selfie').classList.toggle('hidden', biz);
+  $('#tip-ssm').classList.toggle('hidden', !biz);
+  $('#consent-biz').classList.toggle('hidden', !biz);
+  $('#fullname-label').textContent = biz ? 'Your full name (the person registering, exactly as on your MyKad)' : 'Full name (exactly as on your MyKad)';
+  $('#e-photos').textContent = '';
+}
+document.querySelectorAll('input[name=ptype]').forEach((r) => r.addEventListener('change', applyType));
 let me = null;
 
 function toast(msg, err) {
@@ -135,6 +169,10 @@ function checkIC(raw) {
 
 // Re-encode photos to JPEG: shrinks size and strips hidden EXIF data (like GPS location).
 async function prepareImage(file) {
+  if (file.type === 'application/pdf') {
+    if (file.size > 5 * 1024 * 1024) throw new Error('That PDF is too large (max 5 MB)');
+    return file;
+  }
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Please use a JPG, PNG or WEBP photo');
   if (file.size > 25 * 1024 * 1024) throw new Error('That photo is too large (max 25 MB)');
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -152,11 +190,16 @@ document.querySelectorAll('.shot input').forEach((inp) => inp.addEventListener('
   if (!f) return;
   try {
     const blob = await prepareImage(f); files[k] = blob;
-    const url = URL.createObjectURL(blob);
     box.classList.add('done');
-    box.querySelector('.ic')?.remove();
-    let img = box.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; box.insertBefore(img, box.querySelector('strong')); }
-    img.src = url; box.querySelector('span').textContent = 'Tap to change';
+    if (blob.type === 'application/pdf') {
+      const ic = box.querySelector('.ic'); if (ic) ic.textContent = '📄';
+      box.querySelector('span').textContent = (f.name || 'PDF') + ' · tap to change';
+    } else {
+      const url = URL.createObjectURL(blob);
+      box.querySelector('.ic')?.remove();
+      let img = box.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; box.insertBefore(img, box.querySelector('strong')); }
+      img.src = url; box.querySelector('span').textContent = 'Tap to change';
+    }
     $('#e-photos').textContent = '';
   } catch (err) { files[k] = null; toast(err.message, true); }
 }));
@@ -195,7 +238,16 @@ $('#form').addEventListener('submit', async (e) => {
   if (name.length < 3) { $('#e-name').textContent = 'Please enter your full name exactly as on your MyKad'; $('#fullname').classList.add('err-in'); bad = true; } else $('#e-name').textContent = '';
   const ic = checkIC($('#ic').value);
   if (ic.err) { $('#e-ic').textContent = ic.err; $('#ic').classList.add('err-in'); bad = true; }
-  if (!files.front || !files.back || !files.selfie) { $('#e-photos').textContent = 'Please add all three photos'; bad = true; }
+  const biz = ptype() === 'business';
+  const third = biz ? 'ssm' : 'selfie';
+  if (!files.front || !files.back || !files[third]) { $('#e-photos').textContent = biz ? 'Please add both MyKad photos and your SSM document' : 'Please add all three photos'; bad = true; }
+  let bizName = '', ssmNo = '';
+  if (biz) {
+    bizName = $('#bizname').value.trim().replace(/\s+/g, ' ');
+    ssmNo = $('#ssmno').value.trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (bizName.length < 2) { $('#e-biz').textContent = 'Please enter the business name as registered with SSM'; $('#bizname').classList.add('err-in'); bad = true; } else $('#e-biz').textContent = '';
+    if (!/^[0-9]{12}$/.test(ssmNo) && !/^[0-9]{5,9}[A-Z]$/.test(ssmNo)) { $('#e-ssm').textContent = 'Enter the 12-digit SSM number (e.g. 202603135762) or the old format (e.g. 002854282-V)'; $('#ssmno').classList.add('err-in'); bad = true; } else $('#e-ssm').textContent = '';
+  }
   if (!$('#consent').checked) { $('#e-consent').textContent = 'Please tick the box to continue'; bad = true; } else $('#e-consent').textContent = '';
   if (bad) { toast('Please fix the highlighted fields', true); return; }
 
@@ -203,17 +255,17 @@ $('#form').addEventListener('submit', async (e) => {
   try {
     const stamp = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     const paths = {};
-    for (const k of ['front', 'back', 'selfie']) {
-      const path = `${me.id}/${stamp}-${k}.jpg`;
-      const { error } = await db.storage.from('kyc-docs').upload(path, files[k], { contentType: 'image/jpeg', upsert: false });
-      if (error) throw new Error('Photo upload failed: ' + error.message);
+    for (const k of ['front', 'back', third]) {
+      const pdf = files[k].type === 'application/pdf';
+      const path = `${me.id}/${stamp}-${k}.${pdf ? 'pdf' : 'jpg'}`;
+      const { error } = await db.storage.from('kyc-docs').upload(path, files[k], { contentType: pdf ? 'application/pdf' : 'image/jpeg', upsert: false });
+      if (error) throw new Error((pdf ? 'PDF upload failed (try a photo of the certificate instead): ' : 'Photo upload failed: ') + error.message);
       paths[k] = path;
     }
     btn.textContent = 'Submitting…';
-    const { error } = await db.from('provider_verifications').insert({
-      full_name: name, ic_number: ic.ic,
-      front_path: paths.front, back_path: paths.back, selfie_path: paths.selfie,
-    });
+    const row = { full_name: name, ic_number: ic.ic, provider_type: biz ? 'business' : 'individual', front_path: paths.front, back_path: paths.back };
+    if (biz) Object.assign(row, { business_name: bizName, ssm_number: ssmNo, ssm_path: paths.ssm }); else row.selfie_path = paths.selfie;
+    const { error } = await db.from('provider_verifications').insert(row);
     if (error) throw new Error(error.message);
     $('#ic').value = ''; // don't keep the IC number on screen
     toast('Submitted! We will review it soon.');

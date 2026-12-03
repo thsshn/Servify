@@ -21,7 +21,7 @@
   <meta name="twitter:title" content="Servify — Find Local Services in Malaysia">
   <meta name="twitter:description" content="Browse trusted Malaysian service providers. Free to use.">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
-<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()">
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 <!-- Content-Security-Policy is set via the HTTP response header in vercel.json, which
      covers every route and supports frame-ancestors (unlike a <meta> CSP tag). Keeping
@@ -745,7 +745,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <a href="#about" onclick="smoothScroll('about');return false;">About</a>
     <a href="#listings">Listings</a>
     <a href="#" onclick="openPostModal();return false;">List a Service</a>
-      <a href="#payment" onclick="smoothScroll('payment');return false;">Payments</a>
+      <a href="/for-providers.html">For Providers</a>
   </div>
   <button type="button" class="btn btn-ghost lang-toggle" onclick="toggleLang()" aria-label="Tukar bahasa / Switch language" style="padding:8px 12px;font-weight:700">BM</button>
   <div class="nav-cta" id="nav-cta">
@@ -764,7 +764,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <a href="#how" onclick="closeMobileMenu()">How It Works</a>
   <a href="#listings" onclick="closeMobileMenu()">Listings</a>
   <a href="#" onclick="closeMobileMenu();openPostModal();return false;">List a Service</a>
-  <a href="#payment" onclick="closeMobileMenu();smoothScroll('payment');return false;">Payments</a>
+  <a href="/for-providers.html">For Providers</a>
   <div class="mobile-btns">
     <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="closeMobileMenu();openAuthModal('signin')">Sign In</button>
     <button class="btn btn-accent" style="flex:1;justify-content:center" onclick="closeMobileMenu();openAuthModal('signup')">Get Started</button>
@@ -919,6 +919,17 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
         <option value="4.5">4.5+</option>
       </select>
     </label>
+    <label class="range-filter">Sort by
+      <select id="sort-select" onchange="reapplyFilters()">
+        <option value="newest">Newest</option>
+        <option value="nearest">Nearest to me</option>
+        <option value="rating">Top rated</option>
+        <option value="price_asc">Price: low to high</option>
+        <option value="price_desc">Price: high to low</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-ghost" id="near-me-btn" style="align-self:flex-end;height:42px;padding:0 14px;font-size:0.85rem" onclick="useMyLocation()">📍 Near me</button>
+    <span id="near-me-note" style="align-self:flex-end;font-size:0.78rem;color:var(--muted);padding-bottom:12px"></span>
   </div>
   <div class="listings-grid" id="listings-grid"></div>
   <div style="text-align:center;margin-top:40px" id="load-more-wrap">
@@ -1024,79 +1035,18 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   </div>
 </section>
 
-<!-- PRICING -->
-<section class="section pricing-section" id="pricing">
-  <div class="section-label" style="text-align:center">Pricing</div>
-  <div class="section-title" style="text-align:center">Simple, transparent pricing</div>
-  <p class="section-sub" style="text-align:center;max-width:100%;margin-left:auto;margin-right:auto;margin-bottom:8px">For service providers only. <strong>Browsing and booking is always free</strong> for service seekers.</p>
-  <p class="section-sub" style="text-align:center;max-width:100%;margin-left:auto;margin-right:auto;margin-bottom:48px">Start free for 30 days. No credit card required.</p>
-  <div class="pricing-grid" style="grid-template-columns:minmax(0,440px);justify-content:center">
-    <div class="pricing-card featured">
-      <div class="pricing-badge">One simple plan</div>
-      <div class="pricing-label">Servify Provider</div>
-      <div class="pricing-price">RM 29</div>
-      <div class="pricing-period">per month · first 30 days free</div>
-      <ul class="pricing-features">
-        <li>Unlimited service listings</li>
-        <li>Your own public profile page</li>
-        <li>Customer enquiries &amp; WhatsApp contact</li>
-        <li>Verified badge after MyKad check</li>
-        <li>Views &amp; enquiry stats in your dashboard</li>
-        <li>0% commission — keep everything you earn</li>
-      </ul>
-      <button class="btn btn-accent" style="width:100%;justify-content:center;padding:13px" onclick="openPostModal()">Start Free for 30 Days →</button>
-    </div>
+<section class="section" id="for-providers-cta" style="padding-top:40px;padding-bottom:40px">
+  <div style="max-width:900px;margin:0 auto;background:var(--ink,#1c0d05);color:#fff;border-radius:18px;padding:26px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+    <div><div style="font-family:Syne,sans-serif;font-weight:800;font-size:1.25rem">Offer a service?</div><div style="opacity:.8;font-size:0.92rem;margin-top:4px">30 days free, then RM29 a month. 0% commission.</div></div>
+    <a class="btn btn-accent" href="/for-providers.html" style="text-decoration:none">See how it works →</a>
   </div>
-  <p class="pricing-note">No card needed to start. After 30 days, pay RM 29/month to keep your listings live. Pay month by month, or turn on auto-renew and stop it any time. If you don't pay, your listings are simply paused until you do. <a href="#payment" onclick="smoothScroll('payment');return false;" style="color:var(--accent);font-weight:600">View payment methods →</a></p>
 </section>
+
+<!-- PRICING -->
+
 
 <!-- PAYMENT METHODS -->
-<section class="section payment-section" id="payment">
-  <div class="section-label">For Service Providers</div>
-  <div class="section-title">How to pay your<br>subscription fee</div>
-  <p class="section-sub">After your 30-day free trial, keep your listings live for RM 29/month. Online checkout is being set up, so for now payment is by DuitNow or bank transfer.</p>
 
-  <div class="payment-grid">
-    <div>
-      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:16px;letter-spacing:0.02em;color:var(--muted);text-transform:uppercase;font-size:0.78rem">How to pay right now</div>
-      <div class="payment-methods">
-        <div class="payment-method-card" onclick="openPaymentModal()">
-          <div class="payment-method-icon">🔄</div>
-          <div>
-            <div class="payment-method-name">DuitNow / bank transfer</div>
-            <div class="payment-method-desc">Send us a message and we'll email you our account details</div>
-          </div>
-          <div class="payment-method-badge" style="background:#fff9e6;color:#d97706">Within 1 day</div>
-        </div>
-        <div class="payment-method-card" style="opacity:.6;cursor:default">
-          <div class="payment-method-icon">🏦</div>
-          <div>
-            <div class="payment-method-name">FPX, e-Wallet &amp; card</div>
-            <div class="payment-method-desc">Online checkout is coming soon</div>
-          </div>
-          <div class="payment-method-badge" style="background:#f0ece7;color:#8a7668">Soon</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="payment-flow">
-      <div class="payment-flow-title">How it works</div>
-      <div class="payment-step"><div class="payment-step-num">1</div><div class="payment-step-content">
-        <div class="payment-step-title">Sign up and verify your MyKad</div>
-        <div class="payment-step-desc">Create your listing and verify your identity. It takes about 2 minutes, and we review within 1 working day.</div></div></div>
-      <div class="payment-step"><div class="payment-step-num">2</div><div class="payment-step-content">
-        <div class="payment-step-title">30 days free</div>
-        <div class="payment-step-desc">Your approved listings are live with full visibility. No card needed.</div></div></div>
-      <div class="payment-step"><div class="payment-step-num">3</div><div class="payment-step-content">
-        <div class="payment-step-title">We remind you before it ends</div>
-        <div class="payment-step-desc">We email you before your trial ends. Pay RM 29 by DuitNow or bank transfer, and we activate your month within 1 working day.</div></div></div>
-      <div class="payment-step"><div class="payment-step-num">4</div><div class="payment-step-content">
-        <div class="payment-step-title">No lock-in</div>
-        <div class="payment-step-desc">Pay month by month, or switch on auto-renew and turn it off any time. If you stop, your listings simply pause until you renew.</div></div></div>
-      <div class="payment-secure-note">🔒 Servify never asks for your card number or banking password. Your data is protected under Malaysia's PDPA 2010.</div>
-    </div>
-  </div>
-</section>
 
 <!-- FOOTER -->
 <footer>
@@ -1116,9 +1066,9 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <div class="footer-col">
       <h4>For Providers</h4>
       <a href="#" onclick="openPostModal();return false;">List a Service</a>
-      <a href="#pricing" onclick="smoothScroll('pricing');return false;">How It Works for Providers</a>
-      <a href="#pricing" onclick="smoothScroll('pricing')">Pricing Plans</a>
-      <a href="#payment" onclick="smoothScroll('payment')">Payment Methods</a>
+      <a href="/for-providers.html">How It Works for Providers</a>
+      <a href="/for-providers.html#pricing">Pricing Plans</a>
+      <a href="/for-providers.html#payment">Payment Methods</a>
       <a href="#" onclick="openContactModal();return false;">Get Support</a>
     </div>
     <div class="footer-col">
@@ -1524,7 +1474,8 @@ async function loadListingsFromDB() {
     document.head.appendChild(s);
   }
 
-  const { data, error } = await db.from('listings').select('*').eq('status','active').order('created_at', {ascending: false});
+  // Phone numbers are never sent to the browser in the list (only to signed-in users, one listing at a time)
+  const { data, error } = await db.from('listings').select(LISTING_PUBLIC_COLS).eq('status','active').order('created_at', {ascending: false});
 
   if (error || !data) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">Failed to load listings. Please refresh.</div>`;
@@ -1643,6 +1594,88 @@ function reapplyFilters() {
 }
 
 // ── LISTINGS ──
+
+// ════════════════════════════════════
+// 2026-12-03: public columns, sorting, near me, scam check
+// ════════════════════════════════════
+const LISTING_PUBLIC_COLS = 'id,user_id,title,category,price,description,provider_name,location,status,created_at,updated_at,view_count,verified,founding,verified_business';
+const CITY_COORDS = {
+  'kuala lumpur': [3.139, 101.687], 'petaling jaya': [3.107, 101.607], 'subang jaya': [3.050, 101.585], 'shah alam': [3.073, 101.518],
+  'cyberjaya': [2.922, 101.651], 'putrajaya': [2.926, 101.696], 'selangor': [3.073, 101.518], 'klang': [3.044, 101.445],
+  'penang': [5.414, 100.329], 'george town': [5.414, 100.329], 'butterworth': [5.399, 100.364], 'johor bahru': [1.492, 103.741], 'johor': [1.492, 103.741],
+  'ipoh': [4.597, 101.090], 'perak': [4.597, 101.090], 'taiping': [4.851, 100.741], 'melaka': [2.189, 102.250], 'seremban': [2.726, 101.938],
+  'kuantan': [3.817, 103.326], 'kota bharu': [6.125, 102.238], 'kuala terengganu': [5.330, 103.137], 'alor setar': [6.121, 100.367],
+  'kota kinabalu': [5.980, 116.074], 'sandakan': [5.840, 118.117], 'kuching': [1.553, 110.359], 'miri': [4.399, 113.991], 'sibu': [2.287, 111.830],
+};
+let _myPos = null;
+function cityCoords(loc) {
+  const l = String(loc || '').toLowerCase();
+  const key = Object.keys(CITY_COORDS).sort((a, b) => b.length - a.length).find((k) => l.includes(k));
+  return key ? CITY_COORDS[key] : null;
+}
+function kmBetween(a, b) {
+  const R = 6371, toR = (x) => x * Math.PI / 180;
+  const dLat = toR(b[0] - a[0]), dLon = toR(b[1] - a[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a[0])) * Math.cos(toR(b[0])) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function sortListings(list) {
+  const mode = document.getElementById('sort-select')?.value || 'newest';
+  const out = list.slice();
+  out.forEach((s) => { const c = _myPos && cityCoords(s.location); s._km = c ? kmBetween(_myPos, c) : null; });
+  const num = (v, d) => (typeof v === 'number' && !isNaN(v) ? v : d);
+  if (mode === 'nearest' && _myPos) out.sort((a, b) => num(a._km, 1e9) - num(b._km, 1e9));
+  else if (mode === 'rating') out.sort((a, b) => num(b.rating, -1) - num(a.rating, -1) || num(b.review_count, 0) - num(a.review_count, 0));
+  else if (mode === 'price_asc') out.sort((a, b) => parseFloat(a.price || 0) - parseFloat(b.price || 0));
+  else if (mode === 'price_desc') out.sort((a, b) => parseFloat(b.price || 0) - parseFloat(a.price || 0));
+  else out.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  // demo listings always last
+  return out.sort((a, b) => ((a.provider_name || '').startsWith('[DEMO]') ? 1 : 0) - ((b.provider_name || '').startsWith('[DEMO]') ? 1 : 0));
+}
+function useMyLocation() {
+  const note = document.getElementById('near-me-note');
+  if (!navigator.geolocation) { note.textContent = 'Your browser can\'t share location.'; return; }
+  note.textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition((pos) => {
+    _myPos = [pos.coords.latitude, pos.coords.longitude];
+    note.textContent = 'Sorted by distance from you (approximate, by city).';
+    document.getElementById('sort-select').value = 'nearest';
+    reapplyFilters();
+  }, () => { note.textContent = 'Location is off. You can still filter by city in the search bar.'; }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+}
+
+// Scam check before every WhatsApp hand-off (shown once per browser session)
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="https://wa.me/"]');
+  if (!a || a.dataset.scamOk || !a.dataset.listingId) return;
+  let seen = false; try { seen = sessionStorage.getItem('sv_scam_tip') === '1'; } catch (_) {}
+  if (seen) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  showScamTip(a.href);
+}, true);
+function showScamTip(href) {
+  const wrap = document.createElement('div');
+  wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'scam-tip-title');
+  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(28,13,5,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px';
+  wrap.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+    <div id="scam-tip-title" style="font-family:Syne,sans-serif;font-weight:800;font-size:1.15rem;margin-bottom:10px">🛡️ Before you chat</div>
+    <ul style="margin:0 0 14px 18px;padding:0;font-size:0.9rem;line-height:1.55;color:#4a3a30">
+      <li>Don't pay the full amount before the job starts. A small deposit is normal; 100% upfront is a red flag.</li>
+      <li>Pay to a business or named account, and check the account on PDRM's <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener" style="color:#e8521a;font-weight:600">Semak Mule</a> first.</li>
+      <li>Servify will never ask for your password, OTP or bank login.</li>
+      <li>Something feels off? Use <strong>Report</strong> on the listing.</li>
+    </ul>
+    <div style="display:flex;gap:8px"><button type="button" data-x style="flex:1;height:44px;border-radius:10px;border:1.5px solid #ebe4db;background:#fff;font-weight:600;cursor:pointer">Cancel</button>
+    <a data-go href="${href.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" style="flex:2;height:44px;border-radius:10px;background:#25D366;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">Got it, open WhatsApp</a></div></div>`;
+  document.body.appendChild(wrap);
+  const close = () => wrap.remove();
+  wrap.querySelector('[data-x]').onclick = close;
+  wrap.addEventListener('click', (ev) => { if (ev.target === wrap) close(); });
+  wrap.querySelector('[data-go]').addEventListener('click', () => { try { sessionStorage.setItem('sv_scam_tip', '1'); } catch (_) {} setTimeout(close, 50); });
+  wrap.querySelector('[data-go]').dataset.scamOk = '1';
+  wrap.querySelector('[data-go]').focus();
+}
+
 function renderListings(filter, overrideList, labelOverride) {
   const grid = document.getElementById('listings-grid');
   let list;
@@ -1674,6 +1707,8 @@ function renderListings(filter, overrideList, labelOverride) {
       return true;
     });
   }
+
+  list = sortListings(list);
 
   if (labelOverride) {
     document.getElementById('listings-label').textContent = '';
@@ -1717,12 +1752,12 @@ function renderListings(filter, overrideList, labelOverride) {
       ${isDemo ? `<span style="position:absolute;top:10px;right:10px;z-index:5;background:#f59e0b;color:white;font-size:0.68rem;font-weight:800;padding:3px 10px;border-radius:100px;letter-spacing:0.05em;text-transform:uppercase">DEMO</span>` : ''}
       <div class="listing-img" style="background:${bg}">
         <span>${emoji}</span>
-        ${isVerified ? `<span class="listing-badge" style="background:#e8f7ef;color:#1a9e5c">✓ Verified</span>` : ''}${s.founding ? `<span class="listing-badge" style="background:#fff4e6;color:#b45309;margin-left:4px">⭐ Founding</span>` : ''}
+        ${isVerified ? `<span class="listing-badge" style="background:#e8f7ef;color:#1a9e5c">✓ ${s.verified_business ? 'SSM registered' : 'ID verified'}</span>` : ''}${s.founding ? `<span class="listing-badge" style="background:#fff4e6;color:#b45309;margin-left:4px">⭐ Founding</span>` : ''}
       </div>
       <div class="listing-body">
         <div class="listing-meta">
           <span class="listing-cat">${safeCat}</span>
-          <span class="listing-rating">📍 ${safeLocation}</span>
+          <span class="listing-rating">📍 ${safeLocation}${s._km != null ? ` · ${s._km < 1 ? '<1' : Math.round(s._km)} km` : ''}</span>
         </div>
         <div class="listing-title">${safeTitle}</div>
         <div class="listing-desc">${safeDesc}</div>
@@ -1792,6 +1827,11 @@ async function openListing(id) {
   const safeLocation = sanitize(s.location || 'Malaysia');
   const safePrice    = parseFloat(s.price||0).toLocaleString();
 
+  // Phone numbers aren't in the public list; fetch this one listing's number for signed-in users only
+  if (s.phone === undefined && !(s.provider_name||'').startsWith('[DEMO]')) {
+    const u0 = await getCurrentUser();
+    if (u0) { const { data: ph } = await db.from('listings').select('phone').eq('id', s.id).maybeSingle(); s.phone = ph?.phone || ''; }
+  }
   // FIX #15: digits-only phone validation
   const rawDigits = (s.phone||'').replace(/[^0-9]/g, '');
   const waPhone = (rawDigits.length >= 9 && rawDigits.length <= 15) ? rawDigits : null;
@@ -1816,7 +1856,7 @@ async function openListing(id) {
   } else if (waPhone) {
     contactHtml = `
       <a class="btn" style="justify-content:center;padding:16px;font-size:1rem;font-weight:700;background:#25D366;color:white;border:none;border-radius:12px;text-decoration:none;display:flex;align-items:center;gap:8px"
-        href="https://wa.me/${waPhone}?text=${waText}" data-listing-id="${sanitize(String(s.id))}"
+        href="https://wa.me/${waPhone}?text=${waText}" data-listing-id="${sanitize(String(s.id))}" data-scam-check="1"
         target="_blank" rel="noopener noreferrer">
         💬 WhatsApp Enquiry
       </a>
@@ -1837,7 +1877,7 @@ async function openListing(id) {
       <div>
         <div class="detail-title">${safeTitle}</div>
         <div class="detail-meta">
-          <span class="detail-badge" style="background:#e8f7ef;color:#1a9e5c">✓ Verified</span>
+          ${s.verified ? `<span class="detail-badge" style="background:#e8f7ef;color:#1a9e5c">✓ ${s.verified_business ? 'SSM registered' : 'ID verified'}</span>` : `<span class="detail-badge" style="background:#f3f4f6;color:#6b7280">New on Servify</span>`}
           <span style="color:var(--success);font-size:0.82rem;font-weight:600">✓ Active Listing</span>
         </div>
       </div>
@@ -1853,7 +1893,7 @@ async function openListing(id) {
         <div>
           <div class="detail-provider-name">${safeProvider}</div>
           <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">📍 ${safeLocation}</div>
-          <div class="detail-provider-verified">✓ Verified Provider</div>
+          ${s.verified ? `<div class="detail-provider-verified">✓ ${s.verified_business ? 'SSM-registered business' : 'Identity checked by Servify'}</div>` : ''}
         </div>
       </div>
     </div>
@@ -2812,6 +2852,23 @@ document.addEventListener('click', async (e) => {
 <script>
 // /?list=1 (from the service landing pages) opens the "List your service" form
 (function () { try { if (new URLSearchParams(location.search).get('list') === '1') setTimeout(() => openPostModal(), 600); } catch (e) {} })();
+// /?login=1&next=/page (from provider pages and the ID check) opens sign-in, then returns the user where they were
+(function () {
+  try {
+    const q = new URLSearchParams(location.search);
+    const next = q.get('next');
+    const safe = next && /^\/(?!\/)[\w\-./?=&%]*$/.test(next) ? next : null;
+    if (q.get('login') === '1') {
+      if (safe) sessionStorage.setItem('sv_next', safe);
+      setTimeout(async () => { const { data: { session } } = await db.auth.getSession(); if (session && safe) location.replace(safe); else if (!session) openAuthModal('signin'); }, 500);
+    }
+    db.auth.onAuthStateChange((evt) => {
+      if (evt !== 'SIGNED_IN') return;
+      let n = null; try { n = sessionStorage.getItem('sv_next'); sessionStorage.removeItem('sv_next'); } catch (_) {}
+      if (n && /^\/(?!\/)/.test(n)) setTimeout(() => location.replace(n), 300);
+    });
+  } catch (e) {}
+})();
 </script>
 <script>
 // ── Bahasa Malaysia / English toggle (remembers the choice) ──

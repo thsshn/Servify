@@ -73,8 +73,21 @@
 <div class="container">
 
   <div class="last-updated">
-    📅 <span>Last updated: <strong>2 December 2026</strong> &nbsp;·&nbsp; Effective date: <strong>1 May 2026</strong></span>
+    📅 <span>Last updated: <strong>3 December 2026</strong> &nbsp;·&nbsp; Effective date: <strong>1 May 2026</strong></span>
   </div>
+
+  <section style="background:#fff8f3;border:1px solid #f6cdb8;border-radius:12px;padding:20px 24px">
+    <h2 style="margin-top:0">Notis Privasi (Bahasa Malaysia)</h2>
+    <ul>
+      <li><strong>Siapa kami:</strong> Servify Exclusive (No. SSM 202603135762 (003854282-V)), pengendali servifymy.com. Hubungi: <a href="mailto:servify.my@gmail.com?subject=Permintaan%20data%20peribadi">servify.my@gmail.com</a>.</li>
+      <li><strong>Data yang kami kumpul:</strong> nama, e-mel, maklumat log masuk; bagi penyedia: nama perniagaan, nombor WhatsApp, lokasi, gambar, harga, dan pengesahan identiti (nama MyKad, 4 digit akhir MyKad, gambar MyKad dan swafoto, atau sijil SSM). Data teknikal seperti alamat IP dan jenis peranti.</li>
+      <li><strong>Tujuan:</strong> mengurus akaun, memaparkan profil penyedia kepada pelanggan, mengesahkan identiti dan umur (18+), mencegah penipuan, memproses langganan, menghantar e-mel transaksi dan mematuhi undang-undang.</li>
+      <li><strong>Wajib atau tidak:</strong> nama dan e-mel diperlukan untuk membuka akaun. Bagi penyedia, pengesahan identiti diperlukan sebelum senarai disiarkan. Jika anda tidak memberikannya, kami tidak dapat membuka akaun atau menyiarkan senarai anda. Kuki analitik adalah pilihan.</li>
+      <li><strong>Pendedahan:</strong> profil awam penyedia (nama perniagaan, WhatsApp, lokasi, gambar) boleh dilihat pengguna. Data diproses oleh pembekal kami (Supabase, Vercel, Resend, Google, pembekal pembayaran) dan mungkin disimpan di luar Malaysia (pangkalan data kami di Singapura). Kami tidak menjual data anda.</li>
+      <li><strong>Hak anda:</strong> akses, pembetulan, tarik balik persetujuan, pemadaman, pemindahan data (portability), dan membuat aduan kepada Pesuruhjaya Perlindungan Data Peribadi. E-mel kami dengan subjek "Permintaan data peribadi".</li>
+      <li>Notis penuh dalam Bahasa Inggeris di bawah. Jika terdapat percanggahan, versi Bahasa Inggeris terpakai.</li>
+    </ul>
+  </section>
 
   <section>
     <h2><span class="num">1</span> Introduction</h2>
@@ -111,8 +124,11 @@
     <p><strong>Identity verification (service providers only):</strong></p>
     <ul>
       <li>Your full name as shown on your MyKad, and your MyKad number. We keep only the <strong>last 4 digits</strong>, your date of birth, gender and state of birth (worked out from the number). The full number is converted into a one-way secure code, used only to stop the same IC being used on two accounts, and is not stored in readable form.</li>
-      <li>Photos of the front and back of your MyKad and a selfie of you holding it. These are kept in a private, access-controlled store and can be viewed only by Servify administrators, through links that expire after 10 minutes. They are never shown to customers or made public.</li>
-      <li>We delete the photos once your verification has been decided and they are no longer needed. The verification result is kept while your account is active.</li>
+      <li><strong>Individual providers</strong> (people who do the work themselves, often in customers' homes): photos of the front and back of your MyKad and a selfie of you holding it. The selfie is checked by a Servify administrator by eye; we do not run automated facial recognition on it.</li>
+      <li><strong>Registered businesses</strong>: the business name, SSM registration number and a copy of the SSM certificate or business profile, plus photos of the front and back of the MyKad of the person registering. No selfie is collected from businesses.</li>
+      <li>These documents are kept in a private, access-controlled store and can be viewed only by Servify administrators, through links that expire after 10 minutes. They are never shown to customers or made public.</li>
+      <li>We automatically delete the photos and documents 30 days after your verification is decided (we keep them longer only if your account is banned or under an open report). The verification result, business name and SSM number are kept while your account is active.</li>
+      <li><strong>Phone verification (optional)</strong>: if you verify your mobile number, we send a one-time code by SMS and record that the number was confirmed.</li>
     </ul>
     <p><strong>Automatically collected data:</strong></p>
     <ul>
@@ -137,6 +153,9 @@
       <li>To detect and prevent fraudulent or abusive activity</li>
       <li>To comply with Malaysian legal obligations</li>
     </ul>
+    <p><strong>Our legal basis:</strong> we process your data with your consent, to provide the service you signed up for, and where Malaysian law requires or allows it (for example, keeping payment records for tax).</p>
+    <p><strong>What you must give us:</strong> a name and email are needed to create an account. Providers must also complete identity verification before their listings go live. If you don't give us this information, we can't create your account or publish your listing. Everything else (profile photo, phone verification, analytics cookies) is optional.</p>
+    <p><strong>Who can see what:</strong> a provider's public profile (business name, service details, location area, photos, prices, reviews) is visible to anyone; the WhatsApp number is shown to signed-in users. Customers' details are not shown publicly — a provider only sees what a customer chooses to send when contacting them.</p>
     <div class="highlight-box">
       <p>🔒 <strong>We do not sell, rent or share your personal data with third parties for marketing purposes. Ever.</strong></p>
     </div>
@@ -146,13 +165,16 @@
     <h2><span class="num">4</span> Data Storage & Security</h2>
     <p>Your data is stored securely using <strong>Supabase</strong> (PostgreSQL database with Row Level Security). We implement the following security measures:</p>
     <ul>
-      <li>AES-256-GCM encryption for sensitive stored data</li>
+      <li>Encryption of stored data (AES-256) by our database provider</li>
       <li>HTTPS/SSL encryption for all data transmission</li>
       <li>Row Level Security (RLS) — users can only access their own data</li>
       <li>HTTP security headers (HSTS, CSP, X-Frame-Options)</li>
-      <li>Rate limiting on all authentication endpoints</li>
+      <li>Rate limiting on sign-in and sign-up</li>
       <li>Input sanitisation to prevent SQL injection</li>
+      <li>Providers' phone numbers are shown only to signed-in users, to stop automated collection</li>
+      <li>Automatic checks for duplicate or fake accounts, and limits on how fast listings and messages can be posted</li>
     </ul>
+    <p><strong>If a data breach happens:</strong> we will notify the Personal Data Protection Commissioner as soon as practicable and within 72 hours of becoming aware of it, and we will tell affected users without undue delay (within 7 days) if the breach is likely to cause them significant harm, as required by the Personal Data Protection Act 2010 (as amended in 2024).</p>
     <p>Our servers and databases are hosted on infrastructure that complies with international security standards.</p>
   </section>
 
@@ -162,13 +184,16 @@
     <ul>
       <li><strong>Supabase</strong> — database, authentication and file storage</li>
       <li><strong>Google Sign-In (Google OAuth)</strong> — optional sign-in method; if used, Google shares your name, email and profile picture with us so we can create or log you into your account</li>
-      <li><strong>ToyyibPay</strong> — payment processing for provider subscriptions</li>
+      <li><strong>ToyyibPay</strong> and, for auto-renew by card, <strong>Stripe</strong> — payment processing for provider subscriptions. Card details are entered on the payment provider's page; Servify never sees or stores your full card number</li>
+      <li><strong>An SMS provider used by Supabase</strong> — only to send phone verification codes</li>
       <li><strong>Resend</strong> — transactional email delivery</li>
       <li><strong>Google Analytics</strong> — anonymous website usage statistics (pages visited, device type)</li>
       <li><strong>Vercel</strong> — website hosting and content delivery</li>
       <li><strong>Google Fonts</strong> — font delivery (no personal data shared)</li>
     </ul>
     <p>Each of these services has their own Privacy Policy. We encourage you to review them. We only share the minimum data necessary with these providers to operate the platform.</p>
+    <p><strong>Transfers outside Malaysia:</strong> our database and file storage are hosted by Supabase in <strong>Singapore</strong>. Vercel, Resend, Google and our payment providers may process data in Singapore, the United States or other countries. We use providers that are bound by contract to protect your data and apply security standards comparable to the PDPA, as allowed under section 129 of the Act.</p>
+    <p><strong>Legal requests:</strong> we may disclose personal data to the police, courts or regulators when Malaysian law requires it, or when needed to investigate fraud or protect someone's safety.</p>
   </section>
 
   <section>
@@ -190,8 +215,9 @@
       <li><strong>Right to Withdraw Consent</strong> — withdraw consent to data processing at any time</li>
       <li><strong>Right to Deletion</strong> — request deletion of your account and all associated data</li>
       <li><strong>Right to Limit Processing</strong> — request that we limit how we use your data</li>
+      <li><strong>Right to Data Portability</strong> — download a copy of your data yourself from <strong>Dashboard → Settings → Your data</strong>, or ask us to send it to you</li>
     </ul>
-    <p>To exercise any of these rights, contact us at <a href="mailto:servify.my@gmail.com">servify.my@gmail.com</a>. We will respond within 14 business days.</p>
+    <p>To exercise any of these rights, contact our data protection contact at <a href="mailto:servify.my@gmail.com?subject=Personal%20data%20request">servify.my@gmail.com</a> (subject: "Personal data request"). We will respond within 14 business days (and never later than the 21 days the PDPA allows). We may ask you to confirm your identity first. If you are unhappy with our response, you can complain to the <strong>Personal Data Protection Commissioner</strong> (Jabatan Perlindungan Data Peribadi, pdp.gov.my).</p>
     <div class="highlight-box">
       <p>You can also delete your account directly from your Servify dashboard, which will permanently remove all your personal data from our systems within 30 days.</p>
     </div>
@@ -221,6 +247,7 @@
     <h2><span class="num">11</span> Contact Us</h2>
     <p>If you have any questions, concerns or requests regarding this Privacy Policy or your personal data, please contact us:</p>
     <ul>
+      <li>🛡️ Data protection contact: Servify Exclusive, <a href="mailto:servify.my@gmail.com?subject=Personal%20data%20request">servify.my@gmail.com</a> (subject: "Personal data request")</li>
       <li>📧 Email: <a href="mailto:servify.my@gmail.com">servify.my@gmail.com</a></li>
       <li>🌐 Website: <a href="https://servifymy.com">servifymy.com</a></li>
     </ul>

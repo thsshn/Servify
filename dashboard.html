@@ -955,6 +955,19 @@ SessionGuard.init();
         </div>
       </div>
 
+      <div class="card" style="margin-bottom:20px" id="phone-verify-card">
+        <div class="card-title" style="margin-bottom:8px">📱 Verify your phone number</div>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:14px">We send a 6-digit code by SMS. A verified number helps us stop fake accounts, and customers trust providers with a checked number more.</p>
+        <div id="phone-verify-body" style="max-width:420px"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title" style="margin-bottom:8px">📦 Your data</div>
+        <p style="font-size:0.85rem;color:var(--muted);margin-bottom:14px">Download a copy of everything Servify holds about you: your profile, listings, enquiries, reviews and ID-check results (not the ID photos). This is your right under the Personal Data Protection Act.</p>
+        <button class="btn btn-ghost btn-sm" id="export-data-btn" onclick="downloadMyData()">⬇️ Download my data</button>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:10px">Questions about your data? Email our data protection contact at <a href="mailto:servify.my@gmail.com?subject=Personal%20data%20request" style="color:var(--accent)">servify.my@gmail.com</a>.</p>
+      </div>
+
       <div class="card" style="border-color:#fecaca">
         <div class="card-title" style="margin-bottom:8px;color:var(--danger)">⚠️ Danger Zone</div>
         <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px">These actions are permanent and cannot be undone.</p>
@@ -965,44 +978,58 @@ SessionGuard.init();
     <!-- ══════════ HELP ══════════ -->
     <div class="page" id="page-help">
       <div class="page-header">
-        <div class="page-title">Help & Support</div>
-        <div class="page-sub">We're here to help</div>
+        <div class="page-title">Help &amp; Support</div>
+        <div class="page-sub">Find an answer, or send us a request and track it here</div>
       </div>
       <div class="grid2">
-        <div class="card">
-          <div class="card-title" style="margin-bottom:16px">📬 Contact Support</div>
-          <div class="form-group">
-            <label for="help-subject">Subject</label>
-            <select class="form-control" id="help-subject">
-              <option>General Enquiry</option>
-              <option>Listing Issue</option>
-              <option>Payment Issue</option>
-              <option>Account Problem</option>
-              <option>Report a Problem</option>
-              <option>Other</option>
-            </select>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:16px">📬 Send a request</div>
+            <div class="form-group">
+              <label for="help-subject">What's it about?</label>
+              <select class="form-control" id="help-subject">
+                <option value="problem_with_provider">A problem with a provider (no-show, scam, poor work)</option>
+                <option value="safety">Safety concern</option>
+                <option value="listing">My listing</option>
+                <option value="payment">Payment or my plan</option>
+                <option value="account">My account or sign-in</option>
+                <option value="privacy">My personal data</option>
+                <option value="other">Something else</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="help-title">Short summary</label>
+              <input class="form-control" id="help-title" maxlength="150" placeholder="e.g. Cleaner didn't turn up on Saturday"/>
+            </div>
+            <div class="form-group">
+              <label for="help-msg">Details</label>
+              <textarea class="form-control" id="help-msg" rows="5" maxlength="4000" placeholder="What happened, when, and the provider or listing name if it's about one."></textarea>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px">🚨 In danger right now? Call <strong>999</strong> first, then tell us.</div>
+            <button class="btn btn-accent" id="help-send-btn" style="width:100%;justify-content:center" onclick="submitHelp()">Send request →</button>
           </div>
-          <div class="form-group">
-            <label for="help-msg">Message</label>
-            <textarea class="form-control" id="help-msg" rows="4" placeholder="Describe your issue..."></textarea>
+          <div class="card" id="my-tickets-card" style="display:none">
+            <div class="card-title" style="margin-bottom:12px">🗂 Your requests</div>
+            <div id="my-tickets"></div>
           </div>
-          <button class="btn btn-accent" style="width:100%;justify-content:center" onclick="submitHelp()">Send Message →</button>
         </div>
         <div>
           <div class="card" style="margin-bottom:16px">
-            <div class="card-title" style="margin-bottom:12px">❓ FAQs</div>
+            <div class="card-title" style="margin-bottom:12px">❓ Common questions</div>
             <div style="display:flex;flex-direction:column;gap:12px;font-size:0.875rem">
-              <div><strong>How do I get my listing approved?</strong><br><span style="color:var(--muted)">Submit your listing and our team reviews it within 24 hours.</span></div>
-              <div><strong>How does the free trial work?</strong><br><span style="color:var(--muted)">You get 30 days free. After that it's RM 29/month to keep your listing live.</span></div>
-              <div><strong>How do customers contact me?</strong><br><span style="color:var(--muted)">They see your phone number on your listing and can call or WhatsApp directly.</span></div>
-              <div><strong>Can I edit my listing?</strong><br><span style="color:var(--muted)">Yes, go to My Listings and click Edit on any listing.</span></div>
+              <details><summary style="font-weight:600;cursor:pointer">A provider didn't show up or scammed me</summary><p style="color:var(--muted);margin-top:6px">Send us a request with "A problem with a provider" and use the Report button on their listing. We check every report, and listings with several reports are paused while we review. If you lost money, make a police report and keep your WhatsApp chat and payment receipt.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">How do I avoid scams?</summary><p style="color:var(--muted);margin-top:6px">Don't pay a full deposit before the job starts, pay to a business or named account, and check the account number on PDRM's <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener" style="color:var(--accent)">Semak Mule</a> first. Servify staff will never ask for your password or OTP.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">What does "Verified" mean?</summary><p style="color:var(--muted);margin-top:6px">Individuals sent us their MyKad and a selfie. "SSM registered" businesses sent their SSM details and the registering person's MyKad. We don't check professional licences or insurance, so ask the provider for those.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">How do I get my listing approved?</summary><p style="color:var(--muted);margin-top:6px">Verify your identity, then submit your listing. We usually review within 1 working day.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">How does billing work?</summary><p style="color:var(--muted);margin-top:6px">30 days free, then RM29 a month. Pay month by month, or turn on auto-renew. With auto-renew you're charged every month until you turn it off in Subscription, and we email you 3 days before each charge.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">How do I delete my account or get my data?</summary><p style="color:var(--muted);margin-top:6px">Go to Settings. You can download your data or delete your account there.</p></details>
             </div>
           </div>
           <div class="card">
-            <div class="card-title" style="margin-bottom:12px">📞 Direct Contact</div>
+            <div class="card-title" style="margin-bottom:12px">📞 Direct contact</div>
             <div style="font-size:0.875rem;display:flex;flex-direction:column;gap:8px">
               <div>📧 <a href="mailto:servify.my@gmail.com" style="color:var(--accent)">servify.my@gmail.com</a></div>
-              <div style="color:var(--muted);font-size:0.78rem">Response time: within 24 hours<br>Mon–Fri, 9am–6pm MYT</div>
+              <div style="color:var(--muted);font-size:0.78rem">We reply within 1 working day.</div>
             </div>
           </div>
         </div>
@@ -1649,7 +1676,7 @@ async function resumeMyListing(id) {
 // PLAN & BILLING (2026-12-02) — the server decides the plan state (billing function + profiles row);
 // nothing here can be changed from the browser.
 // ════════════════════════════════════
-const SERVIFY_WA = '601136181913';
+const SERVIFY_WA = ''; // TODO: set Servify's WhatsApp Business number (e.g. '60xxxxxxxxx') when it exists
 let _billing = null;
 function fmtMY(iso) { return new Date(iso).toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }); }
 
@@ -1736,7 +1763,7 @@ function renderBillingPage() {
   const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.875rem"><span style="color:var(--muted)">${k}</span><span style="font-weight:600;text-align:right">${v}</span></div>`;
   const dateLabel = s.kind === 'trial' ? 'Trial ends' : s.kind === 'ended' ? 'Status' : autoOn ? 'Next charge' : 'Paid until';
   const dateVal = s.kind === 'ended' ? 'Listings hidden' : s.until ? fmtMY(s.until) : '—';
-  const wa = `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I\'d like to pay RM29 for my Servify plan (' + (currentUser?.email || '') + ').')}`;
+  const wa = !SERVIFY_WA ? 'index.html?contact=renew' : `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I\'d like to pay RM29 for my Servify plan (' + (currentUser?.email || '') + ').')}`;
 
   let actions = '';
   if (b.online_available) {
@@ -1753,7 +1780,7 @@ function renderBillingPage() {
   } else {
     actions = `<div style="background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;font-size:0.82rem;color:var(--muted);line-height:1.5">
         <strong style="color:var(--ink)">Auto-renew by card is launching soon.</strong> For now, pay ${sanitize(b.price)} by DuitNow or bank transfer and we'll add 30 days to your plan within 1 working day.</div>
-      <a href="${wa}" target="_blank" rel="noopener" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;font-weight:700;text-decoration:none">💬 Pay RM29 via WhatsApp →</a>`;
+      <a href="${wa}" ${SERVIFY_WA ? 'target="_blank" rel="noopener"' : ''} class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;font-weight:700;text-decoration:none">${SERVIFY_WA ? '💬 Pay RM29 via WhatsApp →' : '💬 Contact us to pay RM29 →'}</a>`;
   }
 
   document.getElementById('subscription-content').innerHTML = `
@@ -2030,19 +2057,102 @@ async function deleteAccount() {
 // ════════════════════════════════════
 // HELP SUBMIT
 // ════════════════════════════════════
+const TOPIC_LABEL = { problem_with_provider: 'Problem with a provider', safety: 'Safety', listing: 'Listing', payment: 'Payment', account: 'Account', privacy: 'Personal data', other: 'Other' };
 async function submitHelp() {
+  const topic = document.getElementById('help-subject').value;
+  const subject = document.getElementById('help-title').value.trim();
   const msg = document.getElementById('help-msg').value.trim();
-  if (!msg) { showToast('error', 'Please enter a message'); return; }
+  if (subject.length < 3) { showToast('error', 'Please add a short summary'); return; }
+  if (msg.length < 10) { showToast('error', 'Please tell us a bit more (at least 10 characters)'); return; }
+  const btn = document.getElementById('help-send-btn'); btn.disabled = true;
+  try {
+    let { error } = await db.from('support_tickets').insert({ topic, subject, message: msg });
+    if (error && /support_tickets|schema cache|does not exist/i.test(error.message)) {
+      // help-desk table not live yet: fall back to the contact inbox
+      ({ error } = await db.from('contacts').insert({ name: currentUser.user_metadata?.full_name || '', email: currentUser.email, subject: 'Support: ' + (TOPIC_LABEL[topic] || topic) + ' — ' + subject, message: msg }));
+    }
+    if (error) throw error;
+    document.getElementById('help-title').value = ''; document.getElementById('help-msg').value = '';
+    showToast('success', '✅ Request sent. We reply within 1 working day.');
+    loadMyTickets();
+  } catch (e) { showToast('error', e.message || 'Could not send. Please email servify.my@gmail.com'); }
+  finally { btn.disabled = false; }
+}
+async function loadMyTickets() {
+  if (!currentUser) return;
+  const { data, error } = await db.from('support_tickets').select('id, topic, subject, status, admin_reply, created_at').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(20);
+  const card = document.getElementById('my-tickets-card');
+  if (error || !data || !data.length) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  const pill = { open: ['#fff7ed', '#c2410c', 'Open'], waiting: ['#eff6ff', '#1d4ed8', 'Waiting for you'], solved: ['#f0fdf4', '#15803d', 'Solved'] };
+  document.getElementById('my-tickets').innerHTML = data.map(t => { const p = pill[t.status] || pill.open; return `
+    <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;gap:8px"><strong style="font-size:0.875rem">${sanitize(t.subject)}</strong><span style="background:${p[0]};color:${p[1]};font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap">${p[2]}</span></div>
+      <div style="font-size:0.75rem;color:var(--muted)">${sanitize(TOPIC_LABEL[t.topic] || t.topic)} · ${new Date(t.created_at).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })}</div>
+      ${t.admin_reply ? `<div style="font-size:0.82rem;background:var(--cream);border-radius:8px;padding:8px 10px;margin-top:6px"><strong>Servify:</strong> ${sanitize(t.admin_reply)}</div>` : ''}
+    </div>`; }).join('');
+}
 
-  await db.from('contacts').insert({
-    name: currentUser.user_metadata?.full_name || '',
-    email: currentUser.email,
-    subject: document.getElementById('help-subject').value,
-    message: msg
-  });
+// ── Phone verification (SMS code via Supabase Auth) ──
+let _pendingPhone = null;
+function toE164MY(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('60')) d = d.slice(2);
+  if (d.startsWith('0')) d = d.slice(1);
+  return /^1\d{8,9}$/.test(d) ? '+60' + d : null;
+}
+function renderPhoneVerify() {
+  const box = document.getElementById('phone-verify-body'); if (!box || !currentUser) return;
+  if (currentUser.phone && currentUser.phone_confirmed_at) {
+    box.innerHTML = `<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 14px;font-size:0.875rem"><strong style="color:var(--success)">✅ Verified:</strong> +${sanitize(currentUser.phone)}</div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="_pendingPhone=null;currentUser.phone_confirmed_at=null;renderPhoneVerify()">Change number</button>`;
+    return;
+  }
+  if (_pendingPhone) {
+    box.innerHTML = `<div class="form-group"><label for="otp-code">Enter the 6-digit code sent to ${sanitize(_pendingPhone)}</label>
+      <input class="form-control" id="otp-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"/></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-accent btn-sm" onclick="verifyPhoneOtp()">Verify</button><button class="btn btn-ghost btn-sm" onclick="_pendingPhone=null;renderPhoneVerify()">Use a different number</button></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="form-group"><label for="otp-phone">Mobile number</label>
+    <input class="form-control" id="otp-phone" type="tel" placeholder="012-345 6789" value="${sanitize(currentUser.phone ? '0' + String(currentUser.phone).replace(/^60/, '') : '')}"/></div>
+    <button class="btn btn-accent btn-sm" id="otp-send-btn" onclick="sendPhoneOtp()">Send code</button>`;
+}
+async function sendPhoneOtp() {
+  const phone = toE164MY(document.getElementById('otp-phone').value);
+  if (!phone) { showToast('error', 'Please enter a Malaysian mobile number, e.g. 012-345 6789'); return; }
+  const btn = document.getElementById('otp-send-btn'); btn.disabled = true; btn.textContent = 'Sending…';
+  const { error } = await db.auth.updateUser({ phone });
+  btn.disabled = false; btn.textContent = 'Send code';
+  if (error) {
+    if (/provider|sms|not enabled|unsupported|twilio|messagebird|vonage/i.test(error.message)) showToast('error', 'Phone checks are being switched on. Please try again in a few days.');
+    else if (/already/i.test(error.message)) showToast('error', 'This number is already used by another Servify account.');
+    else showToast('error', error.message);
+    return;
+  }
+  _pendingPhone = phone; renderPhoneVerify();
+}
+async function verifyPhoneOtp() {
+  const token = (document.getElementById('otp-code').value || '').replace(/\D/g, '');
+  if (token.length !== 6) { showToast('error', 'The code has 6 digits'); return; }
+  const { data, error } = await db.auth.verifyOtp({ phone: _pendingPhone, token, type: 'phone_change' });
+  if (error) { showToast('error', /expired|invalid/i.test(error.message) ? 'That code is wrong or has expired. Send a new one.' : error.message); return; }
+  if (data?.user) currentUser = data.user;
+  _pendingPhone = null; showToast('success', '✅ Phone number verified'); renderPhoneVerify();
+}
 
-  document.getElementById('help-msg').value = '';
-  showToast('success', '✅ Message sent! We\'ll reply within 24 hours.');
+// ── Download my data (PDPA) ──
+async function downloadMyData() {
+  const btn = document.getElementById('export-data-btn'); btn.disabled = true; btn.textContent = 'Preparing…';
+  try {
+    const { data, error } = await db.functions.invoke('export-my-data', { body: {} });
+    if (error || data?.error) throw new Error(data?.error || error.message);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `servify-my-data-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    showToast('success', 'Your data file has downloaded.');
+  } catch (e) { showToast('error', e.message || 'Could not prepare your data. Please try again.'); }
+  finally { btn.disabled = false; btn.textContent = '⬇️ Download my data'; }
 }
 
 // ════════════════════════════════════
@@ -2706,7 +2816,8 @@ function goTo(page, el) {
   if (page === 'enquiries') loadEnquiries();
   if (page === 'analytics') loadAnalytics();
   if (page === 'saved') loadSavedServices();
-  if (page === 'settings')  loadNotifPrefs();
+  if (page === 'settings')  { loadNotifPrefs(); renderPhoneVerify(); }
+  if (page === 'help') loadMyTickets();
   if (page === 'notifications') loadNotifications(currentUser);
 }
 
