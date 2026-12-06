@@ -21,6 +21,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="/servify-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 // ── Supabase public config ──
@@ -672,13 +673,7 @@ SessionGuard.init();
             </div>
             <div class="form-group">
               <label for="edit-location">Location</label>
-              <select class="form-control" id="edit-location">
-                <option value="">Select location...</option>
-                <option>Kuala Lumpur</option><option>Petaling Jaya</option><option>Subang Jaya</option>
-                <option>Shah Alam</option><option>Selangor</option><option>Penang</option>
-                <option>Johor Bahru</option><option>Ipoh</option><option>Melaka</option>
-                <option>Kota Kinabalu</option><option>Kuching</option>
-              </select>
+              <select class="form-control" id="edit-location"><option value="">Select location...</option></select>
             </div>
             <div style="display:flex;gap:10px">
               <button class="btn btn-accent" style="flex:1;justify-content:center" onclick="saveProfile()">Save Changes</button>
@@ -717,13 +712,7 @@ SessionGuard.init();
               </div>
               <div class="form-group">
                 <label for="edit-cat">Category</label>
-                <select class="form-control" id="edit-cat">
-                  <option value="">Select...</option>
-                  <option>Catering</option><option>Cleaning</option><option>Photography</option>
-                  <option>Events</option><option>Moving</option><option>Repair</option>
-                  <option>Tutoring</option><option>Beauty</option><option>IT</option>
-                  <option>Fitness</option><option>Music</option><option>Pets</option><option>Bridal</option><option>PersonalTrainer</option><option>Massage</option><option>Laundry</option><option>Landscaping</option><option>Childcare</option><option>Elderly</option><option>Pest</option><option>AirCon</option><option>Printing</option><option>Tailor</option><option>Driver</option>
-                </select>
+                <select class="form-control" id="edit-cat"><option value="">Select...</option></select>
               </div>
               <div class="form-group">
                 <label for="edit-biz-desc">Business Description</label>
@@ -797,13 +786,7 @@ SessionGuard.init();
         <div class="form-row">
           <div class="form-group">
             <label for="new-cat">Category *</label>
-            <select class="form-control" id="new-cat">
-              <option value="">Select category...</option>
-              <option>Catering</option><option>Events</option><option>Cleaning</option>
-              <option>Photography</option><option>Moving</option><option>Repair</option>
-              <option>Tutoring</option><option>Beauty</option><option>IT</option>
-              <option>Fitness</option><option>Music</option><option>Pets</option><option>Bridal</option><option>PersonalTrainer</option><option>Massage</option><option>Laundry</option><option>Landscaping</option><option>Childcare</option><option>Elderly</option><option>Pest</option><option>AirCon</option><option>Printing</option><option>Tailor</option><option>Driver</option>
-            </select>
+            <select class="form-control" id="new-cat"><option value="">Select category...</option></select>
           </div>
           <div class="form-group">
             <label for="new-price">Starting Price (RM) *</label>
@@ -817,13 +800,7 @@ SessionGuard.init();
         <div class="form-row">
           <div class="form-group">
             <label for="new-location">Location *</label>
-            <select class="form-control" id="new-location">
-              <option value="">Select location...</option>
-              <option>Kuala Lumpur</option><option>Petaling Jaya</option><option>Subang Jaya</option>
-              <option>Shah Alam</option><option>Selangor</option><option>Penang</option>
-              <option>Johor Bahru</option><option>Ipoh</option><option>Melaka</option>
-              <option>Kota Kinabalu</option><option>Kuching</option>
-            </select>
+            <select class="form-control" id="new-location"><option value="">Select location...</option></select>
           </div>
           <div class="form-group">
             <label for="new-phone">Contact Number *</label>
@@ -1156,6 +1133,11 @@ SessionGuard.init();
 </style>
 
 <script>
+// One shared category/location list (/servify-data.js). Filled before any code sets a value.
+SERVIFY_DATA.fillSelect('edit-cat', 'category', 'Select...');
+SERVIFY_DATA.fillSelect('new-cat', 'category', 'Select category...');
+SERVIFY_DATA.fillSelect('edit-location', 'location', 'Select location...');
+SERVIFY_DATA.fillSelect('new-location', 'location', 'Select location...');
 // ════════════════════════════════════
 // FIX #9 — sanitize() defined here (was missing in dashboard.html)
 // MUST come before any code that calls it
@@ -1572,7 +1554,7 @@ async function loadProfileData(userId, role) {
     const { data: provider } = await db.from('providers').select('*').eq('id', userId).single();
     if (provider) {
       document.getElementById('pv-biz').textContent = provider.business_name || '—';
-      document.getElementById('pv-cat').textContent = provider.category || '—';
+      document.getElementById('pv-cat').textContent = provider.category ? SERVIFY_DATA.catLabel(provider.category) : '—';
       const statusMap = {active:'<span class="badge badge-green">✅ Active</span>',pending:'<span class="badge badge-orange">⏳ Pending Review</span>',suspended:'<span class="badge badge-red">❌ Suspended</span>'};
       document.getElementById('pv-status').innerHTML = statusMap[provider.status] || provider.status;
       if (provider.business_name) document.getElementById('edit-biz').value = provider.business_name;
@@ -1609,7 +1591,7 @@ async function loadMyListings(userId) {
 
   if (!listings.length) return;
 
-  const catEmoji = {'Catering':'🍽️','Events':'🎉','Cleaning':'🧹','Photography':'📸','Moving':'📦','Repair':'🔧','Tutoring':'📚','Beauty':'💄','IT':'💻','Fitness':'🏋️','Music':'🎵','Pets':'🐾','Bridal':'👰','PersonalTrainer':'🏃','Massage':'💆','Laundry':'👕','Landscaping':'🌿','Childcare':'👶','Elderly':'🧓','Pest':'🪲','AirCon':'❄️','Printing':'🖨️','Tailor':'🪡','Driver':'🚗'};
+  const catEmoji = {}; SERVIFY_DATA.CATEGORIES.forEach(c => { catEmoji[c.code] = c.emoji; });
   const statusBadge = {
     active:    '<span class="badge badge-green">✅ Active</span>',
     pending:   '<span class="badge badge-orange">⏳ Pending</span>',
@@ -1635,7 +1617,7 @@ async function loadMyListings(userId) {
       <div class="listing-emoji">${catEmoji[l.category]||'⭐'}</div>
       <div class="listing-info">
         <div class="listing-title">${sanitize(l.title)}</div>
-        <div class="listing-meta">${sanitize(l.category)} · ${sanitize(l.location)} · RM ${parseFloat(l.price).toLocaleString()}</div>
+        <div class="listing-meta">${sanitize(SERVIFY_DATA.catLabel(l.category))} · ${sanitize(l.location)} · RM ${parseFloat(l.price).toLocaleString()}</div>
         ${suspensionNote(l)}
       </div>
       <div class="listing-status" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
@@ -1651,7 +1633,7 @@ async function loadMyListings(userId) {
       <div class="listing-emoji">${catEmoji[l.category]||'⭐'}</div>
       <div class="listing-info">
         <div class="listing-title">${sanitize(l.title)}</div>
-        <div class="listing-meta">${sanitize(l.category)} · ${statusBadge[l.status]||''}</div>
+        <div class="listing-meta">${sanitize(SERVIFY_DATA.catLabel(l.category))} · ${statusBadge[l.status]||''}</div>
       </div>
     </div>`).join('')}</div>`;
 
@@ -1692,9 +1674,15 @@ let _billing = null;
 function fmtMY(iso) { return new Date(iso).toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }); }
 
 async function fetchBilling() {
+  // perks (founding price lock, saved free months) live on the profile row
+  let perks = {};
+  try {
+    const { data: x } = await db.from('profiles').select('price_lock_rm, referral_credits').eq('id', currentUser.id).maybeSingle();
+    if (x) perks = { price_lock_rm: x.price_lock_rm, referral_credits: x.referral_credits || 0 };
+  } catch (e) { /* perks are optional */ }
   try {
     const r = await db.functions.invoke('billing', { body: { action: 'status' } });
-    if (r && r.data && !r.error && r.data.status) return r.data;
+    if (r && r.data && !r.error && r.data.status) return { ...r.data, ...perks };
   } catch (e) { console.warn('[billing] status', e?.message); }
   const { data: p } = await db.from('profiles')
     .select('subscription_status, trial_started_at, current_period_end, auto_renew, gateway_subscription_id')
@@ -1704,7 +1692,7 @@ async function fetchBilling() {
     status: p.subscription_status,
     trial_end: p.trial_started_at ? new Date(new Date(p.trial_started_at).getTime() + 30 * 864e5).toISOString() : null,
     current_period_end: p.current_period_end, auto_renew: p.auto_renew !== false,
-    has_card: !!p.gateway_subscription_id, online_available: false, price: 'RM29/month',
+    has_card: !!p.gateway_subscription_id, online_available: false, price: 'RM29/month', ...perks,
   };
 }
 
@@ -1801,6 +1789,8 @@ function renderBillingPage() {
         <div style="background:${pill[0]};border:1.5px solid ${pill[1]};border-radius:12px;padding:12px 16px;margin-bottom:8px;font-weight:700;color:${pill[2]}">${pill[3]}</div>
         ${row('Plan', 'Servify Provider · ' + sanitize(b.price))}
         ${row(dateLabel, dateVal)}
+        ${b.price_lock_rm ? row('Launch price', '<span style="color:var(--success)">RM' + Number(b.price_lock_rm) + '/month, locked in for you</span>') : ''}
+        ${b.referral_credits ? row('Free months saved', b.referral_credits + ' (used automatically when your current month ends)') : ''}
         ${b.online_available ? row('Auto-renew', autoOn ? '<span style="color:var(--success)">On</span>' : 'Off') : ''}
         <div style="margin-top:18px">${actions}</div>
       </div>
@@ -3168,9 +3158,9 @@ function editAdminListing(id) {
         <input class="form-control" id="al-edit-title"/></div>
       <div style="display:flex;gap:10px">
         <div style="flex:1"><label for="al-edit-category" style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:4px">Category</label>
-          <input class="form-control" id="al-edit-category"/></div>
+          <select class="form-control" id="al-edit-category"></select></div>
         <div style="flex:1"><label for="al-edit-location" style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:4px">Location</label>
-          <input class="form-control" id="al-edit-location"/></div>
+          <select class="form-control" id="al-edit-location"></select></div>
       </div>
       <div style="display:flex;gap:10px">
         <div style="flex:1"><label for="al-edit-price" style="font-size:0.78rem;color:var(--muted);display:block;margin-bottom:4px">Price (RM)</label>
@@ -3183,8 +3173,8 @@ function editAdminListing(id) {
     </div>`;
 
   document.getElementById('al-edit-title').value    = l.title || '';
-  document.getElementById('al-edit-category').value = l.category || '';
-  document.getElementById('al-edit-location').value = l.location || '';
+  document.getElementById('al-edit-category').innerHTML = SERVIFY_DATA.categoryOptionsHtml(null, l.category || '');
+  document.getElementById('al-edit-location').innerHTML = SERVIFY_DATA.locationOptionsHtml(null, l.location || '');
   document.getElementById('al-edit-price').value    = l.price || '';
   document.getElementById('al-edit-phone').value    = l.phone || '';
   document.getElementById('al-edit-desc').value     = l.description || '';

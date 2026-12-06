@@ -68,6 +68,7 @@
   in Supabase dashboard → Authentication → Policies.
   Find keys: Supabase dashboard → Settings → API
   ═══════════════════════════════════════════════════════════════ -->
+<script src="/servify-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 // ── Supabase public config ──
@@ -825,22 +826,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div class="search-bar">
     <input class="search-input" id="search-input" placeholder="What service are you looking for?" type="text" oninput="onSearchInput()" />
     <div class="search-divider"></div>
-    <select class="search-loc" id="location-select">
-      <option value="">📍 All Locations</option>
-      <option value="Kuala Lumpur">📍 Kuala Lumpur</option>
-      <option value="Selangor">📍 Selangor</option>
-      <option value="Penang">📍 Penang</option>
-      <option value="Johor Bahru">📍 Johor Bahru</option>
-      <option value="Ipoh">📍 Ipoh</option>
-      <option value="Kota Kinabalu">📍 Kota Kinabalu</option>
-      <option value="Kuching">📍 Kuching</option>
-      <option value="Melaka">📍 Melaka</option>
-      <option value="Shah Alam">📍 Shah Alam</option>
-      <option value="Petaling Jaya">📍 Petaling Jaya</option>
-      <option value="Subang Jaya">📍 Subang Jaya</option>
-      <option value="Putrajaya">📍 Putrajaya</option>
-      <option value="Cyberjaya">📍 Cyberjaya</option>
-    </select>
+    <select class="search-loc" id="location-select"><option value="">📍 All Locations</option></select>
     <button class="search-btn" onclick="doSearch()">Search</button>
   </div>
   <div class="search-tags">
@@ -867,30 +853,6 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div class="section-title">Every service,<br>all in one place</div>
   <p class="section-sub">Explore our wide range of service categories and find exactly what you need.</p>
   <div class="categories-grid">
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Catering')"><div class="cat-icon">🍽️</div><div class="cat-name">Catering</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Events')"><div class="cat-icon">🎉</div><div class="cat-name">Event Management</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Cleaning')"><div class="cat-icon">🧹</div><div class="cat-name">Cleaning</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Photography')"><div class="cat-icon">📸</div><div class="cat-name">Photography</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Moving')"><div class="cat-icon">📦</div><div class="cat-name">Moving & Delivery</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Repair')"><div class="cat-icon">🔧</div><div class="cat-name">Home Repair</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Tutoring')"><div class="cat-icon">📚</div><div class="cat-name">Tutoring</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Beauty')"><div class="cat-icon">💄</div><div class="cat-name">Beauty & Wellness</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('IT')"><div class="cat-icon">💻</div><div class="cat-name">IT & Tech</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Fitness')"><div class="cat-icon">🏋️</div><div class="cat-name">Fitness & Sports</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Music')"><div class="cat-icon">🎵</div><div class="cat-name">Music & Performing</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Pets')"><div class="cat-icon">🐾</div><div class="cat-name">Pet Care</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Bridal')"><div class="cat-icon">👰</div><div class="cat-name">Bridal & Wedding</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('PersonalTrainer')"><div class="cat-icon">🏃</div><div class="cat-name">Personal Training</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Massage')"><div class="cat-icon">💆</div><div class="cat-name">Massage & Spa</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Laundry')"><div class="cat-icon">👕</div><div class="cat-name">Laundry & Ironing</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Landscaping')"><div class="cat-icon">🌿</div><div class="cat-name">Landscaping</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Childcare')"><div class="cat-icon">👶</div><div class="cat-name">Childcare</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Elderly')"><div class="cat-icon">🧓</div><div class="cat-name">Elderly Care</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Pest')"><div class="cat-icon">🪲</div><div class="cat-name">Pest Control</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('AirCon')"><div class="cat-icon">❄️</div><div class="cat-name">Aircond Services</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Printing')"><div class="cat-icon">🖨️</div><div class="cat-name">Printing & Design</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Tailor')"><div class="cat-icon">🪡</div><div class="cat-name">Tailoring</div></div>
-    <div class="cat-card" role="button" tabindex="0" onclick="jumpToCategory('Driver')"><div class="cat-icon">🚗</div><div class="cat-name">Driver & Transport</div></div>
   </div>
 </section>
 
@@ -1084,7 +1046,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© 2026 Servify Exclusive (SSM 202603135762 (003854282-V)) · Ipoh, Perak, Malaysia · <a href="#" onclick="openContactModal();return false;" style="color:inherit">Contact us</a></p>
+    <p>© 2026 Servify Exclusive (SSM registration in progress) · Ipoh, Perak, Malaysia · <a href="#" onclick="openContactModal();return false;" style="color:inherit">Contact us</a></p>
     <p>
       <a href="/privacy-policy.html" style="color:rgba(255,255,255,0.35);text-decoration:none;margin-right:12px">Privacy Policy</a>
       <a href="/terms.html" style="color:rgba(255,255,255,0.35);text-decoration:none;margin-right:12px">Terms & Conditions</a>
@@ -1280,33 +1242,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <div class="form-row">
       <div class="form-group" style="margin-bottom:0">
         <label for="service-cat">Category *</label>
-        <select class="form-control" id="service-cat">
-          <option value="">Select category…</option>
-          <option value="Catering">Catering</option>
-          <option value="Events">Event Management</option>
-          <option value="Cleaning">Cleaning</option>
-          <option value="Photography">Photography</option>
-          <option value="Moving">Moving & Delivery</option>
-          <option value="Repair">Home Repair</option>
-          <option value="Tutoring">Tutoring</option>
-          <option value="Beauty">Beauty & Wellness</option>
-          <option value="IT">IT & Tech</option>
-          <option value="Fitness">Fitness & Sports</option>
-          <option value="Music">Music & Performing</option>
-          <option value="Pets">Pet Care</option>
-          <option value="Bridal">Bridal & Wedding</option>
-          <option value="PersonalTrainer">Personal Training</option>
-          <option value="Massage">Massage & Spa</option>
-          <option value="Laundry">Laundry & Ironing</option>
-          <option value="Landscaping">Landscaping & Gardening</option>
-          <option value="Childcare">Childcare & Babysitting</option>
-          <option value="Elderly">Elderly Care</option>
-          <option value="Pest">Pest Control</option>
-          <option value="AirCon">Aircond Services</option>
-          <option value="Printing">Printing & Design</option>
-          <option value="Tailor">Tailoring & Alterations</option>
-          <option value="Driver">Driver & Transport</option>
-        </select>
+        <select class="form-control" id="service-cat"><option value="">Select category…</option></select>
         <div class="field-error" id="service-cat-err">Please select a category.</div>
       </div>
       <div class="form-group" style="margin-bottom:0">
@@ -1327,16 +1263,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
       </div>
       <div class="form-group" style="margin-bottom:0">
         <label for="service-location">Location *</label>
-        <select class="form-control" id="service-location">
-          <option value="">Select location…</option>
-          <option>Kuala Lumpur</option><option>Petaling Jaya</option><option>Subang Jaya</option>
-          <option>Shah Alam</option><option>Cyberjaya</option><option>Putrajaya</option>
-          <option>Selangor</option><option>Penang</option><option>Johor Bahru</option>
-          <option>Ipoh</option><option>Melaka</option><option>Seremban</option>
-          <option>Kuantan</option><option>Kota Bharu</option><option>Kuala Terengganu</option>
-          <option>Alor Setar</option><option>Kota Kinabalu</option><option>Sandakan</option>
-          <option>Kuching</option><option>Miri</option>
-        </select>
+        <select class="form-control" id="service-location"><option value="">Select location…</option></select>
         <div class="field-error" id="service-location-err">Please select a location.</div>
       </div>
     </div>
@@ -1459,22 +1386,19 @@ let allServices = [];
 let activeFilter = 'All';
 let currentSearch = '';
 
-const catEmoji = {
-  'Catering':'🍽️','Event Management':'🎉','Cleaning':'🧹','Photography':'📸',
-  'Moving & Delivery':'📦','Home Repair':'🔧','Tutoring':'📚','Beauty & Wellness':'💄',
-  'IT & Tech':'💻','Fitness & Sports':'🏋️','Music & Performing':'🎵','Pet Care':'🐾',
-  'Bridal & Wedding':'👰','Personal Training':'🏃','Massage & Spa':'💆','Laundry & Ironing':'👕',
-  'Landscaping & Gardening':'🌿','Childcare & Babysitting':'👶','Elderly Care':'🧓','Pest Control':'🪲',
-  'Aircond Services':'❄️','Printing & Design':'🖨️','Tailoring & Alterations':'🪡','Driver & Transport':'🚗'
-};
-const catBg = {
-  'Catering':'#fff4f0','Event Management':'#f5f0ff','Cleaning':'#f0f4ff','Photography':'#fff9e6',
-  'Moving & Delivery':'#f0fff8','Home Repair':'#fff8f0','Tutoring':'#f0f8ff','Beauty & Wellness':'#fff0f8',
-  'IT & Tech':'#f0f4ff','Fitness & Sports':'#f0fff4','Music & Performing':'#fdf4ff','Pet Care':'#fff8f0',
-  'Bridal & Wedding':'#fff0f8','Personal Training':'#f0fff4','Massage & Spa':'#f5f0ff','Laundry & Ironing':'#f0f8ff',
-  'Landscaping & Gardening':'#f0fff0','Childcare & Babysitting':'#fff9e6','Elderly Care':'#fff4e6','Pest Control':'#f5fff0',
-  'Aircond Services':'#f0f8ff','Printing & Design':'#fff0f0','Tailoring & Alterations':'#fdf4ff','Driver & Transport':'#f0f4ff'
-};
+// ── Shared categories + locations (one list for every page: /servify-data.js) ──
+(function initSharedLists() {
+  const D = SERVIFY_DATA;
+  const grid = document.querySelector('.categories-grid');
+  if (grid) grid.innerHTML = D.CATEGORIES.map(c => `<div class="cat-card" role="button" tabindex="0" data-cat="${c.code}" onclick="jumpToCategory('${c.code}')"><div class="cat-icon">${c.emoji}</div><div class="cat-name">${c.label}</div></div>`).join('');
+  D.fillSelect('service-cat', 'category', 'Select category…');
+  D.fillSelect('service-location', 'location', 'Select location…');
+  D.fillSelect('location-select', 'location', '📍 All Locations', '📍 ');
+})();
+
+// Category emoji/colour come from the shared list in /servify-data.js (keyed by the stored code)
+const catEmoji = {}, catBg = {};
+SERVIFY_DATA.CATEGORIES.forEach(c => { catEmoji[c.code] = c.emoji; catBg[c.code] = c.bg; });
 
 async function loadListingsFromDB() {
   const grid = document.getElementById('listings-grid');
@@ -1538,10 +1462,7 @@ async function loadListingsFromDB() {
 // Category codes → labels. Read from the category grid so there is ONE list.
 function categoryLabels() {
   const map = {};
-  document.querySelectorAll('.cat-card').forEach(c => {
-    const m = (c.getAttribute('onclick') || '').match(/jumpToCategory\('([^']+)'\)/);
-    if (m) map[m[1]] = c.querySelector('.cat-name')?.textContent || m[1];
-  });
+  SERVIFY_DATA.CATEGORIES.forEach(c => { map[c.code] = c.label; });
   return map;
 }
 // Only show filter chips for categories that actually have live listings (no empty filters)
@@ -1568,12 +1489,9 @@ function doSearch() {
 
   // Short defer so the UI updates before the (synchronous) filter runs
   setTimeout(() => {
+    const qCats = SERVIFY_DATA.categoriesForQuery(q); // BM/EN keywords: cuci -> Cleaning, paip -> Home Repair...
     const filtered = allServices.filter(s => {
-      const matchQ = !q ||
-        (s.title||'').toLowerCase().includes(q) ||
-        (s.category||'').toLowerCase().includes(q) ||
-        (s.description||'').toLowerCase().includes(q) ||
-        (s.provider_name||'').toLowerCase().includes(q);
+      const matchQ = !q || SERVIFY_DATA.searchMatch(s, q, qCats);
       const matchLoc = !loc || (s.location||'') === loc || (s.location||'').includes(loc);
       return matchQ && matchLoc;
     });
@@ -1624,14 +1542,7 @@ function reapplyFilters() {
 const LISTING_PUBLIC_COLS = 'id,user_id,title,category,price,description,provider_name,location,status,created_at,updated_at,view_count,verified,founding,verified_business,photos';
 // Listing photos uploaded from the Servify app (provider-media bucket, public). Paths are validated server-side.
 const listingPhotoUrl = (p) => (typeof p === 'string' && /^listings\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/.test(p)) ? SUPABASE_URL + '/storage/v1/object/public/provider-media/' + p : '';
-const CITY_COORDS = {
-  'kuala lumpur': [3.139, 101.687], 'petaling jaya': [3.107, 101.607], 'subang jaya': [3.050, 101.585], 'shah alam': [3.073, 101.518],
-  'cyberjaya': [2.922, 101.651], 'putrajaya': [2.926, 101.696], 'selangor': [3.073, 101.518], 'klang': [3.044, 101.445],
-  'penang': [5.414, 100.329], 'george town': [5.414, 100.329], 'butterworth': [5.399, 100.364], 'johor bahru': [1.492, 103.741], 'johor': [1.492, 103.741],
-  'ipoh': [4.597, 101.090], 'perak': [4.597, 101.090], 'taiping': [4.851, 100.741], 'melaka': [2.189, 102.250], 'seremban': [2.726, 101.938],
-  'kuantan': [3.817, 103.326], 'kota bharu': [6.125, 102.238], 'kuala terengganu': [5.330, 103.137], 'alor setar': [6.121, 100.367],
-  'kota kinabalu': [5.980, 116.074], 'sandakan': [5.840, 118.117], 'kuching': [1.553, 110.359], 'miri': [4.399, 113.991], 'sibu': [2.287, 111.830],
-};
+const CITY_COORDS = SERVIFY_DATA.CITY_COORDS; // shared with every location dropdown
 let _myPos = null;
 function cityCoords(loc) {
   const l = String(loc || '').toLowerCase();
@@ -2490,7 +2401,6 @@ async function submitService() {
   }
 
   // Also update local display so user sees it immediately
-  const catMap = { 'Catering':'🍽️','Events':'🎉','Cleaning':'🧹','Photography':'📸','Moving':'📦','Repair':'🔧','Tutoring':'📚','Beauty':'💄','IT':'💻','Fitness':'🏋️','Music':'🎵','Pets':'🐾' };
   const newService = {
     id: data.id,
     title: title.value.trim(), cat: cat.value,
@@ -2501,7 +2411,7 @@ async function submitService() {
     location: location.value,
     phone: phone.value.trim(),
     verified: false,
-    emoji: catMap[cat.value] || '⭐',
+    emoji: SERVIFY_DATA.catEmoji(cat.value),
     bg: '#f5f5f5', badge: 'Pending Review', badgeBg:'#fff4ee', badgeColor:'#e8521a'
   };
   allServices.unshift(newService); // FIX #16: was 'services' (undefined), must be 'allServices'

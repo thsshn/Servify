@@ -21,6 +21,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="/servify-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 // ── Supabase public config ──
@@ -927,33 +928,7 @@ SessionGuard.init();
     <div class="form-row">
       <div class="form-group">
         <label>Category *</label>
-        <select class="form-control" id="inp-category">
-          <option value="Catering">🍽️ Catering</option>
-          <option value="Events">🎉 Events & Planning</option>
-          <option value="Cleaning">🧹 Cleaning</option>
-          <option value="Photography">📸 Photography</option>
-          <option value="Moving">📦 Moving & Logistics</option>
-          <option value="Repair">🔧 Repair & Maintenance</option>
-          <option value="Tutoring">📚 Tutoring & Education</option>
-          <option value="Beauty">💄 Beauty & Wellness</option>
-          <option value="IT">💻 IT & Tech</option>
-          <option value="Fitness">🏋️ Fitness & Sports</option>
-          <option value="Music">🎵 Music & Entertainment</option>
-          <option value="Pets">🐾 Pet Services</option>
-          <option value="Bridal">👰 Bridal & Wedding</option>
-          <option value="PersonalTrainer">🏃 Personal Training</option>
-          <option value="Massage">💆 Massage & Spa</option>
-          <option value="Laundry">👕 Laundry & Ironing</option>
-          <option value="Landscaping">🌿 Landscaping & Gardening</option>
-          <option value="Childcare">👶 Childcare & Babysitting</option>
-          <option value="Elderly">🧓 Elderly Care</option>
-          <option value="Pest">🪲 Pest Control</option>
-          <option value="AirCon">❄️ Aircond Services</option>
-          <option value="Printing">🖨️ Printing & Design</option>
-          <option value="Tailor">🪡 Tailoring & Alterations</option>
-          <option value="Driver">🚗 Driver & Transport</option>
-          <option value="Other">⭐ Other</option>
-        </select>
+        <select class="form-control" id="inp-category"></select>
       </div>
       <div class="form-group">
         <label>Years in Business</label>
@@ -1287,6 +1262,8 @@ SessionGuard.init();
 
 <!-- ══════════════ JAVASCRIPT ══════════════ -->
 <script>
+// Category list shared with every page (/servify-data.js)
+SERVIFY_DATA.fillSelect('inp-category', 'category', null);
 // ── MODE DETECTION ──
 // If ?id= is in the URL, this is a seeker viewing a provider's profile (read-only).
 // If no ?id=, it's the provider managing their own dashboard (edit mode).
@@ -1831,14 +1808,13 @@ function switchTab(name) {
 function applyProfileData() {
   document.getElementById('display-business-name').textContent = profileData.businessName;
   document.getElementById('display-tagline').textContent = profileData.tagline;
-  document.getElementById('display-category').textContent = profileData.category;
+  document.getElementById('display-category').textContent = SERVIFY_DATA.catLabel(profileData.category);
   document.getElementById('display-member-since').textContent = profileData.memberSince;
   document.getElementById('avatar-initials').textContent = profileData.businessName ? profileData.businessName[0].toUpperCase() : '?';
   document.getElementById('enquiry-to-name').textContent = profileData.businessName || 'Provider';
 
   // Cover emoji based on category
-  const emojiMap = { Catering:'🍽️', Events:'🎉', Cleaning:'🧹', Photography:'📸', Moving:'📦', Repair:'🔧', Tutoring:'📚', Beauty:'💄', IT:'💻', Fitness:'🏋️', Music:'🎵', Pets:'🐾', Bridal:'👰', PersonalTrainer:'🏃', Massage:'💆', Laundry:'👕', Landscaping:'🌿', Childcare:'👶', Elderly:'🧓', Pest:'🪲', AirCon:'❄️', Printing:'🖨️', Tailor:'🪡', Driver:'🚗' };
-  document.getElementById('cover-emoji').textContent = emojiMap[profileData.category] || '⚡';
+  document.getElementById('cover-emoji').textContent = SERVIFY_DATA.category(profileData.category) ? SERVIFY_DATA.catEmoji(profileData.category) : '⚡';
 
   const vb = document.getElementById('verified-badge');
   vb.style.display = profileData.verified ? 'inline-flex' : 'none';
@@ -1861,8 +1837,7 @@ function applyProfileData() {
 
 // ── SERVICES ──
 function renderServicesLists() {
-  const catEmoji = { Catering:'🍽️', Events:'🎉', Cleaning:'🧹', Photography:'📸', Moving:'📦', Repair:'🔧', Tutoring:'📚', Beauty:'💄', IT:'💻', Fitness:'🏋️', Music:'🎵', Pets:'🐾', Bridal:'👰', PersonalTrainer:'🏃', Massage:'💆', Laundry:'👕', Landscaping:'🌿', Childcare:'👶', Elderly:'🧓', Pest:'🪲', AirCon:'❄️', Printing:'🖨️', Tailor:'🪡', Driver:'🚗', Other:'⭐' };
-  const emoji = catEmoji[profileData.category] || '⭐';
+  const emoji = SERVIFY_DATA.catEmoji(profileData.category);
 
   const renderService = (s) => `
     <div class="service-item">
@@ -1968,7 +1943,7 @@ function openWhatsApp() {
   }
   const phone = digits.startsWith('60') ? digits : '60' + digits.replace(/^0/, '');
   const name  = profileData.businessName || 'this provider';
-  const cat   = profileData.category || 'service';
+  const cat   = profileData.category ? SERVIFY_DATA.catLabel(profileData.category) : 'service';
   const msg   = encodeURIComponent(`Hi ${name}, I found your listing on Servify and I'm interested in your ${cat} service. Could you please provide more details?`);
   logContact('whatsapp');
   window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
@@ -2597,7 +2572,7 @@ function openContactModal() {
     phone = safeDigits.startsWith('60') ? safeDigits : '60' + safeDigits.replace(/^0/, '');
   }
   const name  = profileData.businessName || 'this provider';
-  const cat   = profileData.category || 'service';
+  const cat   = profileData.category ? SERVIFY_DATA.catLabel(profileData.category) : 'service';
 
   document.getElementById('enquiry-to-name').textContent = name;
 

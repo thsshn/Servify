@@ -637,7 +637,8 @@ function roleBadge(r) {
 function trialBar(p) {
   if (!p || p.subscription_status === 'active') return '<span class="help">—</span>';
   const t = trial(p); if (!t) return '<span class="help">—</span>';
-  const pct = Math.min(100, Math.round((t.day / TRIAL_DAYS) * 100));
+  if (t.day < 0) return `<span class="help">launch grace · trial ends ${new Date(t.ends).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })}</span>`;
+  const pct = Math.min(100, Math.max(0, Math.round((t.day / TRIAL_DAYS) * 100)));
   const cls = t.left < 0 ? 'over' : t.left <= 7 ? 'warn' : '';
   return `<div style="display:flex;align-items:center;gap:8px"><div class="progress ${cls}"><div style="width:${pct}%"></div></div><span class="help">${t.left < 0 ? 'ended ' + Math.abs(t.left) + 'd ago' : 'day ' + t.day + '/' + TRIAL_DAYS}</span></div>`;
 }

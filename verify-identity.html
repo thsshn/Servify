@@ -93,7 +93,7 @@ input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 
           <div class="field"><label class="l" for="bizname">Business name (exactly as registered with SSM)</label>
             <input type="text" id="bizname" maxlength="150" placeholder="e.g. KEDAI AIRCOND MAJU ENTERPRISE"><div class="ferr" id="e-biz"></div></div>
           <div class="field"><label class="l" for="ssmno">SSM registration number</label>
-            <input type="text" id="ssmno" maxlength="20" autocomplete="off" placeholder="e.g. 202603135762 or 002854282-V"><div class="hint">The new 12-digit number, or the old one ending in a letter.</div><div class="ferr" id="e-ssm"></div></div>
+            <input type="text" id="ssmno" maxlength="20" autocomplete="off" placeholder="e.g. 202401012345 or 001234567-X"><div class="hint">The new 12-digit number, or the old one ending in a letter.</div><div class="ferr" id="e-ssm"></div></div>
         </div>
         <div class="field"><label class="l" for="fullname" id="fullname-label">Full name (exactly as on your MyKad)</label>
           <input type="text" id="fullname" autocomplete="name" maxlength="120" placeholder="e.g. AHMAD BIN ABDULLAH"><div class="ferr" id="e-name"></div></div>
@@ -248,7 +248,7 @@ $('#form').addEventListener('submit', async (e) => {
     bizName = $('#bizname').value.trim().replace(/\s+/g, ' ');
     ssmNo = $('#ssmno').value.trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
     if (bizName.length < 2) { $('#e-biz').textContent = 'Please enter the business name as registered with SSM'; $('#bizname').classList.add('err-in'); bad = true; } else $('#e-biz').textContent = '';
-    if (!/^[0-9]{12}$/.test(ssmNo) && !/^[0-9]{5,9}[A-Z]$/.test(ssmNo)) { $('#e-ssm').textContent = 'Enter the 12-digit SSM number (e.g. 202603135762) or the old format (e.g. 002854282-V)'; $('#ssmno').classList.add('err-in'); bad = true; } else $('#e-ssm').textContent = '';
+    if (!/^[0-9]{12}$/.test(ssmNo) && !/^[0-9]{5,9}[A-Z]$/.test(ssmNo)) { $('#e-ssm').textContent = 'Enter the 12-digit SSM number (e.g. 202401012345) or the old format (e.g. 001234567-X)'; $('#ssmno').classList.add('err-in'); bad = true; } else $('#e-ssm').textContent = '';
   }
   if (!$('#consent').checked) { $('#e-consent').textContent = 'Please tick the box to continue'; bad = true; } else $('#e-consent').textContent = '';
   if (bad) { toast('Please fix the highlighted fields', true); return; }
