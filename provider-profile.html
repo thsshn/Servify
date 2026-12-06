@@ -643,12 +643,15 @@ function safeRedirect(url) {
 // ── Init ──
 SessionGuard.init();
 </script>
+<script src="/i18n.js" defer></script>
+<script src="/i18n-ms.js" defer></script>
 </head>
 <body>
 
 <!-- NAV -->
 <nav>
   <a href="index.html" class="nav-logo">Servi<span>fy</span></a>
+  <span data-lang-switch style="display:inline-flex;margin-left:auto;margin-right:12px"></span>
   <div class="nav-right" id="nav-right">
     <!-- BUG 2 FIX: Only show preview toggle when in seeker view; hidden for provider own profile -->
     <button class="btn btn-ghost" id="view-toggle-btn" onclick="toggleViewMode()">
@@ -2831,5 +2834,6 @@ document.addEventListener('click', function (e) {
   go.focus();
 }, true);
 </script>
+<script src="/i18n-sync.js" defer></script>
 </body>
 </html>

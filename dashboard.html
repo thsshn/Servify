@@ -368,6 +368,8 @@ function safeRedirect(url) {
 // ── Init ──
 SessionGuard.init();
 </script>
+<script src="/i18n.js" defer></script>
+<script src="/i18n-ms.js" defer></script>
 </head>
 <body>
 
@@ -384,6 +386,7 @@ SessionGuard.init();
     <a class="nav-logo" href="index.html">Servify</a>
   </div>
   <div class="nav-right">
+    <span data-lang-switch style="display:inline-flex"></span>
     <span style="font-size:0.85rem;color:var(--muted)" id="nav-greeting"></span>
     <a href="index.html" class="btn btn-ghost btn-sm nav-back-btn">← Back</a>
     <button class="btn btn-ghost btn-sm" onclick="handleSignOut()">Sign Out</button>
@@ -391,6 +394,7 @@ SessionGuard.init();
   <style>
     @media(max-width:600px){
       #nav-greeting{ display:none !important; }
+      nav .nav-right > button[onclick="handleSignOut()"]{ display:none !important; }
       .nav-back-btn{ display:none !important; }
     }
   </style>
@@ -916,6 +920,12 @@ SessionGuard.init();
       </div>
 
       <div class="card" style="margin-bottom:20px">
+        <div class="card-title" style="margin-bottom:8px">🌐 Language</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:14px">Choose the language Servify shows you, on every device you sign in to</div>
+        <div data-lang-switch="choice"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
         <div class="card-title" style="margin-bottom:20px">🔐 Change Password</div>
         <div style="max-width:400px">
           <div class="form-group">
@@ -1107,6 +1117,7 @@ SessionGuard.init();
     <p class="modal-sub">This will permanently delete your account and all your data. This cannot be undone.</p>
     <p style="font-size:0.875rem;margin-bottom:20px">Type <strong>DELETE</strong> to confirm:</p>
     <input class="form-control" id="delete-confirm-input" aria-label="Type DELETE to confirm account deletion" placeholder="Type DELETE here"/>
+    <input class="form-control" id="delete-confirm-pw" type="password" autocomplete="current-password" aria-label="Your password" placeholder="Your password (not needed for Google sign-in)" style="margin-top:10px"/>
     <div style="display:flex;gap:10px;margin-top:16px">
       <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="closeModal('delete-modal')">Cancel</button>
       <button class="btn btn-danger" style="flex:1;justify-content:center" onclick="deleteAccount()">Delete Forever</button>
@@ -2024,8 +2035,17 @@ async function deleteAccount() {
 
   try {
     // FIX #14: Call Edge Function for real deletion (PDPA compliant)
-    const { error } = await db.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
-    if (error) throw error;
+    const password = document.getElementById('delete-confirm-pw')?.value || '';
+    const { error } = await db.functions.invoke('delete-account', { body: { confirm: 'DELETE', password } });
+    if (error) {
+      const info = error.context && typeof error.context.json === 'function' ? await error.context.json().catch(() => ({})) : {};
+      if (info.code === 'password_required' || info.code === 'wrong_password') {
+        if (btn) { btn.textContent = 'Delete Forever'; btn.disabled = false; }
+        showToast('error', info.code === 'wrong_password' ? 'Wrong password. Your account was not deleted.' : 'Enter your password to confirm.');
+        return;
+      }
+      throw error;
+    }
     await db.auth.signOut();
     closeModal('delete-modal');
     showToast('success', 'Account deleted. Redirecting...');
@@ -4153,3 +4173,4 @@ async function sendBulkEmail() {
 }
 
 </script>
+<script src="/i18n-sync.js" defer></script>

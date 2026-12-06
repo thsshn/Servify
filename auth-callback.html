@@ -261,8 +261,11 @@ function safeRedirect(url) {
 // ── Init ──
 SessionGuard.init();
 </script>
+<script src="/i18n.js" defer></script>
+<script src="/i18n-ms.js" defer></script>
 </head>
 <body>
+<span data-lang-switch style="position:fixed;top:16px;right:16px;z-index:10"></span>
 <div class="card">
   <div class="logo">S</div>
   <h1 id="status-title">Completing sign-in…</h1>
@@ -295,6 +298,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON, {
 });
 
 function showError(msg) {
+  if (/GOOGLE_SIGNUP_BLOCKED|Database error saving new user/i.test(msg || '')) msg = 'No Servify account uses this Google email. Please sign up with your email first — after that you can sign in with Google.';
   document.getElementById('status-title').textContent = 'Sign-in failed';
   document.getElementById('status-sub').textContent   = 'Something went wrong during authentication.';
   document.getElementById('spinner').style.display    = 'none';
@@ -409,6 +413,13 @@ function showError(msg) {
   }
 
   function finishSignIn() {
+    // Came from the Servify app (sign-up confirmation): send them to the app instead of the website dashboard
+    if (new URLSearchParams(window.location.search).get('next') === 'app') {
+      document.getElementById('status-title').textContent = 'Email confirmed ✅';
+      document.getElementById('status-sub').textContent   = 'You can now sign in on the Servify app. Opening it…';
+      setTimeout(() => window.location.replace('/app/#/'), 1500);
+      return;
+    }
     document.getElementById('status-title').textContent = 'Signed in!';
     document.getElementById('status-sub').textContent   = 'Redirecting you to your dashboard…';
     window.location.replace('/dashboard.html');

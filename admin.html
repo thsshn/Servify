@@ -334,6 +334,7 @@ th.num{text-align:right}
   <symbol id="i-card" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></symbol>
 </svg>
 
+<script src="/admin-ops.js"></script>
 <script>
 'use strict';
 const SUPABASE_URL  = 'https://cdxxltgowjlfbhcqjqkr.supabase.co';
@@ -1053,7 +1054,7 @@ function pIC() {
   const tabs = [['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['all', 'All']];
   const rows = S.kyc.filter((k) => S.kycTab === 'all' || k.status === S.kycTab);
   return `<div class="toolbar"><div class="seg" role="tablist">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${S.kycTab === k}" class="${S.kycTab === k ? 'on' : ''}" data-tab="kycTab" data-v="${k}">${v}<span class="n">${k === 'all' ? S.kyc.length : S.kyc.filter((x) => x.status === k).length}</span></button>`).join('')}</div></div>
-    <div class="note">Providers' listings <strong>cannot go live</strong> until their IC is approved here. <strong>Individuals</strong> (personal / in-home services): check the name and IC number match the card, the photo looks real, and the selfie shows the same person holding the same IC. <strong>Businesses</strong>: check the business name and SSM number match the SSM document (you can confirm on SSM e-Info), and the MyKad belongs to the person registering. Documents are private — only admins can see them, through links that expire after 10 minutes.</div>
+    <div class="note">A provider's account is <strong>not active</strong> until you approve their IC here — approving activates the account and starts their 30-day free trial, and only then can their listings go live. <strong>Individuals</strong> (personal / in-home services): check the name and IC number match the card, the photo looks real, and the selfie shows the same person holding the same IC. <strong>Businesses</strong>: check the business name and SSM number match the SSM document (you can confirm on SSM e-Info), and the MyKad belongs to the person registering. Documents are private — only admins can see them, through links that expire after 10 minutes.</div>
     <div class="panel"><div class="table-wrap">${rows.length ? `<table>
       <thead><tr><th>Name on IC</th><th>IC</th><th>Age</th><th>Account</th><th>Status</th><th>Submitted</th></tr></thead>
       <tbody>${rows.map((k) => `<tr data-kyc-open="${esc(k.id)}">
@@ -1263,11 +1264,13 @@ function gate(title, body, cta) {
     gate('No access', "This account doesn't have admin access.", '<a class="btn" href="/dashboard.html">Back to dashboard</a>'); return;
   }
   S.me = session.user; S.role = prof.role;
+  if (window.adminOpsGate && !(await window.adminOpsGate())) return;
   $('#me-email').textContent = session.user.email;
   $('#me-role').textContent = prof.role;
   await loadAll();
   $('#gate').classList.add('hidden'); $('#app').classList.remove('hidden');
   route();
+  if (window.adminOpsStart) window.adminOpsStart();
   setInterval(() => { if (!document.hidden && !$('#modal-root').children.length && !$('#drawer').classList.contains('on')) refresh(false); }, 120000);
 })();
 </script>

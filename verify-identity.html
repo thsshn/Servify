@@ -68,9 +68,11 @@ input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 
 .type:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 :focus-visible{outline:3px solid #c2410c !important;outline-offset:2px}
 </style>
+<script src="/i18n.js" defer></script>
+<script src="/i18n-ms.js" defer></script>
 </head>
 <body>
-<header class="top"><a class="logo" href="/index.html">Servify</a><a href="/dashboard.html" class="btn ghost" style="height:38px">← Dashboard</a></header>
+<header class="top"><a class="logo" href="/index.html">Servify</a><span style="display:flex;gap:8px;align-items:center"><span data-lang-switch style="display:inline-flex"></span><a href="/dashboard.html" class="btn ghost" style="height:38px">← Dashboard</a></span></header>
 <main class="wrap">
   <div id="loading" class="center"><div class="spinner"></div>Loading…</div>
   <div id="content" class="hidden">
@@ -290,5 +292,6 @@ $('#form').addEventListener('submit', async (e) => {
   await loadStatus();
 })();
 </script>
+<script src="/i18n-sync.js" defer></script>
 </body>
 </html>
