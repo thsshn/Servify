@@ -171,7 +171,7 @@ window.STR_MS = {
 
   // listing
   'Listing': 'Iklan', 'This listing isn’t available': 'Iklan ini tiada lagi', 'It may have been removed or paused by the provider.': 'Iklan ini mungkin telah dipadam atau dihentikan sementara oleh penyedia.',
-  'Browse services': 'Lihat perkhidmatan', 'IC verified': 'MyKad disahkan', 'SSM business': 'Perniagaan SSM', 'Founding provider': 'Penyedia perintis', 'Sample listing': 'Iklan contoh',
+  'Browse services': 'Lihat perkhidmatan', 'IC verified': 'MyKad disahkan', 'SSM registered': 'Berdaftar SSM', 'Registered business': 'Perniagaan berdaftar', 'Founding provider': 'Penyedia perintis', 'Sample listing': 'Iklan contoh',
   '{n} views': '{n} tontonan', 'This is your listing. Customers see it like this.': 'Ini iklan anda. Begini rupanya di mata pelanggan.',
   'View profile and other services': 'Lihat profil dan perkhidmatan lain', 'About this service': 'Tentang perkhidmatan ini', 'Read more': 'Baca lagi',
   'Keep chats in Servify. Never pay a full deposit before meeting the provider or seeing their work. Report anything suspicious.': 'Teruskan sembang dalam Servify. Jangan bayar deposit penuh sebelum berjumpa penyedia atau melihat hasil kerja mereka. Laporkan apa-apa yang mencurigakan.',

@@ -290,11 +290,33 @@ SessionGuard.init();
 </div>
 
 <script>
+// Google sign-in started inside the Android app sometimes lands here instead of
+// going straight back to the app. The app holds the sign-in key, so hand the
+// code back to it rather than trying (and failing) to finish it on the website.
+const APP_HANDOFF = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const code = q.get('code');
+    if (!code || !/^[\w-]{10,200}$/.test(code)) return null;
+    if (localStorage.getItem('sb-cdxxltgowjlfbhcqjqkr-auth-token-code-verifier')) return null;
+    if (!/Android/i.test(navigator.userAgent)) return null;
+    return 'intent://login?code=' + encodeURIComponent(code) + '#Intent;scheme=com.servifymy.app;package=com.servifymy.app;end';
+  } catch { return null; }
+})();
+if (APP_HANDOFF) {
+  document.getElementById('status-title').textContent = 'Opening the Servify app…';
+  document.getElementById('status-sub').textContent = 'Tap the button if the app doesn’t open by itself.';
+  document.getElementById('spinner').style.display = 'none';
+  const b = document.getElementById('home-btn');
+  b.textContent = 'Open the Servify app'; b.href = APP_HANDOFF; b.style.display = 'inline-block';
+  setTimeout(() => { location.href = APP_HANDOFF; }, 150);
+}
+
 const SUPABASE_URL  = 'https://cdxxltgowjlfbhcqjqkr.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNkeHhsdGdvd2psZmJoY3FqcWtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1MDU3OTQsImV4cCI6MjA5MjA4MTc5NH0.WCyz_pEqI0a_NHCYyIY_eF6YCj-4PKmQQUTc4i5vWF4';
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON, {
-  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: !APP_HANDOFF }
 });
 
 function showError(msg) {
@@ -309,6 +331,7 @@ function showError(msg) {
 }
 
 (async () => {
+  if (APP_HANDOFF) return;
   try {
     // Give Supabase a moment to process the URL hash/params
     await new Promise(r => setTimeout(r, 200));
