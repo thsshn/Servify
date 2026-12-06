@@ -149,8 +149,8 @@ async function providerStrip() {
   const el = $('#provstrip'); if (!el) return;
   const rows = ls.data || [], live = rows.filter((x) => x.status === 'active').length, review = rows.filter((x) => x.status === 'pending').length, fix = rows.filter((x) => x.status === 'rejected').length;
   const k = kv.data && kv.data[0] && kv.data[0].status;
-  const todo = k !== 'approved' && k !== 'pending' ? [`#/verify`, '🛡️', t('Activate your provider account'), t('Verify your MyKad — your account and 30-day free trial start once we approve it')]
-    : k === 'pending' ? ['#/verify', '⏳', t('Your MyKad is being checked'), t('We\u2019ll activate your account and start your 30-day free trial once it\u2019s approved')]
+  const todo = k !== 'approved' && k !== 'pending' ? [`#/verify`, '🛡️', t('Activate your provider account'), t('Verify your MyKad to activate your account. Your free trial starts when your first listing goes live.')]
+    : k === 'pending' ? ['#/verify', '⏳', t('Your MyKad is being checked'), t('We\u2019ll activate your account once it\u2019s approved. Your free trial starts when your first listing goes live.')]
     : !rows.length ? ['#/listing-edit/new', '📋', t('Create your first listing'), t('Customers can\u2019t find you yet')]
     : fix ? ['#/my-listings', '✏️', t('{n} listing needs changes', { n: fix }), t('Fix it and send it back for review')]
     : (ct.count || 0) ? ['#/leads', '📩', t('{n} new customer leads', { n: ct.count }), t('Reply fast — customers pick whoever answers first')] : null;

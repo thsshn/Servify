@@ -46,6 +46,7 @@ export function planLabel(p) {
   if (p.subscription_status === 'active') return t('Pro · paid until {d}', { d: p.current_period_end ? new Date(p.current_period_end).toLocaleDateString(S.lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short' }) : '—' });
   if (p.subscription_status === 'past_due') return t('Payment failed');
   if (p.subscription_status === 'expired') return t('Plan ended');
+  if (p.role === 'provider' && !p.first_live_at && p.subscription_status !== 'active') return t('Free trial · starts when your first listing goes live');
   if (p.trial_started_at) { const left = 30 - Math.floor((Date.now() - new Date(p.trial_started_at).getTime()) / 86400000); return left >= 0 ? t('Free trial · {n} days left', { n: left }) : t('Trial ended'); }
   return t('Free trial');
 }

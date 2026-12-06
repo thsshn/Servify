@@ -1906,7 +1906,7 @@ function _oldPolicyModalUnused(type) {
       <h3>4. Service Provider Obligations</h3>
       <p>Providers warrant that: all listing info is accurate and not misleading; they hold all required Malaysian licences; they will deliver services as described; they will not use the Platform to divert customers to avoid subscription fees. Breach may result in immediate account termination without refund.</p>
       <h3>5. Free Trial & Subscription</h3>
-      <p>Providers receive a 30-day free trial. After that, a subscription fee of <strong>RM 29.00/month</strong> is required. Unpaid accounts are frozen until payment is received. You may cancel anytime before the next billing date. No pro-rata refunds. Pricing may change with 30 days notice.</p>
+      <p>Providers receive a 30-day free trial, starting the day their first listing goes live. After that, a subscription fee of <strong>RM 29.00/month</strong> is required. Listings of unpaid accounts are paused until payment is received. You may cancel anytime before the next billing date. No pro-rata refunds. Pricing may change with 30 days notice.</p>
       <h3>6. Payments</h3>
       <p>All payments are in Malaysian Ringgit (RM) via ToyyibPay (FPX/local bank transfer). Payment disputes must be raised within 30 days by contacting <strong>servify.my@gmail.com</strong>.</p>
       <h3>7. Prohibited Conduct</h3>
@@ -2697,12 +2697,14 @@ const TRIAL_DAYS_TOTAL = 30;
 async function getTrialState() {
   const { data: { user } } = await db.auth.getUser();
   if (!user) return null;
-  // Use account creation date from Supabase auth (tamper-proof)
-  const start = new Date(user.created_at);
-  const now = new Date();
-  const daysElapsed = Math.floor((now - start) / (1000 * 60 * 60 * 24));
-  const daysLeft = TRIAL_DAYS_TOTAL - daysElapsed;
-  return { daysElapsed, daysLeft, expired: daysLeft <= 0, role: user.user_metadata?.role };
+  // The free trial starts when the provider's first listing goes live (profiles.first_live_at).
+  const { data: p } = await db.from('profiles').select('role, subscription_status, trial_started_at, first_live_at').eq('id', user.id).maybeSingle();
+  if (!p || p.role !== 'provider') return { role: p && p.role };
+  if (p.subscription_status === 'active') return null; // paid: no trial bar
+  if (p.subscription_status === 'expired') return { role: 'provider', expired: true, daysLeft: -99 };
+  if (!p.first_live_at || !p.trial_started_at) return null; // trial not started yet
+  const daysLeft = Math.ceil((new Date(p.trial_started_at).getTime() + TRIAL_DAYS_TOTAL * 864e5 - Date.now()) / 864e5);
+  return { daysLeft, expired: daysLeft <= 0, role: 'provider' };
 }
 
 function startTrial() {
@@ -2719,13 +2721,16 @@ async function showTrialBar() {
   if (!state || state.role !== 'provider') return; // Only show to providers
   const bar = document.getElementById('trial-warning-bar');
   const msg = document.getElementById('trial-warning-msg');
-  if (state.expired) {
-    msg.innerHTML = `⚠️ <strong>Your free trial has ended.</strong> Your listing is now frozen. Subscribe for <strong>RM 29/month</strong> to reactivate your account immediately.`;
+  if (state.expired && state.daysLeft > -3 && state.daysLeft <= 0) {
+    const g = 3 + state.daysLeft;
+    msg.innerHTML = `⏳ <strong>Your free trial has ended.</strong> Your listings stay up for ${g} more day${g === 1 ? '' : 's'}. Renew for <strong>RM 29/month</strong> in your dashboard to keep them live.`;
+  } else if (state.expired) {
+    msg.innerHTML = `⚠️ <strong>Your listings are paused.</strong> Your free trial or plan has ended. Renew for <strong>RM 29/month</strong> in your dashboard to go live again.`;
     document.getElementById('trial-dismiss-btn').style.display = 'none';
   } else if (state.daysLeft <= 7) {
-    msg.innerHTML = `⏳ <strong>${state.daysLeft} day${state.daysLeft === 1 ? '' : 's'} left on your free trial.</strong> After that your account will be frozen until you subscribe for <strong>RM 29/month</strong>. Don't lose your listing!`;
+    msg.innerHTML = `⏳ <strong>${state.daysLeft} day${state.daysLeft === 1 ? '' : 's'} left on your free trial.</strong> After that, renew for <strong>RM 29/month</strong> to keep your listings live.`;
   } else {
-    msg.innerHTML = `🎉 You're on your <strong>free trial</strong> — <strong>${state.daysLeft} days remaining.</strong> After 30 days, continue for just <strong>RM 29/month</strong> to keep your listing live.`;
+    msg.innerHTML = `🎉 You're on your <strong>free trial</strong> — <strong>${state.daysLeft} days remaining.</strong> After that, continue for just <strong>RM 29/month</strong> to keep your listings live.`;
   }
   bar.classList.add('show');
 }

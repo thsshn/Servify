@@ -4,7 +4,7 @@
    verified = disahkan · trial = tempoh percubaan · lead = prospek · save = simpan */
 window.STR_MS = {
   // navigation & common
-  'Home': 'Utama', 'Explore': 'Teroka', 'Chats': 'Sembang', 'Me': 'Saya', 'Main': 'Menu utama', 'List': 'Iklan', 'Offer': 'Tawar',
+  'Home': 'Utama', 'Explore': 'Teroka', 'Chats': 'Sembang', 'Me': 'Saya', 'Main': 'Menu utama', 'List': 'Iklan', 'Offer': 'Iklan',
   'New listing': 'Iklan baharu', 'Offer a service': 'Tawarkan perkhidmatan', 'Back': 'Kembali', 'Close': 'Tutup', 'More': 'Lagi', 'Options': 'Pilihan',
   'Cancel': 'Batal', 'Save': 'Simpan', 'Saved': 'Disimpan', 'Delete': 'Padam', 'Deleted': 'Dipadam', 'Edit': 'Sunting', 'Send': 'Hantar', 'Next': 'Seterusnya', 'Skip': 'Langkau',
   'Add': 'Tambah', 'Added': 'Ditambah', 'Updated': 'Dikemas kini', 'Share': 'Kongsi', 'Search': 'Cari', 'or': 'atau', 'All': 'Semua', 'See all': 'Lihat semua',
@@ -139,16 +139,18 @@ window.STR_MS = {
   'Awaiting approval': 'Menunggu kelulusan',
   'Not active': 'Belum aktif',
   'Activate your provider account': 'Aktifkan akaun penyedia anda',
-  'Verify your MyKad — your account and 30-day free trial start once we approve it': 'Sahkan MyKad anda — akaun dan tempoh percubaan percuma 30 hari bermula sebaik sahaja kami meluluskannya',
+  'Verify your MyKad to activate your account. Your free trial starts when your first listing goes live.': 'Sahkan MyKad anda untuk mengaktifkan akaun. Percubaan percuma bermula apabila iklan pertama anda disiarkan.',
   'Your MyKad is being checked': 'MyKad anda sedang disemak',
-  'We’ll activate your account and start your 30-day free trial once it’s approved': 'Kami akan mengaktifkan akaun anda dan memulakan percubaan percuma 30 hari sebaik sahaja ia diluluskan',
+  'We’ll activate your account once it’s approved. Your free trial starts when your first listing goes live.': 'Kami akan aktifkan akaun anda sebaik sahaja diluluskan. Percubaan percuma bermula apabila iklan pertama anda disiarkan.',
   '30 days free': 'Percuma 30 hari',
   'Starts when your MyKad is approved. No card needed. RM29/month after that.': 'Bermula apabila MyKad anda diluluskan. Tidak perlu kad. RM29 sebulan selepas itu.',
   'Your account isn’t active yet. You can prepare listings now — they go live after we approve your MyKad.': 'Akaun anda belum aktif. Anda boleh sediakan iklan sekarang — iklan akan disiarkan selepas kami meluluskan MyKad anda.',
   'Your account isn’t active yet. Verify your MyKad first — listings only go live after we approve it.': 'Akaun anda belum aktif. Sahkan MyKad anda dahulu — iklan hanya disiarkan selepas kami meluluskannya.',
   'Verify now': 'Sahkan sekarang',
-  'Your 30-day free trial starts the day we approve your MyKad, so you don’t lose any days waiting.': 'Tempoh percubaan percuma 30 hari anda bermula pada hari kami meluluskan MyKad anda, jadi anda tidak rugi walau sehari pun semasa menunggu.',
-  'Get customers for your business. 30 days free once your MyKad is approved, then RM29/month.': 'Dapatkan pelanggan untuk perniagaan anda. Percuma 30 hari selepas MyKad anda diluluskan, kemudian RM29 sebulan.',
+  'Your free trial only starts when your first listing goes live, so you don’t lose any days waiting.': 'Percubaan percuma hanya bermula apabila iklan pertama anda disiarkan, jadi anda tidak rugi walau sehari pun.',
+  'Your provider account is now active. Post your first listing: your 30-day free trial starts the day it goes live.': 'Akaun penyedia anda kini aktif. Siarkan iklan pertama anda: percubaan percuma 30 hari bermula pada hari ia disiarkan.',
+  'Free trial · starts when your first listing goes live': 'Percubaan percuma · bermula apabila iklan pertama disiarkan',
+  'Get customers for your business. Free for 30 days from your first live listing, then RM29/month.': 'Dapatkan pelanggan untuk perniagaan anda. Percuma 30 hari dari iklan pertama anda disiarkan, kemudian RM29/sebulan.',
   'Tell customers who you are. Next you’ll verify your MyKad — we activate your account once it’s approved.': 'Perkenalkan diri anda kepada pelanggan. Seterusnya anda akan mengesahkan MyKad — kami aktifkan akaun anda sebaik sahaja ia diluluskan.',
   'Your provider account is now active. Your 30-day free trial starts today.': 'Akaun penyedia anda kini aktif. Tempoh percubaan percuma 30 hari anda bermula hari ini.',
   // home

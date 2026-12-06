@@ -321,7 +321,7 @@ export async function plan() {
   if (needProvider()) return;
   const p = S.profile || {};
   mount(`<div class="screen no-tabs">${header(t('Plan & billing'))}
-    ${S.kyc !== 'approved' ? `<div class="banner warn" style="margin:6px 16px 0">${icon('shield')}<span>${esc(t('Your 30-day free trial starts the day we approve your MyKad, so you don\u2019t lose any days waiting.'))}</span></div>` : ''}
+    ${S.kyc !== 'approved' ? `<div class="banner warn" style="margin:6px 16px 0">${icon('shield')}<span>${esc(t('Your free trial only starts when your first listing goes live, so you don\u2019t lose any days waiting.'))}</span></div>` : ''}
     <div class="plan" style="margin-top:6px"><div><div class="l">${esc(t('Current plan'))}</div><div class="v">${esc(planLabel(p))}</div></div><span style="font-size:30px">⭐</span></div>
     <div class="list" style="margin-top:14px">
       <div class="row"><span class="tx"><span class="t">Servify Pro</span><span class="d" style="display:block;white-space:normal">${esc(t('RM29 / month · unlimited enquiries · Verified badge · up to 30 listings'))}</span></span></div>

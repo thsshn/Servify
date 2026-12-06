@@ -165,7 +165,7 @@ function startRealtime() {
 async function loadMe() {
   if (!S.user) { S.profile = null; S.provider = null; S.saved = new Set(); return; }
   const [p, pr] = await Promise.all([
-    db.from('profiles').select('id,role,full_name,phone,location,banned,language,saved_listings,notif_prefs,subscription_status,trial_started_at,current_period_end,created_at,phone_verified_at').eq('id', S.user.id).maybeSingle(),
+    db.from('profiles').select('id,role,full_name,phone,location,banned,language,saved_listings,notif_prefs,subscription_status,trial_started_at,first_live_at,current_period_end,created_at,phone_verified_at').eq('id', S.user.id).maybeSingle(),
     db.from('providers').select('*').eq('id', S.user.id).maybeSingle(),
   ]);
   S.profile = p.data || null; S.provider = pr.data || null;

@@ -1685,14 +1685,16 @@ async function fetchBilling() {
     if (r && r.data && !r.error && r.data.status) return { ...r.data, ...perks };
   } catch (e) { console.warn('[billing] status', e?.message); }
   const { data: p } = await db.from('profiles')
-    .select('subscription_status, trial_started_at, current_period_end, auto_renew, gateway_subscription_id')
+    .select('subscription_status, trial_started_at, first_live_at, current_period_end, auto_renew, gateway_subscription_id, price_lock_rm, referral_credits')
     .eq('id', currentUser.id).single();
   if (!p) return null;
   return {
     status: p.subscription_status,
-    trial_end: p.trial_started_at ? new Date(new Date(p.trial_started_at).getTime() + 30 * 864e5).toISOString() : null,
+    trial_not_started: (p.subscription_status === 'trial' || p.subscription_status === 'pending_payment') && !p.first_live_at,
+    trial_end: p.trial_started_at && p.first_live_at ? new Date(new Date(p.trial_started_at).getTime() + 30 * 864e5).toISOString() : null,
     current_period_end: p.current_period_end, auto_renew: p.auto_renew !== false,
-    has_card: !!p.gateway_subscription_id, online_available: false, price: 'RM29/month', ...perks,
+    has_card: !!p.gateway_subscription_id, online_available: false, price: 'RM29/month',
+    price_lock_rm: p.price_lock_rm, referral_credits: p.referral_credits, ...perks,
   };
 }
 
@@ -1702,6 +1704,7 @@ function planState(b) {
   if (b.status === 'active' && b.current_period_end && new Date(b.current_period_end) > now)
     return { kind: 'active', until: b.current_period_end, daysLeft: Math.ceil((new Date(b.current_period_end) - now) / 864e5) };
   if (b.status === 'past_due') return { kind: 'past_due', until: b.current_period_end };
+  if (b.trial_not_started) return { kind: 'not_started' };
   if ((b.status === 'trial' || b.status === 'pending_payment') && trialLeft > 0) return { kind: 'trial', daysLeft: trialLeft, until: b.trial_end };
   return { kind: 'ended' };
 }
@@ -1722,7 +1725,11 @@ function renderTrialBanner() {
   const autoOn = b.has_card && b.auto_renew;
   const go = `<button class="btn btn-accent" onclick="goTo('subscription')">`;
   let html = '';
-  if (s.kind === 'ended') {
+  if (s.kind === 'not_started') {
+    html = `<div class="trial-card"><div class="trial-icon">🎉</div><div style="flex:1">
+      <div class="trial-title">Your 30-day free trial hasn't started yet</div>
+      <div class="trial-sub">It starts the day your first listing goes live, so you don't lose any free days while we check your MyKad and listing.</div></div></div>`;
+  } else if (s.kind === 'ended') {
     html = `<div class="trial-card expired"><div class="trial-icon">⚠️</div><div style="flex:1">
       <div class="trial-title">Your listings are paused</div>
       <div class="trial-sub">Your trial or plan has ended, so customers can't see your listings. Renew for ${sanitize(b.price)} to go live again.</div>
@@ -1755,17 +1762,20 @@ function renderBillingPage() {
   const autoOn = b.has_card && b.auto_renew;
   const pill = {
     trial: ['#f0fdf4', '#bbf7d0', 'var(--success)', '✅ Free trial'],
+    not_started: ['#f0fdf4', '#bbf7d0', 'var(--success)', '🎉 Free trial (starts when your first listing goes live)'],
     active: ['#f0fdf4', '#bbf7d0', 'var(--success)', '✅ Active'],
     past_due: ['#fffbeb', '#fde68a', 'var(--warning)', '⚠️ Payment failed'],
     ended: ['#fef2f2', '#fecaca', 'var(--danger)', '⏸ Paused, not renewed'],
   }[s.kind];
   const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.875rem"><span style="color:var(--muted)">${k}</span><span style="font-weight:600;text-align:right">${v}</span></div>`;
-  const dateLabel = s.kind === 'trial' ? 'Trial ends' : s.kind === 'ended' ? 'Status' : autoOn ? 'Next charge' : 'Paid until';
-  const dateVal = s.kind === 'ended' ? 'Listings hidden' : s.until ? fmtMY(s.until) : '—';
+  const dateLabel = s.kind === 'trial' ? 'Trial ends' : s.kind === 'not_started' ? 'Trial starts' : s.kind === 'ended' ? 'Status' : autoOn ? 'Next charge' : 'Paid until';
+  const dateVal = s.kind === 'not_started' ? 'When your first listing goes live' : s.kind === 'ended' ? 'Listings hidden' : s.until ? fmtMY(s.until) : '—';
   const wa = !SERVIFY_WA ? 'index.html?contact=renew' : `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I\'d like to pay RM29 for my Servify plan (' + (currentUser?.email || '') + ').')}`;
 
   let actions = '';
-  if (b.online_available) {
+  if (s.kind === 'not_started') {
+    actions = `<p style="font-size:0.85rem;color:var(--muted);line-height:1.5">Nothing to pay yet. Once your first listing goes live you get 30 days free, and you can set up payment after that.</p>`;
+  } else if (b.online_available) {
     if (!b.has_card) {
       const firstCharge = (s.kind === 'trial' || s.kind === 'active') && s.until ? fmtMY(s.until) : 'today';
       actions = `<button id="billing-start-btn" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;font-weight:700" onclick="billingAction('start')">💳 Set up auto-renew →</button>
