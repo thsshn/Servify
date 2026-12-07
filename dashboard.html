@@ -1799,7 +1799,7 @@ function renderBillingPage() {
         <div style="background:${pill[0]};border:1.5px solid ${pill[1]};border-radius:12px;padding:12px 16px;margin-bottom:8px;font-weight:700;color:${pill[2]}">${pill[3]}</div>
         ${row('Plan', 'Servify Provider · ' + sanitize(b.price))}
         ${row(dateLabel, dateVal)}
-        ${b.price_lock_rm ? row('Launch price', '<span style="color:var(--success)">RM' + Number(b.price_lock_rm) + '/month, locked in for you</span>') : ''}
+        ${b.price_lock_rm ? row('Launch price', '<span style="color:var(--success)">RM' + Number(b.price_lock_rm) + '/month, locked in for you until 31 Dec 2027</span>') : ''}
         ${b.referral_credits ? row('Free months saved', b.referral_credits + ' (used automatically when your current month ends)') : ''}
         ${b.online_available ? row('Auto-renew', autoOn ? '<span style="color:var(--success)">On</span>' : 'Off') : ''}
         <div style="margin-top:18px">${actions}</div>
