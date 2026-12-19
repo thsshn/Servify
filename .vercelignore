@@ -1,0 +1,5 @@
+# Files that must never be served on servifymy.com
+*.sql
+README.md
+s2_final.html
+.vercelignore

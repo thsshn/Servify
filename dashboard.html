@@ -1008,7 +1008,7 @@ SessionGuard.init();
               <details><summary style="font-weight:600;cursor:pointer">How do I avoid scams?</summary><p style="color:var(--muted);margin-top:6px">Don't pay a full deposit before the job starts, pay to a business or named account, and check the account number on PDRM's <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener" style="color:var(--accent)">Semak Mule</a> first. Servify staff will never ask for your password or OTP.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">What does "Verified" mean?</summary><p style="color:var(--muted);margin-top:6px">Individuals sent us their MyKad and a selfie. "SSM registered" businesses sent their SSM details and the registering person's MyKad. We don't check professional licences or insurance, so ask the provider for those.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I get my listing approved?</summary><p style="color:var(--muted);margin-top:6px">Verify your identity, then submit your listing. We usually review within 1 working day.</p></details>
-              <details><summary style="font-weight:600;cursor:pointer">How does billing work?</summary><p style="color:var(--muted);margin-top:6px">30 days free, then RM29 a month. Pay month by month, or turn on auto-renew. With auto-renew you're charged every month until you turn it off in Subscription, and we email you 3 days before each charge.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">How does billing work?</summary><p style="color:var(--muted);margin-top:6px">30 days free, then RM30 a month. Pay month by month, or turn on auto-renew. With auto-renew you're charged every month until you turn it off in Subscription, and we email you 3 days before each charge.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I delete my account or get my data?</summary><p style="color:var(--muted);margin-top:6px">Go to Settings. You can download your data or delete your account there.</p></details>
             </div>
           </div>
@@ -1143,9 +1143,8 @@ SERVIFY_DATA.fillSelect('new-location', 'location', 'Select location...');
 // MUST come before any code that calls it
 // ════════════════════════════════════
 function sanitize(str) {
-  const div = document.createElement('div');
-  div.textContent = str || '';
-  return div.innerHTML;
+  // Escapes everything that matters in HTML text AND inside attribute values ("…" and '…')
+  return String(str ?? '').replace(/[&<>"'`=]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;', '=': '&#61;' }[c]));
 }
 // ════════════════════════════════════
 // STATE
@@ -1217,7 +1216,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       screen.innerHTML = `
         <div class="loading-logo">Servify</div>
         <p style="font-size:0.875rem;color:var(--danger);margin-top:8px;text-align:center;max-width:320px;line-height:1.6">
-          Error loading dashboard:<br><strong>${e?.message || String(e)}</strong>
+          Error loading dashboard:<br><strong>${sanitize(e?.message || String(e))}</strong>
         </p>
         <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;justify-content:center">
           <button onclick="window.location.reload()" class="btn btn-accent">Retry</button>
@@ -1693,7 +1692,7 @@ async function fetchBilling() {
     trial_not_started: (p.subscription_status === 'trial' || p.subscription_status === 'pending_payment') && !p.first_live_at,
     trial_end: p.trial_started_at && p.first_live_at ? new Date(new Date(p.trial_started_at).getTime() + 30 * 864e5).toISOString() : null,
     current_period_end: p.current_period_end, auto_renew: p.auto_renew !== false,
-    has_card: !!p.gateway_subscription_id, online_available: false, price: 'RM29/month',
+    has_card: !!p.gateway_subscription_id, online_available: false, price: 'RM30/month',
     price_lock_rm: p.price_lock_rm, referral_credits: p.referral_credits, ...perks,
   };
 }
@@ -1770,7 +1769,7 @@ function renderBillingPage() {
   const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.875rem"><span style="color:var(--muted)">${k}</span><span style="font-weight:600;text-align:right">${v}</span></div>`;
   const dateLabel = s.kind === 'trial' ? 'Trial ends' : s.kind === 'not_started' ? 'Trial starts' : s.kind === 'ended' ? 'Status' : autoOn ? 'Next charge' : 'Paid until';
   const dateVal = s.kind === 'not_started' ? 'When your first listing goes live' : s.kind === 'ended' ? 'Listings hidden' : s.until ? fmtMY(s.until) : '—';
-  const wa = !SERVIFY_WA ? 'index.html?contact=renew' : `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I\'d like to pay RM29 for my Servify plan (' + (currentUser?.email || '') + ').')}`;
+  const wa = !SERVIFY_WA ? 'index.html?contact=renew' : `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I\'d like to pay RM30 for my Servify plan (' + (currentUser?.email || '') + ').')}`;
 
   let actions = '';
   if (s.kind === 'not_started') {
@@ -1789,7 +1788,7 @@ function renderBillingPage() {
   } else {
     actions = `<div style="background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;font-size:0.82rem;color:var(--muted);line-height:1.5">
         <strong style="color:var(--ink)">Auto-renew by card is launching soon.</strong> For now, pay ${sanitize(b.price)} by DuitNow or bank transfer and we'll add 30 days to your plan within 1 working day.</div>
-      <a href="${wa}" ${SERVIFY_WA ? 'target="_blank" rel="noopener"' : ''} class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;font-weight:700;text-decoration:none">${SERVIFY_WA ? '💬 Pay RM29 via WhatsApp →' : '💬 Contact us to pay RM29 →'}</a>`;
+      <a href="${wa}" ${SERVIFY_WA ? 'target="_blank" rel="noopener"' : ''} class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;font-weight:700;text-decoration:none">${SERVIFY_WA ? '💬 Pay RM30 via WhatsApp →' : '💬 Contact us to pay RM30 →'}</a>`;
   }
 
   document.getElementById('subscription-content').innerHTML = `
@@ -2250,8 +2249,8 @@ async function loadEnquiries() {
       (listings || []).forEach(l => { listingMap[l.id] = l.title; });
     }
 
-    const statusOptions = ['new', 'responded', 'won', 'lost'];
-    const statusLabel = { new: '🆕 New', responded: '↩️ Responded', won: '✅ Won', lost: '❌ Lost' };
+    const statusOptions = ['new', 'replied', 'won', 'lost'];
+    const statusLabel = { new: '🆕 New', replied: '↩️ Replied', responded: '↩️ Replied', won: '✅ Won', lost: '❌ Lost' };
 
     container.innerHTML = '<div class="card">' + msgs.map(m => `
       <div style="padding:16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:6px">
@@ -2353,7 +2352,7 @@ async function startPayment() {
 
     if (res.error || !res.data?.payment_url) {
       showToast('error', 'Could not create payment. Please try WhatsApp instead.');
-      if (btn) { btn.textContent = '💳 Pay RM 29 via FPX →'; btn.disabled = false; }
+      if (btn) { btn.textContent = '💳 Pay RM 30 via FPX →'; btn.disabled = false; }
       return;
     }
 
@@ -2362,7 +2361,7 @@ async function startPayment() {
 
   } catch (err) {
     showToast('error', 'Payment error: ' + (err.message || 'Please try again.'));
-    if (btn) { btn.textContent = '💳 Pay RM 29 via FPX →'; btn.disabled = false; }
+    if (btn) { btn.textContent = '💳 Pay RM 30 via FPX →'; btn.disabled = false; }
   }
 }
 
@@ -2477,7 +2476,7 @@ async function loadTrialTracker() {
   }
 
   function actionBtns(r) {
-    const waMsg = encodeURIComponent('Hi ' + (r.full_name || 'there') + ', your 30-day free trial on Servify is ending soon. Subscribe for RM29/month to keep your listing active. Reply here!');
+    const waMsg = encodeURIComponent('Hi ' + (r.full_name || 'there') + ', your 30-day free trial on Servify is ending soon. Subscribe for RM30/month to keep your listing active. Reply here!');
     // WhatsApp the provider directly (Malaysian numbers: 01x... -> 601x...)
     let waNum = String(r.phone || '').replace(/\D/g, '');
     if (waNum.startsWith('0')) waNum = '6' + waNum;
@@ -2500,7 +2499,7 @@ async function loadTrialTracker() {
   const expired = rows.filter(r => r.daysLeft < 0 && r.status !== 'active').length;
   const endingSoon = rows.filter(r => r.daysLeft >= 0 && r.daysLeft <= 7 && r.status !== 'active').length;
   const paid = rows.filter(r => r.status === 'active').length;
-  const MONTHLY_PRICE_RM = 29;
+  const MONTHLY_PRICE_RM = 30;
   const mrr = paid * MONTHLY_PRICE_RM;
 
   let html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px">';
@@ -3692,8 +3691,8 @@ function renderAdminUsersTable(users) {
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="admin-action-btn admin-view" onclick="viewAdminUser('${encodeURIComponent(u.id)}')">👁 View</button>
           ${isModeratorAdmin ? '' : (!isBanned
-            ? `<button class="admin-action-btn admin-reject" onclick="banUser('${encodeURIComponent(u.id)}', true, '${sanitize(u.email||'')}')">🚫 Ban</button>`
-            : `<button class="admin-action-btn admin-approve" onclick="banUser('${encodeURIComponent(u.id)}', false, '${sanitize(u.email||'')}')">✅ Unban</button>`
+            ? `<button class="admin-action-btn admin-reject" data-email="${sanitize(u.email||'')}" onclick="banUser('${encodeURIComponent(u.id)}', true, this.dataset.email)">🚫 Ban</button>`
+            : `<button class="admin-action-btn admin-approve" data-email="${sanitize(u.email||'')}" onclick="banUser('${encodeURIComponent(u.id)}', false, this.dataset.email)">✅ Unban</button>`
           )}
         </div>
       </td>
@@ -3741,8 +3740,8 @@ function viewAdminUser(encodedId) {
   document.getElementById('admin-modal-actions').innerHTML = `
     <button class="btn btn-ghost" onclick="viewUserListings('${encodeURIComponent(u.id)}')">📋 View Listings</button>
     ${isModeratorAdmin ? '' : (!isBanned
-      ? `<button class="btn btn-danger" onclick="banUser('${encodeURIComponent(u.id)}',true,'${sanitize(u.email||'')}');closeModal('admin-detail-modal')">🚫 Ban User</button>`
-      : `<button class="btn btn-success" onclick="banUser('${encodeURIComponent(u.id)}',false,'${sanitize(u.email||'')}');closeModal('admin-detail-modal')">✅ Unban User</button>`
+      ? `<button class="btn btn-danger" data-email="${sanitize(u.email||'')}" onclick="banUser('${encodeURIComponent(u.id)}', true, this.dataset.email);closeModal('admin-detail-modal')">🚫 Ban User</button>`
+      : `<button class="btn btn-success" data-email="${sanitize(u.email||'')}" onclick="banUser('${encodeURIComponent(u.id)}', false, this.dataset.email);closeModal('admin-detail-modal')">✅ Unban User</button>`
     )}
     <button class="btn btn-ghost" onclick="closeModal('admin-detail-modal')">Close</button>`;
 
@@ -3827,7 +3826,7 @@ async function banUser(encodedId, suspend, email) {
 
   if (suspend) {
     const confirmed = await _customConfirm({
-      title: `Ban ${email}?`,
+      title: `Ban ${sanitize(email)}?`,
       body: 'They will be immediately signed out and cannot log in until unbanned.',
       confirmLabel: 'Ban User', confirmClass: 'btn-danger',
       requireTyped: null

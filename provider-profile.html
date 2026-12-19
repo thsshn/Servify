@@ -678,7 +678,7 @@ SessionGuard.init();
   <div class="profile-info-bar">
     <div class="profile-avatar-wrap">
       <div class="profile-avatar" id="profile-avatar-display">
-        <span id="avatar-initials">A</span>
+        <span id="avatar-initials"></span>
         <img id="avatar-img" style="display:none;position:absolute;inset:0;" alt="Profile photo">
       </div>
       <button class="avatar-edit-btn" id="avatar-edit-btn" onclick="openModal('avatar-modal')" title="Change photo">📷</button>
@@ -686,16 +686,16 @@ SessionGuard.init();
 
     <div class="profile-details">
       <div class="profile-name-row">
-        <span class="profile-name" id="display-business-name">Ahmad's Catering</span>
+        <span class="profile-name" id="display-business-name">Loading…</span>
         <span class="verified-badge" id="verified-badge" style="display:none">✓ Verified</span>
         <span class="verified-badge" id="founding-badge" style="display:none;background:#fff4e6;color:#b45309">⭐ Founding Provider</span>
         <span class="verified-badge" id="response-badge" style="display:none;background:#eef4ff;color:#1e4fa8"></span>
       </div>
-      <p class="profile-tagline" id="display-tagline">Premium Malaysian catering for all occasions</p>
+      <p class="profile-tagline" id="display-tagline"></p>
       <div class="profile-meta-chips">
         <span class="meta-chip" id="meta-category">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-          <span id="display-category">Catering</span>
+          <span id="display-category"></span>
         </span>
         <span class="meta-chip" id="meta-location" style="display:none">
           <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -771,11 +771,7 @@ SessionGuard.init();
           <div class="pcard-title">📝 About This Business</div>
           <button class="pcard-edit" id="edit-about-btn" onclick="openModal('edit-about-modal')">✏️ Edit</button>
         </div>
-        <div class="about-text" id="display-about">
-          <p>Welcome to Ahmad's Catering — your trusted partner for premium Malaysian cuisine at weddings, corporate events, kenduri, and private celebrations throughout the Klang Valley.</p>
-          <p>We specialise in traditional Malay dishes cooked fresh on-site, with a team of experienced chefs who bring both flavour and presentation to every event. Our menu is fully customisable to suit your theme, dietary requirements, and guest count.</p>
-          <p>With over 8 years of experience serving thousands of satisfied guests, we pride ourselves on punctuality, cleanliness, and consistently delicious food. Halal certified and fully insured.</p>
-        </div>
+        <div class="about-text" id="display-about"><p></p></div>
       </div>
 
       <!-- What We Offer -->
@@ -829,7 +825,7 @@ SessionGuard.init();
           <div class="pcard-title" style="margin-bottom:14px">✍️ Leave a Review</div>
           <div class="form-group">
             <label>Your Name</label>
-            <input class="form-control" id="review-name" placeholder="Ahmad bin Razak" maxlength="60"/>
+            <input class="form-control" id="review-name" placeholder="Your name" maxlength="60"/>
           </div>
           <div class="form-group">
             <label>Rating</label>
@@ -918,7 +914,7 @@ SessionGuard.init();
     </div>
     <div class="form-group">
       <label>Business Name *</label>
-      <input type="text" class="form-control" id="inp-business-name" placeholder="e.g. Ahmad's Catering Services" maxlength="80">
+      <input type="text" class="form-control" id="inp-business-name" placeholder="e.g. Siti Home Cleaning" maxlength="80">
     </div>
     <div class="form-group">
       <label>Short Tagline *</label>
@@ -2503,9 +2499,8 @@ function safeImgSrc(u) {
 
 // ── SECURITY: XSS sanitiser ──
 function sanitize(str) {
-  const div = document.createElement('div');
-  div.textContent = str || '';
-  return div.innerHTML;
+  // Escapes everything that matters in HTML text AND inside attribute values ("…" and '…')
+  return String(str ?? '').replace(/[&<>"'`=]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;', '=': '&#61;' }[c]));
 }
 
 // ── NAV AUTH STATE ──

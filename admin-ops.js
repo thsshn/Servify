@@ -567,7 +567,7 @@
       newListings: cnt(S.listings || [], 'created_at', from, to), prevListings: cnt(S.listings || [], 'created_at', pFrom, from),
       enquiries: enqR.length, prevEnquiries: cnt(enq, 'created_at', pFrom, from),
       responseRate: enqR.length ? Math.round(responded / enqR.length * 100) : null, winRate: enqR.length ? Math.round(won / enqR.length * 100) : null,
-      paying: paying, mrr: paying * (typeof PRICE_RM !== 'undefined' ? PRICE_RM : 29), payments: payments.length,
+      paying: paying, mrr: paying * (typeof PRICE_RM !== 'undefined' ? PRICE_RM : 30), payments: payments.length,
       usersSeries: series(users.map(function (u) { return u.created_at; }), days), enqSeries: series(enq.map(function (c) { return c.created_at; }), days),
       cat: cat, city: city, supplyCat: supplyCat, funnel: funnel,
       churned: (S.profiles || []).filter(function (p) { return (p.subscription_status === 'expired' || p.subscription_status === 'past_due') && p.current_period_end && inRange(p.current_period_end, from, to); }).length

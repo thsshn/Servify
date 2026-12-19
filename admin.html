@@ -342,7 +342,7 @@ const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFz
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } });
 
 const TRIAL_DAYS = 30;
-const PRICE_RM = 29;
+const PRICE_RM = 30;
 const REJECT_REASONS = ['Incomplete or unclear description', 'Service not allowed on Servify', 'Invalid phone number', 'Duplicate listing', 'Misleading price or photos'];
 const SUSPEND_REASONS = ['Reported by customers', 'Trial ended — subscription required', 'Violates terms of service', 'Under investigation'];
 

@@ -216,7 +216,7 @@ export function safety() {
 export function about() {
   mount(`<div class="screen no-tabs">${header(t('About Servify'))}<div class="prose" style="text-align:center;padding-top:20px">
     <span class="logo" style="justify-content:center;font-size:26px"><i>S</i>Servify</span>
-    <p>${esc(t('Servify connects Malaysians with trusted local service providers — cleaners, tutors, aircond technicians, caterers and more.'))}</p>
+    <p>${esc(t('Servify connects Malaysians with identity-checked local service providers — cleaners, tutors, aircond technicians, caterers and more.'))}</p>
     <p style="color:var(--muted);font-size:13px">${esc(t('Version {v}', { v: window.SERVIFY_CONFIG.version }))}</p>
     <div class="list" style="margin:18px 0 0;text-align:left">${row(SITE, 'globe', 'servifymy.com')}${row(SITE + '/terms.html', 'doc', t('Terms of Service'))}${row(SITE + '/privacy-policy.html', 'doc', t('Privacy Policy'))}${row(SITE + '/refund-policy.html', 'doc', t('Refund Policy'))}${row('mailto:support@servifymy.com', 'help', 'support@servifymy.com')}</div></div></div>`);
 }
