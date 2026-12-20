@@ -486,7 +486,12 @@ textarea.form-control { resize: vertical; min-height: 90px; }
   .gallery-grid { grid-template-columns: repeat(2,1fr); }
 }
 :focus-visible{outline:3px solid #c2410c !important;outline-offset:2px}
+/* Visitors (?id=…) never see owner controls, not even for a moment while the page loads */
+html.seeker-view .pcard-edit, html.seeker-view .cover-edit-btn, html.seeker-view .avatar-edit-btn,
+html.seeker-view #edit-profile-action-btn, html.seeker-view #view-toggle-btn, html.seeker-view #completeness-bar { display: none !important; }
+html.seeker-view #nav-right:not(.ready) { visibility: hidden; }
 </style>
+<script>if (new URLSearchParams(location.search).get('id')) document.documentElement.classList.add('seeker-view');</script>
 <script>
 // ═══════════════════════════════════════════════════════
 //  SERVIFY SECURITY MODULE v2.0
@@ -1351,14 +1356,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     await loadProviderOwnData();
   }
 
-  applyProfileData();
-  renderServicesLists();
-  renderGallery();
-  renderReviews();
-  renderContactInfo();
-  renderLocationInfo();
-  renderHours();
-  updateCompleteness();
+  // One broken section (e.g. old-format data) must never stop the page from switching to visitor mode.
+  const safe = (fn) => { try { fn(); } catch (e) { console.error('[profile render]', fn.name, e); } };
+  [applyProfileData, renderServicesLists, renderGallery, renderReviews, renderContactInfo, renderLocationInfo, renderHours, updateCompleteness].forEach(safe);
 
   document.getElementById('completeness-bar').style.display = 'none';
   if (_isSeekerView) {
@@ -1618,7 +1618,11 @@ async function loadListingForSeeker(id) {
       if (profile.postcode)     locationData.postcode = profile.postcode;
       if (profile.state)        locationData.state = profile.state;
       if (profile.service_area) locationData.serviceArea = profile.service_area;
-      if (profile.hours)        hours = profile.hours;
+      if (profile.hours && typeof profile.hours === 'object') {
+        // accept any capitalisation (mon / Mon / MON) and fill missing days as closed
+        const src = {}; Object.keys(profile.hours).forEach((k) => { src[k.slice(0, 3).toLowerCase()] = profile.hours[k]; });
+        ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach((d) => { const v = src[d.toLowerCase()]; hours[d] = { open: !!(v && v.open), from: (v && v.from) || '', to: (v && v.to) || '' }; });
+      }
       if (profile.gallery && Array.isArray(profile.gallery)) galleryImages = profile.gallery;
       if (profile.services_json) { try { services = JSON.parse(profile.services_json); } catch(e) {} }
       if (profile.cover_url) {
@@ -1766,6 +1770,7 @@ async function applySeekerMode() {
     } else {
       navRight.innerHTML = `<a href="index.html" class="btn btn-ghost" style="text-decoration:none">← Back to Listings</a>`;
     }
+    navRight.classList.add('ready');
   }
 
   // Hide stats row (provider analytics, not relevant to seekers)
@@ -2246,7 +2251,7 @@ function renderHours() {
   const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const today = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];
   document.getElementById('hours-display').innerHTML = days.map(d => {
-    const h = hours[d];
+    const h = hours[d] || { open: false, from: '', to: '' };
     const safeFrom = sanitize(h.from || '');
     const safeTo   = sanitize(h.to || '');
     return `<div class="hour-row ${d===today?'today':''}">
@@ -2259,7 +2264,7 @@ function renderHours() {
 function buildHoursEditor() {
   const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   document.getElementById('hours-editor').innerHTML = days.map(d => {
-    const h = hours[d];
+    const h = hours[d] || { open: false, from: '', to: '' };
     return `<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)">
       <span style="width:40px;font-size:0.85rem;font-weight:600">${d}</span>
       <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer">

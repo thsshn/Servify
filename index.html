@@ -167,6 +167,9 @@ function _updateNavGuest() {
   }
   .nav-logo span { color: var(--accent); }
   .nav-links { display: flex; gap: 36px; align-items: center; }
+  .nav-links a, .nav-cta .btn { white-space: nowrap; }
+  @media (max-width: 1240px) { .nav-links { gap: 22px; } .nav-links a { font-size: 0.86rem; } }
+  @media (max-width: 1100px) { .nav-links a[href="#about"], .nav-links a[href="#listings"] { display: none; } }
   .nav-links a {
     font-size: 0.9rem; font-weight: 500; color: var(--muted);
     text-decoration: none; transition: color 0.2s;
@@ -1656,6 +1659,19 @@ function renderListings(filter, overrideList, labelOverride) {
 
   document.getElementById('load-more-wrap').style.display = 'none';
 
+  if (list.length === 0 && allServices.length === 0 && !overrideList) {
+    // Launch period: no live listings anywhere yet
+    grid.innerHTML = `<div class="no-results">
+      <div class="no-results-icon">🚀</div>
+      <h3>We're onboarding our first verified providers</h3>
+      <p>Every provider is MyKad-checked before going live, so listings appear here over the next few days. Offer a service? Be one of the first — it's free for 30 days.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="openPostModal()">List my service free</button>
+        <a class="btn btn-ghost" href="/for-providers.html">How it works for providers</a>
+      </div>
+    </div>`;
+    return;
+  }
   if (list.length === 0) {
     grid.innerHTML = `<div class="no-results">
       <div class="no-results-icon">🔍</div>
