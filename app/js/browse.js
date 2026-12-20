@@ -344,6 +344,7 @@ export async function listing({ id }) {
 function reviewHtml(r, mine) {
   return `<div class="review"><div class="h"><span style="display:flex;gap:8px;align-items:center">${avatar(r.reviewer_name, null, 'sm')}<span><strong>${esc(r.reviewer_name || t('Customer'))}</strong>${r.verified_customer ? ` <span class="badge v" style="font-size:10.5px">${esc(t('Contacted via Servify'))}</span>` : ''}<br>${stars(r.rating)}</span></span><span style="color:var(--faint);font-size:12px">${esc(ago(r.created_at))}</span></div>
     ${r.comment ? `<div class="desc" style="font-size:14px;margin-top:6px">${esc(r.comment)}</div>` : ''}
+    ${!mine ? `<a style="font-size:12px;color:var(--muted);text-decoration:underline" href="mailto:servify.my@gmail.com?subject=${encodeURIComponent('Report review ' + r.id)}&body=${encodeURIComponent('Review ID: ' + r.id + '\nWhy is this review false, defamatory or unlawful?\n')}">${esc(t('Report this review'))}</a>` : ''}
     ${r.provider_response ? `<div class="rp"><strong>${esc(t('Provider reply'))}:</strong> ${esc(r.provider_response)}</div>` : mine ? `<button class="btn sm" data-reply="${esc(r.id)}" style="margin-top:8px">${icon('chat', 'sm')}${esc(t('Reply publicly'))}</button>` : ''}</div>`;
 }
 async function reportListing(l) {

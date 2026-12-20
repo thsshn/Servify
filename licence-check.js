@@ -49,6 +49,20 @@
     box.querySelector('.lic-why').textContent = c ? RULES[c] : '';
     if (!c) box.querySelector('.lic-ok').checked = false;
   }
+  var ETT_IDS = ['service-cat', 'new-cat', 'edit-cat', 'ca'];
+  var ETT_LABEL = ms ? 'Senarai saya menunjukkan cara menghubungi saya, kawasan operasi, harga penuh (termasuk caj tambahan seperti pengangkutan atau deposit), cara bayaran, terma pembatalan/bayaran balik dan anggaran masa kerja, seperti yang diwajibkan oleh Peraturan Urus Niaga Perdagangan Elektronik 2024.'
+                     : 'My listing shows how to contact me, where I operate, the full price (including extra charges like transport or deposits), how I accept payment, my cancellation/refund terms and how long the job takes, as required by the E-commerce Regulations 2024.';
+  function ettBox(sel) {
+    if (sel.__ettBox || ETT_IDS.indexOf(sel.id) < 0) return;
+    var box = document.createElement('div');
+    box.className = 'lic-box ett-box';
+    box.style.cssText = 'margin:8px 0 4px;padding:10px 12px;border:1px solid #e2ddd5;background:#fff;border-radius:10px;font-size:13px;line-height:1.45;color:#2C1A0E';
+    box.innerHTML = '<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-weight:600"><input type="checkbox" class="lic-ok" style="margin-top:3px;flex:none"><span></span></label><div class="lic-err" style="display:none;color:#b42318;margin-top:6px;font-weight:600"></div>';
+    box.querySelector('label span').textContent = ETT_LABEL;
+    var after = sel.__licBox || sel;
+    after.parentNode.insertBefore(box, after.nextSibling);
+    sel.__ettBox = box;
+  }
   function hook(root) {
     IDS.forEach(function (id) {
       var sel = (root.getElementById ? root : document).getElementById(id);
@@ -56,6 +70,7 @@
         sel.__licHooked = true;
         sel.addEventListener('change', function () { update(sel); });
         update(sel);
+        ettBox(sel);
       }
     });
   }

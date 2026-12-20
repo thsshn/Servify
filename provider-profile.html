@@ -1503,6 +1503,7 @@ async function loadProviderOwnData() {
         name:       r.reviewer_name || 'Anonymous',
         rating:     r.rating || 5,
         date:       r.created_at ? new Date(r.created_at).toLocaleDateString('en-MY', { month: 'long', year: 'numeric' }) : '',
+        id:         r.id || '',
         text:       r.comment || '',
         response:   r.provider_response || '',
         verified:   !!r.verified_customer,
@@ -1583,7 +1584,8 @@ async function loadListingForSeeker(id) {
       name:       r.reviewer_name || 'Anonymous',
       rating:     r.rating || 5,
       date:       r.created_at ? new Date(r.created_at).toLocaleDateString('en-MY', { month: 'long', year: 'numeric' }) : '',
-      text:       r.comment || '',
+      id:         r.id || '',
+        text:       r.comment || '',
       response:   r.provider_response || '',
       verified:   !!r.verified_customer,
       responseAt: r.provider_response_at ? new Date(r.provider_response_at).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' }) : '',
@@ -1713,7 +1715,8 @@ async function submitReview() {
     reviews = rows.map(r => ({
       name:       r.reviewer_name || 'Anonymous',
       rating:     r.rating || 5,
-      text:       r.comment || '',
+      id:         r.id || '',
+        text:       r.comment || '',
       date:       r.created_at ? new Date(r.created_at).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' }) : '',
       response:   r.provider_response || '',
       verified:   !!r.verified_customer,
@@ -2187,6 +2190,7 @@ function renderReviews() {
         </div>
       </div>
       <div class="review-text">${sanitize(r.text || '')}</div>
+      <a class="review-report" style="font-size:0.75rem;color:var(--muted,#7a7570);text-decoration:underline" href="mailto:servify.my@gmail.com?subject=${encodeURIComponent('Report review ' + (r.id || ''))}&body=${encodeURIComponent('Review ID: ' + (r.id || '') + '\nPage: ' + location.href + '\nWhy is this review false, defamatory or unlawful?\n')}">Report this review</a>
       ${r.response ? `
       <div class="review-response">
         <div class="review-response-label">💬 Provider's response<span class="review-response-date">${sanitize(r.responseAt || '')}</span></div>
@@ -2772,7 +2776,7 @@ async function submitReport() {
   ⚠️ Servify does not verify provider credentials. Please exercise due diligence before engaging any service provider. &nbsp;·&nbsp;
   <a href="/privacy-policy.html" style="color:var(--muted);text-decoration:none;" target="_blank">Privacy Policy</a> &nbsp;·&nbsp;
   <a href="/terms.html" style="color:var(--muted);text-decoration:none;" target="_blank">Terms & Conditions</a> &nbsp;·&nbsp;
-  <a href="/refund-policy.html" style="color:var(--muted);text-decoration:none;" target="_blank">Refund Policy</a> &nbsp;·&nbsp;
+  <a href="/refund-policy.html" style="color:var(--muted);text-decoration:none;" target="_blank">Refund Policy</a> · <a href="/provider-agreement.html">Provider Agreement</a> &nbsp;·&nbsp;
   &copy; 2026 Servify
 </div>
 

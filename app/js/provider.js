@@ -42,7 +42,7 @@ export function becomeProvider() {
       <div class="field"><label for="lo">${esc(t('Where are you based?'))}</label><select class="input" id="lo"><option value="">${esc(t('Choose your area'))}</option>${LOCS.map((x) => `<option ${S.profile && S.profile.location === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
       <div class="err" id="ferr" role="alert"></div>
       <button class="btn primary block" id="go" type="submit">${esc(t('Start my free trial'))}</button></form>` : `<a class="btn primary block" href="#/auth?m=up&r=provider">${esc(t('Create a provider account'))}</a>`}
-    <p class="fine">${esc(t('By continuing you agree to the Servify provider terms.'))}</p></div></div>`);
+    <p class="fine">${esc(t('By continuing you agree to the Servify provider terms.'))} <a href="${location.origin}/provider-agreement.html" target="_blank" rel="noopener">${esc(t('Read the Service Provider Agreement'))}</a></p></div></div>`);
   const f = $('#bf');
   if (f) f.addEventListener('submit', (e) => {
     e.preventDefault(); const err = $('#ferr'); err.textContent = '';

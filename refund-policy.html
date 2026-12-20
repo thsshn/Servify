@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Refund Policy — Servify</title>
-  <meta name="description" content="Servify's Refund and Cancellation Policy for provider subscriptions.">
+  <title>Refund &amp; Cancellation Policy — Servify</title>
+  <meta name="description" content="Servify subscription, free trial, cancellation and refund rules (English and Bahasa Malaysia).">
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
@@ -17,10 +17,10 @@
     .nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.5rem; color:var(--accent); text-decoration:none; letter-spacing:-0.04em; }
     .nav-back { font-size:0.9rem; color:var(--muted); text-decoration:none; display:flex; align-items:center; gap:6px; transition:color 0.2s; }
     .nav-back:hover { color:var(--ink); }
-    .hero { background:linear-gradient(135deg, #1a9e5c 0%, #157a47 100%); padding:4rem 2rem 3rem; text-align:center; }
-    .hero-badge { display:inline-block; background:rgba(255,255,255,0.2); color:white; font-size:0.75rem; font-weight:500; letter-spacing:2px; text-transform:uppercase; padding:5px 14px; border-radius:100px; margin-bottom:1.2rem; }
-    .hero h1 { font-family:'Syne',sans-serif; font-size:2.8rem; font-weight:800; color:white; letter-spacing:-0.03em; margin-bottom:0.75rem; }
-    .hero p { color:rgba(255,255,255,0.85); font-size:1rem; max-width:500px; margin:0 auto; }
+    .hero { background:var(--ink); padding:4rem 2rem 3rem; text-align:center; }
+    .hero-badge { display:inline-block; background:rgba(232,82,26,0.2); color:var(--accent); font-size:0.75rem; font-weight:500; letter-spacing:2px; text-transform:uppercase; padding:5px 14px; border-radius:100px; margin-bottom:1.2rem; border:1px solid rgba(232,82,26,0.3); }
+    .hero h1 { font-family:'Syne',sans-serif; font-size:clamp(1.9rem, 8vw, 2.8rem); overflow-wrap:break-word; font-weight:800; color:white; letter-spacing:-0.03em; margin-bottom:0.75rem; }
+    .hero p { color:rgba(255,255,255,0.6); font-size:1rem; max-width:500px; margin:0 auto; }
     .container { max-width:780px; margin:0 auto; padding:3rem 2rem 5rem; }
     .last-updated { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin-bottom:2.5rem; font-size:0.875rem; color:var(--muted); display:flex; align-items:center; gap:8px; }
     .last-updated strong { color:var(--ink); }
@@ -34,17 +34,21 @@
     a:hover { text-decoration:underline; }
     .highlight-box { background:var(--card); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:1.2rem 1.4rem; margin:1.2rem 0; }
     .highlight-box p { margin-bottom:0; }
-    .green-box { background:#f0faf5; border:1px solid #b7e4cc; border-left:4px solid #1a9e5c; border-radius:10px; padding:1.2rem 1.4rem; margin:1.2rem 0; }
-    .green-box p { margin-bottom:0; color:#0d5c33; }
-    .summary-table { width:100%; border-collapse:collapse; margin:1.2rem 0; background:var(--card); border-radius:10px; overflow:hidden; border:1px solid var(--border); }
-    .summary-table th { background:var(--accent); color:white; padding:12px 16px; text-align:left; font-family:'Syne',sans-serif; font-size:0.875rem; font-weight:600; }
-    .summary-table td { padding:12px 16px; border-bottom:1px solid var(--border); font-size:0.9rem; color:#3a3a3a; }
-    .summary-table tr:last-child td { border-bottom:none; }
-    .summary-table tr:nth-child(even) { background:#fafafa; }
+    .warning-box { background:#fff5f5; border:1px solid #fcc; border-left:4px solid #e53e3e; border-radius:10px; padding:1.2rem 1.4rem; margin:1.2rem 0; }
+    .warning-box p { margin-bottom:0; color:#c53030; }
     footer { background:var(--ink); padding:2rem; text-align:center; }
     footer p { color:#888; font-size:0.85rem; }
     footer a { color:var(--accent); text-decoration:none; }
   </style>
+<style>
+.lang-switch{display:flex;gap:10px;margin-bottom:1.6rem;flex-wrap:wrap}.lang-switch a{border:1.5px solid var(--border);border-radius:100px;padding:6px 14px;font-size:.85rem;background:#fff}
+.container h3{font-family:'Syne',sans-serif;font-size:1.1rem;margin:2rem 0 .7rem;padding-bottom:.4rem;border-bottom:2px solid var(--border)}
+.container h2{margin-top:3rem}
+.container table{width:100%;border-collapse:collapse;margin:0 0 1rem;font-size:.88rem;display:block;overflow-x:auto}
+.container th,.container td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;background:#fff}
+.container th{background:var(--cream)}
+.container ol{padding-left:1.4rem;margin-bottom:.9rem}.container ol li{font-size:.95rem;color:#3a3a3a;margin-bottom:.4rem}
+</style>
 </head>
 <body>
 
@@ -54,120 +58,73 @@
 </nav>
 
 <div class="hero">
-  <div class="hero-badge">Legal</div>
-  <h1>Refund Policy</h1>
-  <p>Our fair and transparent refund and cancellation policy for Servify subscriptions.</p>
+  <div class="hero-badge">Legal · Undang-undang</div>
+  <h1>Refund &amp; Cancellation Policy</h1>
+  <p>Polisi Bayaran Balik &amp; Pembatalan · English and Bahasa Malaysia</p>
 </div>
 
 <div class="container">
-
-  <div class="last-updated">
-    📅 <span>Last updated: <strong>18 December 2026</strong> &nbsp;·&nbsp; Effective date: <strong>1 May 2026</strong></span>
-  </div>
-
-  <div class="green-box">
-    <p>✅ <strong>Simple summary:</strong> Cancel anytime. No questions asked. You keep access until the end of your billing period. Refunds are available within 7 days of payment if you haven't used the subscription.</p>
-  </div>
-
-  <section>
-    <h2><span class="num">1</span> Free Trial</h2>
-    <p>All new service provider accounts on Servify receive a <strong>30-day free trial</strong> with full access to all features. The 30 days start when your first listing goes live, not when you sign up. No credit card or payment is required. Providers who join before online payments are available stay free until at least 31 January 2027. One free trial per person (per MyKad).</p>
-    <p>At the end of your free trial, your listing stays live for 3 more days and is then paused unless you subscribe to a paid plan. You are never charged automatically unless you choose to turn on auto-renew yourself.</p>
+  <div class="lang-switch"><a href="#en">English</a><a href="#bm">Bahasa Malaysia</a></div>
+  <section id="en" lang="en">
+  <h2>English</h2>
+<p>Version 2.0 · Effective date: 21 December 2026</p>
+<h3>1. Who this applies to</h3>
+<p>1.1 This policy applies to Providers’ Subscriptions. Customers pay Servify nothing. Payments between Customers and Providers for Services are outside this policy (see clause 8).</p>
+<h3>2. Free trial</h3>
+<p>2.1 Each Provider gets one free trial of 30 days, starting on the day their first Listing goes live after the Identity Check. One trial per person: a MyKad already used for a trial does not get another.</p>
+<p>2.2 <strong>Launch offer:</strong> Providers who join before online payment is available stay free until the later of 31 January 2027 and 30 days after their first Listing goes live. If online payment is still not available on that date, we extend the free period and email you the new end date at least 14 days before it.</p>
+<p>2.3 No card is needed for the trial. Nothing is charged when it ends unless you have switched on automatic renewal.</p>
+<h3>3. Price</h3>
+<p>3.1 The Subscription costs RM30 for each 30-day period, including any applicable taxes.</p>
+<p>3.2 <strong>Launch price:</strong> Providers who join before 1 July 2027 keep RM30 per period until 31 December 2027, even if the standard price rises earlier. Any lower price locked in at an earlier sign-up is honoured on the same terms.</p>
+<p>3.3 <strong>Price increases:</strong> we email you at least 30 days before a higher price applies to you. You may stop before it applies.</p>
+<h3>4. Referral reward</h3>
+<p>4.1 For each new Provider who signs up with your referral link and passes the Identity Check, you receive one free 30-day period, up to 6 per calendar year.</p>
+<p>4.2 Free periods are used automatically when your trial or paid period ends. They have no cash value, cannot be transferred, and lapse if your account is closed. Self-referrals, duplicate accounts and referrals of fake identities are not rewarded and may lead to suspension.</p>
+<h3>5. How to pay</h3>
+<p>5.1 <strong>Pay each period:</strong> pay RM30 by DuitNow or bank transfer using the details we send you. Each payment keeps your Listings live for 30 days. Nothing is charged automatically.</p>
+<p>5.2 <strong>Automatic renewal by card (optional):</strong> if you switch it on and give consent, your card is charged RM30 when your trial or current period ends and then every 30 days. We email you at least 3 days before every charge with the date, the amount and a link to switch it off.</p>
+<h3>6. Stopping your Subscription</h3>
+<p>6.1 Pay-each-period: simply do not renew. Automatic renewal: switch it off in Dashboard → Subscription at any time. There is no fee and no minimum term.</p>
+<p>6.2 Your Listings stay live until the end of the period you paid for, then are paused (hidden, not deleted). You can renew at any time to bring them back.</p>
+<p>6.3 To delete your account, use Dashboard → Settings or email us. Your account, Listings and Listing photos are deleted straight away. Identity Check photos are deleted within 30 days, and records we must keep by law are kept (see the Privacy Notice).</p>
+<h3>7. Failed payments and refunds</h3>
+<p>7.1 <strong>Failed automatic payment:</strong> your Listings stay live for 3 days while you update your card; then they are paused until payment is made. There are no late fees.</p>
+<p>7.2 <strong>First paid period:</strong> you may ask for a full refund within 7 days of your first payment if you have not received any Customer enquiry through Servify since that payment.</p>
+<p>7.3 <strong>Later periods:</strong> renewals are not refundable, except in these cases, where we refund as stated:</p>
+<ul>
+<li>a billing error or duplicate charge: full refund of the wrong charge;</li>
+<li>a charge made after you switched off automatic renewal: full refund;</li>
+<li>your account is closed by Servify for reasons that are not your fault: refund of the unused days of the current period;</li>
+<li>you close your account because you do not accept a change to the Terms, before the change takes effect: refund of the unused days of the current period;</li>
+<li>the Platform is unavailable for more than 72 hours in a row because of our systems: a credit for the lost days on your next period.</li>
+</ul>
+<p>7.4 No refund is due when an account is suspended or closed for breaching the Terms or the Service Provider Agreement.</p>
+<p>7.5 Ask for a refund at servify.my@gmail.com with your account email and reason. We reply within 3 working days. Approved refunds go to the original card, or by bank transfer for DuitNow/bank payments, within 14 working days.</p>
+<h3>8. Payments for Services</h3>
+<p>8.1 Servify does not handle money paid by Customers to Providers and cannot refund it. Report a dishonest Provider to us; we will investigate and may remove the Listing. You may also claim against the Provider at the Tribunal for Consumer Claims Malaysia (ttpm.kpdn.gov.my) or in court.</p>
+<h3>9. Your statutory rights</h3>
+<p>9.1 Nothing in this policy limits any right you have under the Consumer Protection Act 1999 or other law that cannot be excluded by agreement. Complaints may also be made to the Ministry of Domestic Trade and Cost of Living (KPDN).</p>
   </section>
-
-  <section>
-    <h2><span class="num">2</span> Subscription Plans</h2>
-    <table class="summary-table">
-      <thead>
-        <tr><th>Plan</th><th>Price</th><th>Billing</th><th>Features</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Free Trial</td><td>RM0</td><td>30 days from your first live listing, once per person</td><td>Full access</td></tr>
-        <tr><td>Standard</td><td>RM30</td><td>Per 30 days: pay each month, or auto-renew until you turn it off</td><td>Full access, active listings</td></tr>
-      </tbody>
-    </table>
-    <p>Servify Exclusive (SSM registration in progress). All prices are in Malaysian Ringgit (RM) and inclusive of any applicable taxes. You can pay each month by <strong>DuitNow or bank transfer</strong> (nothing is charged automatically), or, when it is shown in your dashboard, turn on <strong>auto-renew by card</strong>: your card is then charged RM30 every 30 days until you turn auto-renew off. We email you at least 3 days before each automatic charge. Servify never sees or stores your full card number.</p>
+  <section id="bm" lang="ms">
+  <h2>Bahasa Malaysia</h2>
+<ol>
+<li><strong>Skop:</strong> polisi ini terpakai kepada Langganan Penyedia. Pelanggan tidak membayar apa-apa kepada Servify. Bayaran antara Pelanggan dan Penyedia berada di luar polisi ini.</li>
+<li><strong>Percubaan percuma:</strong> satu percubaan 30 hari bagi setiap orang, bermula apabila Senarai pertama disiarkan selepas Semakan Identiti. <strong>Tawaran pelancaran:</strong> Penyedia yang menyertai sebelum bayaran dalam talian tersedia kekal percuma sehingga tarikh yang lebih lewat antara 31 Januari 2027 dan 30 hari selepas Senarai pertama disiarkan; jika bayaran dalam talian masih belum tersedia, kami melanjutkannya dan memaklumkan tarikh baharu sekurang-kurangnya 14 hari lebih awal. Tiada caj apabila percubaan tamat kecuali anda menghidupkan pembaharuan automatik.</li>
+<li><strong>Harga:</strong> RM30 bagi setiap tempoh 30 hari, termasuk cukai yang terpakai. <strong>Harga pelancaran:</strong> Penyedia yang menyertai sebelum 1 Julai 2027 mengekalkan RM30 sehingga 31 Disember 2027; harga lebih rendah yang dikunci lebih awal dihormati dengan syarat yang sama. Kenaikan harga dimaklumkan melalui e-mel sekurang-kurangnya 30 hari lebih awal.</li>
+<li><strong>Ganjaran rujukan:</strong> satu tempoh percuma 30 hari bagi setiap Penyedia baharu yang dirujuk dan lulus Semakan Identiti, maksimum 6 setahun; tiada nilai tunai, tidak boleh dipindah dan luput jika akaun ditutup. Rujukan sendiri atau akaun palsu tidak diberi ganjaran.</li>
+<li><strong>Cara bayaran:</strong> bayar RM30 setiap tempoh melalui DuitNow atau pindahan bank (tiada caj automatik), atau hidupkan pembaharuan automatik dengan kad selepas memberikan persetujuan; kami e-mel anda sekurang-kurangnya 3 hari sebelum setiap caj.</li>
+<li><strong>Berhenti:</strong> jangan perbaharui, atau matikan pembaharuan automatik di Papan Pemuka → Langganan; tiada yuran dan tiada tempoh minimum. Senarai kekal sehingga akhir tempoh berbayar, kemudian dijeda (tidak dipadam). Pemadaman akaun: akaun, Senarai dan gambar Senarai dipadam serta-merta; gambar Semakan Identiti dipadam dalam masa 30 hari; rekod yang diwajibkan oleh undang-undang disimpan.</li>
+<li><strong>Bayaran gagal dan bayaran balik:</strong> tempoh tangguh 3 hari, tanpa yuran lewat. Bayaran pertama: bayaran balik penuh jika diminta dalam masa 7 hari dan tiada pertanyaan Pelanggan diterima sejak bayaran itu. Pembaharuan tidak dikembalikan kecuali: kesilapan atau caj berganda (bayaran balik penuh); caj selepas pembaharuan automatik dimatikan (bayaran balik penuh); akaun ditutup oleh Servify bukan atas kesalahan anda (bayaran balik hari yang belum digunakan); anda menutup akaun kerana tidak menerima perubahan Terma (bayaran balik hari yang belum digunakan); Platform tidak tersedia lebih 72 jam berturut-turut (kredit). Tiada bayaran balik jika akaun digantung atau ditutup kerana melanggar Terma. Mohon melalui servify.my@gmail.com; jawapan dalam masa 3 hari bekerja; bayaran balik dalam masa 14 hari bekerja.</li>
+<li><strong>Bayaran untuk Perkhidmatan:</strong> Servify tidak mengendalikan wang antara Pelanggan dan Penyedia. Laporkan Penyedia yang tidak jujur kepada kami; anda juga boleh menuntut di Tribunal Tuntutan Pengguna Malaysia (ttpm.kpdn.gov.my).</li>
+<li><strong>Hak berkanun:</strong> polisi ini tidak mengehadkan hak anda di bawah Akta Perlindungan Pengguna 1999. Aduan juga boleh dibuat kepada Kementerian Perdagangan Dalam Negeri dan Kos Sara Hidup (KPDN).</li>
+</ol>
   </section>
-
-  <section>
-    <h2><span class="num">3</span> Cancellation Policy</h2>
-    <p>If you pay month by month, you never need to "cancel": simply don't renew. If you turned on auto-renew, turn it off any time in <strong>Dashboard → Subscription</strong> and you won't be charged again. There are no cancellation fees and no minimum commitment period.</p>
-    <ul>
-      <li>Your listing will remain active until the end of your current billing period</li>
-      <li>If you don't renew, your listings are paused at the end of your paid 30 days</li>
-      <li>Your profile and data will be retained for 30 days after cancellation in case you wish to resubscribe</li>
-      <li>After 30 days of inactivity, your listing will be deactivated (not deleted)</li>
-    </ul>
-    <div class="highlight-box">
-      <p>Want your listings taken down straight away, or your account deleted? Email <a href="mailto:servify.my@gmail.com">servify.my@gmail.com</a> and we'll handle it within 24 hours. You can also delete your account yourself in <strong>Dashboard → Settings</strong>.</p>
-    </div>
-  </section>
-
-  <section>
-    <h2><span class="num">4</span> Refund Policy</h2>
-    <p>We want you to be satisfied with Servify. Our refund policy is as follows:</p>
-    <p><strong>Eligible for a full refund:</strong></p>
-    <ul>
-      <li>You request a refund within <strong>7 days</strong> of your first payment</li>
-      <li>You have not received any customer enquiries or contacts through Servify during this period</li>
-      <li>This is your first subscription payment (not applicable to repeat subscribers)</li>
-    </ul>
-    <p><strong>Not eligible for a refund:</strong></p>
-    <ul>
-      <li>Refund request made after 7 days of payment</li>
-      <li>You have already received customer enquiries through the platform</li>
-      <li>Repeat subscription renewals</li>
-      <li>Partial month refunds — we do not prorate refunds</li>
-      <li>Accounts suspended due to Terms of Service violations</li>
-    </ul>
-    <div class="highlight-box">
-      <p>To request a refund, email <a href="mailto:servify.my@gmail.com">servify.my@gmail.com</a> with your registered email and reason for refund. We will respond within 3 business days. Approved refunds are paid back by bank transfer within 7–14 business days.</p>
-    </div>
-  </section>
-
-  <section>
-    <h2><span class="num">5</span> Service Disputes</h2>
-    <p>Servify is a marketplace platform only. We do not provide, manage or oversee the actual services delivered by providers. Therefore:</p>
-    <ul>
-      <li>Servify does not offer refunds for disputes between customers and service providers</li>
-      <li>All service agreements and payments between customers and providers are handled directly between them</li>
-      <li>If you have a dispute with a provider, we encourage you to resolve it directly or contact us to report the provider</li>
-    </ul>
-    <p>If a provider is found to be fraudulent or in violation of our Terms, we will take action including listing removal and account suspension.</p>
-  </section>
-
-  <section>
-    <h2><span class="num">6</span> Platform Downtime</h2>
-    <p>In the event of significant platform downtime (more than 72 consecutive hours) caused by our infrastructure, affected subscribers may be eligible for a prorated credit on their next billing cycle. We will assess these situations on a case-by-case basis.</p>
-  </section>
-
-  <section>
-    <h2><span class="num">7</span> Consumer Rights</h2>
-    <p>This Refund Policy does not limit your rights under the <strong>Consumer Protection Act 1999 (Malaysia)</strong>. If you believe your consumer rights have been violated, you may also file a complaint with:</p>
-    <ul>
-      <li><strong>Tribunal for Consumer Claims Malaysia (TTPM)</strong> — <a href="https://ttpm.kpdnhep.gov.my" target="_blank" rel="noopener">ttpm.kpdnhep.gov.my</a></li>
-      <li><strong>KPDNHEP</strong> — Ministry of Domestic Trade and Consumer Affairs</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2><span class="num">8</span> Contact Us</h2>
-    <p>For any refund requests or billing enquiries:</p>
-    <ul>
-      <li>📧 Email: <a href="mailto:servify.my@gmail.com">servify.my@gmail.com</a></li>
-      <li>⏰ Response time: Within 24 hours on weekdays</li>
-    </ul>
-  </section>
-
 </div>
 
 <footer>
-  <p>&copy; 2026 Servify Exclusive. All rights reserved. &nbsp;·&nbsp; <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="/terms.html">Terms & Conditions</a> &nbsp;·&nbsp; <a href="/refund-policy.html">Refund Policy</a></p>
+  <p>&copy; 2026 Servify Exclusive (business registration in progress) &nbsp;·&nbsp; <a href="mailto:servify.my@gmail.com">servify.my@gmail.com</a> &nbsp;·&nbsp; <a href="/terms.html">Terms</a> &nbsp;·&nbsp; <a href="/privacy-policy.html">Privacy</a> &nbsp;·&nbsp; <a href="/refund-policy.html">Refund Policy</a> &nbsp;·&nbsp; <a href="/provider-agreement.html">Provider Agreement</a></p>
 </footer>
-
-
-
-
 <script src="/pwa-install.js"></script>
 </body>
 </html>

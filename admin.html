@@ -235,6 +235,16 @@ th.num{text-align:right}
 .toast.err{background:var(--red)}
 @keyframes up{from{transform:translateY(8px);opacity:0}}
 
+window.removeReviewById = async function () {
+  const id = (document.getElementById('rv-del-id') || {}).value?.trim() || '';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) { toast('That is not a valid review ID.', true); return; }
+  const ok = await confirmBox({ title: 'Remove this review?', body: 'The review will be deleted permanently. Do this only after checking the report.', cta: 'Remove review', danger: true });
+  if (!ok) return;
+  if (!await run(db.from('reviews').delete().eq('id', id), 'Review removed')) return;
+  await log('delete_review', 'reviews', id);
+  document.getElementById('rv-del-id').value = '';
+};
+
 /* Enquiries */
 .msg{padding:14px 16px;border-bottom:1px solid var(--line-2)}
 .msg:last-child{border-bottom:0}
@@ -868,6 +878,7 @@ function pReports() {
   const tabs = [['open', 'Open'], ['resolved', 'Resolved'], ['dismissed', 'Dismissed'], ['all', 'All']];
   const rows = S.reports.filter((r) => S.reportTab === 'all' || r.status === S.reportTab);
   return `<div class="toolbar"><div class="seg" role="tablist">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${S.reportTab === k}" class="${S.reportTab === k ? 'on' : ''}" data-tab="reportTab" data-v="${k}">${v}<span class="n">${k === 'all' ? S.reports.length : S.reports.filter((r) => r.status === k).length}</span></button>`).join('')}</div></div>
+    <div class="panel" style="margin-bottom:12px"><div class="panel-h"><h2>Remove a reported review</h2><span class="sub">Paste the review ID from the report email. Removal is permanent.</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px"><input id="rv-del-id" placeholder="Review ID" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><button class="btn sm danger" onclick="removeReviewById()">Remove review</button></div></div>
     <div class="panel">${rows.length ? rows.map((r) => { const l = listingById(r.listing_id); return `<div class="msg">
       <div class="top"><span class="badge ${r.status === 'open' ? 'b-red' : 'b-grey'}">${esc(r.status)}</span><strong>${esc(r.reason || 'No reason given')}</strong><span class="meta">· ${esc(ago(r.created_at))} · by ${esc(r.reporter_id ? personName(r.reporter_id) : 'a visitor')}</span></div>
       <div class="meta" style="margin-top:4px">Listing: ${l ? `<button class="help" style="text-decoration:underline" data-open-listing="${esc(l.id)}">${esc(l.title)}</button> ${listingBadge(l.status)}` : 'deleted listing'}</div>
