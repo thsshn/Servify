@@ -2011,11 +2011,13 @@ function toggleEditBiz() {
 // ════════════════════════════════════
 // CHANGE PASSWORD
 // ════════════════════════════════════
+const COMMON_PW = new Set('password1 password12 password123 password1234 passw0rd1 qwerty123 qwerty1234 abc12345 abcd1234 abcd12345 admin123 admin1234 welcome1 welcome123 iloveyou1 letmein1 malaysia1 malaysia123 servify1 servify123 sayang123 sayang1234 aa123456 a1234567 a12345678 asdf1234 zaq12wsx 1qaz2wsx p@ssw0rd p@ssword1 changeme1 football1 monkey123 dragon123 sunshine1 princess1 baseball1 superman1 starwars1 master123 qwertyuiop1'.split(' ')); const isCommonPw = (v) => COMMON_PW.has(String(v || '').toLowerCase());
 async function changePassword() {
   const pw = document.getElementById('new-pw').value;
   const pw2 = document.getElementById('new-pw-confirm').value;
   const err = document.getElementById('pw-change-err');
 
+  if (isCommonPw(pw)) { err.textContent = 'That password is too common and easy to guess. Please choose another.'; err.style.display='block'; return; }
   if (!(v=>v.length>=8&&/[a-z]/.test(v)&&/[A-Z]/.test(v)&&/[0-9]/.test(v))(pw)) { err.textContent = 'Use at least 8 characters with an uppercase letter, a lowercase letter and a number.'; err.style.display='block'; return; }
   if (pw !== pw2) { err.textContent = 'Passwords do not match.'; err.style.display='block'; return; }
   err.style.display = 'none';
