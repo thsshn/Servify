@@ -30,7 +30,7 @@
 <title>Servify — Find Local Services in Malaysia | Services, Simplified</title>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://servifymy.com/#org","name":"Servify","legalName":"Servify Exclusive","url":"https://servifymy.com/","logo":"https://servifymy.com/icon-512.png","areaServed":"MY"},
+ {"@type":"Organization","@id":"https://servifymy.com/#org","name":"Servify","url":"https://servifymy.com/","logo":"https://servifymy.com/icon-512.png","areaServed":"MY"},
  {"@type":"WebSite","@id":"https://servifymy.com/#site","url":"https://servifymy.com/","name":"Servify","inLanguage":["en-MY","ms-MY"],"publisher":{"@id":"https://servifymy.com/#org"}}
 ]}
 </script>
@@ -792,7 +792,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     </div>
     <div class="hero-stats">
       <div class="stat"><span class="stat-num">23+</span><span class="stat-label">Categories</span></div>
-      <div class="stat"><span class="stat-num">20+</span><span class="stat-label">Cities</span></div>
+      <div class="stat"><span class="stat-num">Ipoh</span><span class="stat-label">Launching first</span></div>
       <div class="stat"><span class="stat-num">Free</span><span class="stat-label">For customers</span></div>
     </div>
   </div>
@@ -801,25 +801,25 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
       <div class="fc-cat">Catering</div>
       <div class="fc-avatar" style="background:#fff4f0">🍽️</div>
       <div class="fc-title">Full Event Catering</div>
-      <div class="fc-row"><div class="fc-price">From RM 45/pax</div><div class="fc-rating">⭐ 4.9</div></div>
+      <div class="fc-row"><div class="fc-price">Example</div></div>
     </div>
     <div class="float-card fc2">
       <div class="fc-cat">Cleaning</div>
       <div class="fc-avatar" style="background:#f0f4ff">🧹</div>
       <div class="fc-title">Deep Home Clean</div>
-      <div class="fc-row"><div class="fc-price">From RM 120</div><div class="fc-badge" style="background:#e8f7ef;color:#1a9e5c">Available Today</div></div>
+      <div class="fc-row"><div class="fc-price">Example</div></div>
     </div>
     <div class="float-card fc3">
       <div class="fc-cat">Events</div>
       <div class="fc-avatar" style="background:#f5f0ff">🎉</div>
       <div class="fc-title">Wedding Planner</div>
-      <div class="fc-row"><div class="fc-price">From RM 2,000</div><div class="fc-rating">⭐ 5.0</div></div>
+      <div class="fc-row"><div class="fc-price">Example</div></div>
     </div>
     <div class="float-card fc4">
       <div class="fc-cat">Photography</div>
       <div class="fc-avatar" style="background:#fff9e6">📸</div>
       <div class="fc-title">Event Photography</div>
-      <div class="fc-row"><div class="fc-price">From RM 300/hr</div><div class="fc-rating">⭐ 4.8</div></div>
+      <div class="fc-row"><div class="fc-price">Example</div></div>
     </div>
   </div>
 </section>
@@ -1049,7 +1049,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© 2026 Servify Exclusive (SSM registration in progress) · Ipoh, Perak, Malaysia · <a href="#" onclick="openContactModal();return false;" style="color:inherit">Contact us</a></p>
+    <p>© 2026 Servify · free beta · Ipoh, Perak, Malaysia · <a href="#" onclick="openContactModal();return false;" style="color:inherit">Contact us</a></p>
     <p>
       <a href="/privacy-policy.html" style="color:rgba(255,255,255,0.35);text-decoration:none;margin-right:12px">Privacy Policy</a>
       <a href="/terms.html" style="color:rgba(255,255,255,0.35);text-decoration:none;margin-right:12px">Terms & Conditions</a>
@@ -1365,15 +1365,6 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin:10px 0 18px">There's nothing to pay. Your listings stay live for free during the beta. Before any pricing starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p>
     <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px" onclick="closeModal('payment-modal')">Got it</button>
     <div style="display:none">
-    <div class="plan-summary">
-      <div><div class="plan-summary-label">Plan</div><div class="plan-summary-name">Servify Provider — 30 days</div></div>
-      <div style="text-align:right"><div class="plan-summary-price">RM 30</div><div class="plan-summary-period">one-off · renew anytime</div></div>
-    </div>
-    <ol style="margin:16px 0 18px 18px;color:var(--muted);font-size:0.9rem;line-height:1.7">
-      <li>Tap the button below to send us a message.</li>
-      <li>We'll reply by email with our DuitNow / bank details.</li>
-      <li>Send RM 30 and the receipt. We activate your account within 1 working day.</li>
-    </ol>
     <a id="pay-wa-link" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;text-decoration:none" href="#">✉️ Message us to pay →</a>
     </div>
     <p style="font-size:0.78rem;color:var(--muted);margin-top:12px;text-align:center">🔒 Servify will never ask for your card number, CVV or online-banking password.</p>
@@ -2529,7 +2520,7 @@ function openRenewMessage(email) {
   openContactModal();
   const subj = document.getElementById('c-subject'); if (subj) subj.value = 'Payment Issue';
   const msg = document.getElementById('c-msg');
-  if (msg && !msg.value) { msg.value = `Hi Servify, I'd like to pay RM 30 to renew my provider listings for 30 days. Please send me your DuitNow / bank details.${email ? '\nAccount email: ' + email : ''}`; msg.dispatchEvent(new Event('input')); }
+  if (msg && !msg.value) { msg.value = `Hi Servify, I have a question about my Servify provider listings. Please send me your DuitNow / bank details.${email ? '\nAccount email: ' + email : ''}`; msg.dispatchEvent(new Event('input')); }
   const em = document.getElementById('c-email'); if (em && email && !em.value) em.value = email;
 }
 function openPaymentModal() {
@@ -2544,7 +2535,7 @@ function openPaymentModal() {
     }
     const link = document.getElementById('pay-wa-link');
     if (SERVIFY_WA) {
-      const msg = `Hi Servify, I'd like to pay RM 30 to renew my provider listings.\nAccount email: ${user.email || ''}`;
+      const msg = `Hi Servify, I have a question about my Servify provider listings.\nAccount email: ${user.email || ''}`;
       link.href = `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent(msg)}`; link.target = '_blank'; link.onclick = null;
       link.textContent = '💬 Pay via WhatsApp →';
     } else {

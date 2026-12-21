@@ -1774,7 +1774,7 @@ function renderBillingPage() {
   const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.875rem"><span style="color:var(--muted)">${k}</span><span style="font-weight:600;text-align:right">${v}</span></div>`;
   const dateLabel = s.kind === 'trial' ? 'Free until' : s.kind === 'not_started' ? 'Free until' : s.kind === 'ended' ? 'Status' : autoOn ? 'Next charge' : 'Paid until';
   const dateVal = s.kind === 'not_started' ? '31 May 2027' : s.kind === 'ended' ? 'Listings hidden' : s.until ? fmtMY(s.until) : '—';
-  const wa = !SERVIFY_WA ? 'index.html?contact=renew' : `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I\'d like to pay RM30 for my Servify plan (' + (currentUser?.email || '') + ').')}`;
+  const wa = !SERVIFY_WA ? 'index.html?contact=renew' : `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I have a question about my Servify plan (' + (currentUser?.email || '') + ').')}`;
 
   let actions = '';
   if (s.kind === 'not_started') {
@@ -2368,7 +2368,7 @@ async function startPayment() {
 
     if (res.error || !res.data?.payment_url) {
       showToast('error', 'Could not create payment. Please try WhatsApp instead.');
-      if (btn) { btn.textContent = '💳 Pay RM 30 via FPX →'; btn.disabled = false; }
+      if (btn) { btn.textContent = '💳 Online payment →'; btn.disabled = false; }
       return;
     }
 
@@ -2377,7 +2377,7 @@ async function startPayment() {
 
   } catch (err) {
     showToast('error', 'Payment error: ' + (err.message || 'Please try again.'));
-    if (btn) { btn.textContent = '💳 Pay RM 30 via FPX →'; btn.disabled = false; }
+    if (btn) { btn.textContent = '💳 Online payment →'; btn.disabled = false; }
   }
 }
 
