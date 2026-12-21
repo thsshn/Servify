@@ -20,7 +20,7 @@ export async function me() {
       <div style="margin-top:4px;display:flex;gap:6px"><span class="badge g">${esc(isProv ? t('Provider') : staff ? t('Staff') : t('Customer'))}</span>${isProv && S.kyc !== 'approved' ? `<span class="badge p">${esc(S.kyc === 'pending' ? t('Awaiting approval') : t('Not active'))}</span>` : ''}${p.phone_verified_at ? `<span class="badge v">${icon('check', 'sm')}${esc(t('Phone verified'))}</span>` : ''}</div></div>${icon('chev')}</a>
     ${isProv ? `<div id="provbox"></div>` : `<a class="plan" href="#/become-provider" style="text-decoration:none;background:linear-gradient(135deg,#e8521a,#f08a4b)"><div><div class="l">${esc(t('Earn with Servify'))}</div><div class="v">${esc(t('Offer your service'))}</div></div>${icon('chev')}</a>`}
     <div class="group-label">${esc(t('Activity'))}</div>
-    <div class="list">${row('#/saved', 'heart', t('Saved'), t('{n} services', { n: S.saved.size }))}${row('#/chats', 'chat', t('Chats'))}${row('#/enquiries', 'inbox', t('My enquiries'), t('Requests you’ve sent to providers'))}${row('#/notifications', 'bell', t('Notifications'))}</div>
+    <div class="list">${row('#/saved', 'heart', t('Saved'), t('{n} services', { n: S.saved.size }))}${row('#/enquiries', 'inbox', t('My enquiries'), t('Requests you’ve sent to providers'))}${row('#/notifications', 'bell', t('Notifications'))}</div>
     ${isProv ? `<div class="group-label">${esc(t('My business'))}</div><div class="list">${row('#/my-listings', 'list', t('My listings'))}${row('#/leads', 'inbox', t('Customer leads'))}${row('#/business', 'store', t('Business profile'))}${row('#/verify', 'shield', t('IC verification'))}${row('#/plan', 'card', t('Plan & billing'))}</div>` : ''}
     ${staff ? `<div class="group-label">${esc(t('Staff'))}</div><div class="list">${row(SITE + '/admin.html', 'shield', t('Open admin console'), t('Opens in your browser'))}</div>` : ''}
     <div class="group-label">${esc(t('Help & settings'))}</div>
@@ -86,7 +86,7 @@ export async function settings() {
     <div class="list">${btnRow('pw', 'lock', t('Change password'))}${btnRow('outall', 'logout', t('Sign out of all devices'))}${row('#/blocked', 'block', t('Blocked people'))}</div>
     <div class="group-label">${esc(t('Your data'))}</div>
     <div class="list">${btnRow('dl', 'doc', t('Download my data'))}${row(SITE + '/privacy-policy.html', 'doc', t('Privacy Policy'))}${row(SITE + '/terms.html', 'doc', t('Terms of Service'))}</div>
-    <div class="list" style="margin-top:14px">${btnRow('del', 'trash', t('Delete my account'), 'danger')}</div>
+    <div class="list" style="margin-top:14px">${btnRow('del', 'trash', t('Delete my account'), 'danger')}${row(SITE + '/delete-account.html', 'doc', t('How account deletion works'), t('What we delete and what we keep'))}</div>
   </div>`);
   $('#en').onchange = async (e) => {
     const prefs = { ...np, email_notif: e.target.checked };
@@ -149,9 +149,9 @@ export async function blocked() {
   mount(`<div class="screen no-tabs">${header(t('Blocked people'))}<div id="bl"></div></div>`);
   const { data } = await db.from('user_blocks').select('blocked_id,created_at').order('created_at', { ascending: false });
   const list = data || [];
-  $('#bl').innerHTML = list.length ? `<p class="pad" style="color:var(--muted);font-size:13.5px">${esc(t('Blocked people can’t message you.'))}</p><div class="list">${list.map((b, i) => `<div class="row"><span class="tx"><span class="t">${esc(t('Blocked user {n}', { n: i + 1 }))}</span><span class="d" style="display:block">${esc(t('Blocked {when}', { when: ago(b.created_at) }))}</span></span><button class="btn sm" data-ub="${esc(b.blocked_id)}">${esc(t('Unblock'))}</button></div>`).join('')}</div>`
-    : `<div class="empty"><div class="em">🙂</div><h3>${esc(t('No one blocked'))}</h3><p>${esc(t('You can block someone from a chat or their profile.'))}</p></div>`;
-  $('#bl').addEventListener('click', async (e) => { const b = e.target.closest('[data-ub]'); if (!b) return; await db.from('user_blocks').delete().eq('blocker_id', S.user.id).eq('blocked_id', b.dataset.ub); toast(t('Unblocked')); blocked(); });
+  $('#bl').innerHTML = list.length ? `<p class="pad" style="color:var(--muted);font-size:13.5px">${esc(t('You don’t see listings from people you’ve blocked.'))}</p><div class="list">${list.map((b, i) => `<div class="row"><span class="tx"><span class="t">${esc(t('Blocked user {n}', { n: i + 1 }))}</span><span class="d" style="display:block">${esc(t('Blocked {when}', { when: ago(b.created_at) }))}</span></span><button class="btn sm" data-ub="${esc(b.blocked_id)}">${esc(t('Unblock'))}</button></div>`).join('')}</div>`
+    : `<div class="empty"><div class="em">🙂</div><h3>${esc(t('No one blocked'))}</h3><p>${esc(t('You can block a provider from the ⋯ menu on their listing.'))}</p></div>`;
+  $('#bl').addEventListener('click', async (e) => { const b = e.target.closest('[data-ub]'); if (!b) return; await db.from('user_blocks').delete().eq('blocker_id', S.user.id).eq('blocked_id', b.dataset.ub); if (S.blocked) S.blocked.delete(b.dataset.ub); S.cache && S.cache.clear && S.cache.clear(); toast(t('Unblocked')); blocked(); });
 }
 
 export async function myEnquiries() {
@@ -169,9 +169,9 @@ export async function help() {
     <div class="pad"><div class="card" style="padding:16px;display:flex;gap:12px;align-items:center"><span style="font-size:34px">🛟</span><div style="flex:1"><strong>${esc(t('We’re here to help'))}</strong><div style="color:var(--muted);font-size:13.5px">${esc(t('We usually reply within 24 hours. Urgent safety issues first.'))}</div></div></div>
     <a class="btn primary block" href="#/help/new" style="margin-top:12px">${esc(t('Contact support'))}</a></div>
     <div class="group-label">${esc(t('Common questions'))}</div>
-    <div class="list">${faq('How do I know a provider is real?', 'Look for the green Verified badge. It means our team checked their MyKad (and SSM for businesses). Read reviews and chat before you pay.')}
-      ${faq('Is Servify free for customers?', 'Yes. Searching, chatting and contacting providers is completely free.')}
-      ${faq('How do I list my service?', 'Tap “Offer” at the bottom, create your listing and verify your IC. It's free during our beta.')}
+    <div class="list">${faq('How do I know a provider is real?', 'Look for the green Verified badge. It means our team checked their MyKad (and SSM for businesses). Read reviews and message them on WhatsApp before you pay.')}
+      ${faq('Is Servify free for customers?', 'Yes. Searching and contacting providers is completely free.')}
+      ${faq('How do I list my service?', 'Tap “Offer” at the bottom, create your listing and verify your IC. It’s free during our beta.')}
       ${faq('Someone asked me to pay a deposit. Is it safe?', 'Only pay after you’ve checked the provider and agreed the job in writing. Never pay to a personal account for “booking fees”. Report anything suspicious.')}
       ${faq('How do I delete my account?', 'Go to Me → Account & privacy → Delete my account.')}</div>
     <div class="group-label">${esc(t('Your requests'))}</div><div id="tk" class="stack"></div>

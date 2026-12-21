@@ -38,6 +38,9 @@ async function ratingsFor(ids) {
   return out;
 }
 function isDemo(l) { return /^\s*\[demo\]/i.test(l.provider_name || '') || /^\s*\[demo\]/i.test(l.title || ''); }
+// Once real providers are live, hide the sample listings from browsing.
+// Also hides listings from providers this person has blocked.
+export const dropSamples = (list0) => { const list = list0.filter((l) => !(S.blocked && S.blocked.has(l.user_id))); return list.some((l) => !isDemo(l)) ? list.filter((l) => !isDemo(l)) : list; };
 export const cleanName = (n) => String(n || '').replace(/^\s*\[demo\]\s*/i, '');
 
 export function card(l, r, { wide = false } = {}) {
@@ -120,7 +123,7 @@ export async function home() {
   const { data, error } = await cached('home:' + S.loc, 60000, () => q);
   if (!$('#fresh')) return;
   if (error) { $('#fresh').innerHTML = `<div class="empty"><h3>${esc(t('Couldn’t load listings'))}</h3><p>${esc(friendlyError(error))}</p><button class="btn" data-reload>${esc(t('Try again'))}</button></div>`; return; }
-  let list = (data || []).slice().sort((a, b) => isDemo(a) - isDemo(b));
+  let list = dropSamples(data || []).slice().sort((a, b) => isDemo(a) - isDemo(b));
   if (!$('#fresh')) return;
   const r = await cached('rat:' + S.loc, 60000, () => ratingsFor(list.map((l) => l.id)));
   if (!$('#fresh')) return;
@@ -226,7 +229,7 @@ export async function explore() {
   const { data, error } = await sel.limit(100);
   if (!$('#res')) return;
   if (error) { $('#res').innerHTML = `<div class="empty"><h3>${esc(t('Couldn’t search'))}</h3><p>${esc(friendlyError(error))}</p><button class="btn" data-reload>${esc(t('Try again'))}</button></div>`; return; }
-  let list = data || [];
+  let list = dropSamples(data || []);
   const r = await ratingsFor(list.map((l) => l.id));
   if (st.sort === 'rating') list = list.slice().sort((a, b) => ((r[b.id] && r[b.id].avg) || 0) - ((r[a.id] && r[a.id].avg) || 0));
   else if (st.sort === 'new') list = list.slice().sort((a, b) => isDemo(a) - isDemo(b));
@@ -273,7 +276,7 @@ export async function listing({ id }) {
       ${mine ? `<div class="banner info" style="margin:14px 0 0">${icon('info')}<span>${esc(t('This is your listing. Customers see it like this.'))} <a class="link" href="#/listing-edit/${esc(l.id)}">${esc(t('Edit'))}</a></span></div>` : ''}
       <a class="pcard" href="#/provider/${esc(l.user_id)}">${avatar(pname, pr && pr.avatar_url)}<div style="flex:1;min-width:0"><div style="font-weight:700;display:flex;gap:6px;align-items:center">${esc(pname)}${st.verified ? `<span style="color:var(--green)">${icon('shield', 'sm')}</span>` : ''}</div><div style="font-size:12.5px;color:var(--muted)">${esc(resp || (pr && pr.tagline) || t('View profile and other services'))}</div></div>${icon('chev')}</a>
       <div class="section" style="margin-top:20px"><h2 style="font-size:17px;margin-bottom:8px">${esc(t('About this service'))}</h2><div class="desc clamp" id="desc">${esc(l.description || '')}</div><button class="link" id="readmore" style="margin-top:6px" hidden>${esc(t('Read more'))}</button></div>
-      <div class="safety" style="margin-top:18px">${icon('shield')}<span>${esc(t('Keep chats in Servify. Never pay a full deposit before meeting the provider or seeing their work. Report anything suspicious.'))}</span></div>
+      <div class="safety" style="margin-top:18px">${icon('shield')}<span>${esc(t('Never pay a full deposit before meeting the provider or seeing their work. Report anything suspicious.'))}</span></div>
       <div class="section" style="margin-top:22px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:17px">${esc(t('Reviews'))} ${reviews.length ? `<span style="font-family:'DM Sans';font-weight:500;color:var(--muted);font-size:14px">★ ${avg.toFixed(1)} · ${reviews.length}</span>` : ''}</h2>${!mine ? `<button class="link" id="writerev">${esc(t('Write a review'))}</button>` : ''}</div>
         <div id="reviews">${reviews.length ? reviews.slice(0, 5).map((r) => reviewHtml(r, mine)).join('') : `<p style="color:var(--muted);font-size:14px">${esc(t('No reviews yet. Customers who contact this provider through Servify can leave one.'))}</p>`}</div>
         ${reviews.length > 5 ? `<button class="btn block sm" id="allrev" style="margin-top:8px">${esc(t('See all {n} reviews', { n: reviews.length }))}</button>` : ''}</div>
@@ -283,8 +286,7 @@ export async function listing({ id }) {
     ${mine ? '' : demo ? `<div class="actionbar"><div class="banner warn" style="margin:0;flex:1">${icon('info')}<span>${esc(t('This is a sample listing to show how Servify works. It can\u2019t be contacted.'))}</span></div></div>` : `<div class="actionbar">
       <button class="btn sq ${S.saved.has(l.id) ? 'on' : ''}" id="savebtn" aria-label="${esc(t('Save'))}" aria-pressed="${S.saved.has(l.id)}">${icon('heart')}</button>
       <button class="btn sq" id="callbtn" aria-label="${esc(t('Call'))}">${icon('phone')}</button>
-      <button class="btn green" id="wabtn">${icon('wa')}WhatsApp</button>
-      <button class="btn primary" id="chatbtn">${icon('chat')}${esc(t('Chat'))}</button></div>`}
+      <button class="btn green" id="wabtn">${icon('wa')}WhatsApp</button></div>`}
   </div>`);
   bindSaves(app);
   const tr = $('#track'); if (tr && photos.length > 1) tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth) + 1; $('#pc').textContent = `${i} / ${photos.length}`; }, { passive: true });
@@ -296,7 +298,7 @@ export async function listing({ id }) {
   };
   $('#more').onclick = async () => {
     const v = await optionsSheet('', [{ v: 'report', label: t('Report this listing'), icon: 'flag', danger: true }, ...(S.user && !mine ? [{ v: 'block', label: t('Block this provider'), icon: 'block', danger: true }] : [])]);
-    if (v === 'report') reportListing(l); else if (v === 'block') blockUser(l.user_id, pname);
+    if (v === 'report') reportListing(l); else if (v === 'block' && (await blockUser(l.user_id, pname))) { S.cache && S.cache.clear && S.cache.clear(); go('/', true); }
   };
   $('#report').onclick = () => reportListing(l);
   const wr = $('#writerev'); if (wr) wr.onclick = () => writeReview(l);
@@ -319,7 +321,7 @@ export async function listing({ id }) {
   const needAuth = () => { if (S.user) return false; sessionStorage.setItem('servify_after_auth', location.hash.slice(1)); toast(t('Sign in to contact providers — it keeps everyone safe')); go('/auth'); return true; };
   async function phone() {
     const { data, error: e2 } = await db.from('listings').select('phone').eq('id', l.id).maybeSingle();
-    if (e2 || !data || !data.phone) { toast(t('This provider hasn’t added a phone number. Use chat instead.'), true); return null; }
+    if (e2 || !data || !data.phone) { toast(t('This provider hasn’t added a phone number yet.'), true); return null; }
     return data.phone;
   }
   $('#wabtn').onclick = (e) => busy(e.currentTarget, async () => {
@@ -333,12 +335,6 @@ export async function listing({ id }) {
     if (!ok) return;
     db.from('contact_events').insert({ listing_id: l.id, channel: 'call' }).then(() => {}, () => {});
     location.href = 'tel:' + p.replace(/[^\d+]/g, '');
-  });
-  $('#chatbtn').onclick = (e) => busy(e.currentTarget, async () => {
-    if (needAuth()) return;
-    const { data: cid, error: ce } = await db.rpc('start_conversation', { p_listing: l.id });
-    if (ce) { toast(friendlyError(ce), true); return; }
-    go('/chat/' + cid);
   });
 }
 function reviewHtml(r, mine) {
@@ -364,9 +360,10 @@ async function reportListing(l) {
 }
 export async function blockUser(uid, name) {
   if (!S.user) return go('/auth');
-  if (!(await confirmSheet(t('Block {name}?', { name }), t('They won’t be able to message you, and you won’t see their messages. You can unblock them in Settings.'), t('Block'), true))) return false;
+  if (!(await confirmSheet(t('Block {name}?', { name }), t('You won’t see their listings any more. You can unblock them in Account & privacy.'), t('Block'), true))) return false;
   const { error } = await db.from('user_blocks').insert({ blocker_id: S.user.id, blocked_id: uid });
   if (error && !/duplicate/i.test(error.message)) { toast(friendlyError(error), true); return false; }
+  (S.blocked || (S.blocked = new Set())).add(uid);
   toast(t('Blocked')); return true;
 }
 async function writeReview(l) {
@@ -423,7 +420,7 @@ export async function providerPage({ id }) {
 
 /* ───────── Saved ───────── */
 export async function saved() {
-  const app = mount(`<div class="screen no-tabs">${header(t('Saved'))}<div id="sv">${skeletonGrid(4)}</div></div>`);
+  const app = mount(`<div class="screen">${header(t('Saved'), { backBtn: false })}<div id="sv">${skeletonGrid(4)}</div></div>${tabs('saved')}`);
   bindSaves(app);
   const ids = [...S.saved];
   if (!ids.length) { $('#sv').innerHTML = `<div class="empty"><div class="em">🤍</div><h3>${esc(t('Nothing saved yet'))}</h3><p>${esc(t('Tap the heart on any service to keep it here.'))}</p><a class="btn primary" href="#/explore">${esc(t('Browse services'))}</a></div>`; return; }

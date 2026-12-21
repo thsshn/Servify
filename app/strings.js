@@ -3,6 +3,15 @@
    listing = iklan · customer = pelanggan · provider = penyedia · enquiry = pertanyaan · chat = sembang
    verified = disahkan · trial = tempoh percubaan · lead = prospek · save = simpan */
 window.STR_MS = {
+  'You won’t see their listings any more. You can unblock them in Account & privacy.': 'Anda tidak akan melihat iklan mereka lagi. Anda boleh nyahsekat mereka di Akaun & privasi.',
+  'You don’t see listings from people you’ve blocked.': 'Anda tidak melihat iklan daripada orang yang anda sekat.',
+  'You can block a provider from the ⋯ menu on their listing.': 'Anda boleh menyekat penyedia melalui menu ⋯ pada iklan mereka.',
+  'Never pay a full deposit before meeting the provider or seeing their work. Report anything suspicious.': 'Jangan bayar deposit penuh sebelum berjumpa penyedia atau melihat hasil kerja mereka. Laporkan apa-apa yang mencurigakan.',
+  'This provider hasn’t added a phone number yet.': 'Penyedia ini belum menambah nombor telefon.',
+  'How account deletion works': 'Cara pemadaman akaun berfungsi',
+  'What we delete and what we keep': 'Apa yang kami padam dan apa yang kami simpan',
+  'Look for the green Verified badge. It means our team checked their MyKad (and SSM for businesses). Read reviews and message them on WhatsApp before you pay.': 'Cari lencana hijau Disahkan. Ini bermaksud pasukan kami telah menyemak MyKad mereka (dan SSM untuk perniagaan). Baca ulasan dan hubungi mereka di WhatsApp sebelum anda membayar.',
+  'Yes. Searching and contacting providers is completely free.': 'Ya. Mencari dan menghubungi penyedia adalah percuma sepenuhnya.',
   // navigation & common
   'Home': 'Utama', 'Explore': 'Teroka', 'Chats': 'Sembang', 'Me': 'Saya', 'Main': 'Menu utama', 'List': 'Iklan', 'Offer': 'Iklan',
   'New listing': 'Iklan baharu', 'Offer a service': 'Tawarkan perkhidmatan', 'Back': 'Kembali', 'Close': 'Tutup', 'More': 'Lagi', 'Options': 'Pilihan',
@@ -79,7 +88,7 @@ window.STR_MS = {
   'I need a service': 'Saya perlukan perkhidmatan',
   'Find and hire cleaners, tutors, aircond and more. Always free.': 'Cari dan upah tukang cuci, guru tuisyen, servis aircond dan banyak lagi. Sentiasa percuma.',
   'I offer a service': 'Saya menawarkan perkhidmatan',
-  'Get customers for your business. Free for 30 days, then RM30/month.': 'Dapatkan pelanggan untuk perniagaan anda. Percuma 30 hari, kemudian RM30 sebulan.',
+  
   'Already have an account?': 'Sudah ada akaun?',
   'Create your provider account': 'Daftar akaun penyedia anda',
   'Tell customers who you are. You’ll verify your MyKad right after this.': 'Perkenalkan diri anda kepada pelanggan. Anda akan mengesahkan MyKad sejurus selepas ini.',
@@ -143,14 +152,14 @@ window.STR_MS = {
   'Your MyKad is being checked': 'MyKad anda sedang disemak',
   'We’ll activate your account once it’s approved. Your free trial starts when your first listing goes live.': 'Kami akan aktifkan akaun anda sebaik sahaja diluluskan. Percubaan percuma bermula apabila iklan pertama anda disiarkan.',
   '30 days free': 'Percuma 30 hari',
-  'Starts when your MyKad is approved. No card needed. RM30/month after that.': 'Bermula apabila MyKad anda diluluskan. Tidak perlu kad. RM30 sebulan selepas itu.',
+  
   'Your account isn’t active yet. You can prepare listings now — they go live after we approve your MyKad.': 'Akaun anda belum aktif. Anda boleh sediakan iklan sekarang — iklan akan disiarkan selepas kami meluluskan MyKad anda.',
   'Your account isn’t active yet. Verify your MyKad first — listings only go live after we approve it.': 'Akaun anda belum aktif. Sahkan MyKad anda dahulu — iklan hanya disiarkan selepas kami meluluskannya.',
   'Verify now': 'Sahkan sekarang',
   'Your free trial only starts when your first listing goes live, so you don’t lose any days waiting.': 'Percubaan percuma hanya bermula apabila iklan pertama anda disiarkan, jadi anda tidak rugi walau sehari pun.',
   'Your provider account is now active. Post your first listing: your 30-day free trial starts the day it goes live.': 'Akaun penyedia anda kini aktif. Siarkan iklan pertama anda: percubaan percuma 30 hari bermula pada hari ia disiarkan.',
   'Free trial · starts when your first listing goes live': 'Percubaan percuma · bermula apabila iklan pertama disiarkan',
-  'Get customers for your business. Free for 30 days from your first live listing, then RM30/month.': 'Dapatkan pelanggan untuk perniagaan anda. Percuma 30 hari dari iklan pertama anda disiarkan, kemudian RM30/sebulan.',
+  
   'Tell customers who you are. Next you’ll verify your MyKad — we activate your account once it’s approved.': 'Perkenalkan diri anda kepada pelanggan. Seterusnya anda akan mengesahkan MyKad — kami aktifkan akaun anda sebaik sahaja ia diluluskan.',
   'Your provider account is now active. Your 30-day free trial starts today.': 'Akaun penyedia anda kini aktif. Tempoh percubaan percuma 30 hari anda bermula hari ini.',
   // home
@@ -271,7 +280,7 @@ window.STR_MS = {
 
   // provider
   'Get customers near you': 'Dapatkan pelanggan berhampiran anda', 'Cleaners, tutors, technicians, caterers, makeup artists — if you offer a service, Servify brings you customers.': 'Tukang cuci, guru tuisyen, juruteknik, katering, jurusolek — jika anda menawarkan perkhidmatan, Servify bawakan pelanggan kepada anda.',
-  'Free for 30 days': 'Percuma 30 hari', 'No card needed. RM30/month after that.': 'Tidak perlu kad. RM30 sebulan selepas itu.', 'Verified badge': 'Lencana Disahkan', 'Verify your MyKad once and stand out from the crowd.': 'Sahkan MyKad sekali sahaja dan menonjol berbanding yang lain.',
+  'Free for 30 days': 'Percuma 30 hari', 'Verified badge': 'Lencana Disahkan', 'Verify your MyKad once and stand out from the crowd.': 'Sahkan MyKad sekali sahaja dan menonjol berbanding yang lain.',
   'Customers message you directly': 'Pelanggan terus menghubungi anda', 'Chat in the app or get WhatsApp enquiries.': 'Bersembang dalam aplikasi atau terima pertanyaan melalui WhatsApp.', 'See your results': 'Pantau prestasi anda', 'Track views, leads and jobs won.': 'Jejak tontonan, prospek dan kerja yang diperoleh.',
   'Start my free trial': 'Mulakan percubaan percuma', 'Create a provider account': 'Daftar akaun penyedia', 'By continuing you agree to the Servify provider terms.': 'Dengan meneruskan, anda bersetuju dengan terma penyedia Servify.',
   'You’re a provider now. Let’s create your first listing!': 'Anda kini penyedia. Jom buat iklan pertama anda!', 'Live': 'Aktif', 'Needs changes': 'Perlu dibetulkan', 'Suspended': 'Digantung', 'Paused': 'Dihentikan sementara',
@@ -309,11 +318,11 @@ window.STR_MS = {
   'Enter your full name exactly as on your MyKad.': 'Masukkan nama penuh tepat seperti dalam MyKad.', 'MyKad number must be 12 digits.': 'Nombor MyKad mesti 12 digit.', 'Please add all the photos.': 'Sila tambah semua gambar.',
   'Enter your business name and SSM number.': 'Masukkan nama perniagaan dan nombor SSM anda.', 'Please tick the consent box.': 'Sila tandakan kotak persetujuan.', 'Upload failed: {m}': 'Muat naik gagal: {m}',
   'Submitted! We’ll let you know within 24 hours.': 'Dihantar! Kami akan maklumkan dalam masa 24 jam.', 'Current plan': 'Pelan semasa',
-  'RM30 / month · unlimited enquiries · Verified badge · up to 30 listings': 'RM30 / bulan · pertanyaan tanpa had · lencana Disahkan · sehingga 30 iklan', 'Paid until': 'Dibayar hingga',
-  'Manage payment on servifymy.com': 'Urus pembayaran di servifymy.com', 'Subscribe on servifymy.com': 'Langgan di servifymy.com',
-  'Payments are handled securely on our website by FPX / card. We never store your card details.': 'Pembayaran diuruskan dengan selamat di laman web kami melalui FPX / kad. Kami tidak menyimpan butiran kad anda.',
+  'Paid until': 'Dibayar hingga',
+  
+  
   // Free beta (21 Dec 2026)
-  "Tap “Offer” at the bottom, create your listing and verify your IC. It's free during our beta.": "Ketik “Tawar” di bawah, buat iklan anda dan sahkan IC anda. Ia percuma semasa beta kami.",
+  "Tap “Offer” at the bottom, create your listing and verify your IC. It’s free during our beta.": "Ketik “Tawar” di bawah, buat iklan anda dan sahkan IC anda. Ia percuma semasa beta kami.",
   "Get customers for your business. Free during our beta.": "Dapatkan pelanggan untuk perniagaan anda. Percuma semasa beta kami.",
   "List your service free during our beta.": "Iklankan perkhidmatan anda secara percuma semasa beta kami.",
   "Verify your MyKad to activate your account. Listing is free during our beta.": "Sahkan MyKad anda untuk mengaktifkan akaun. Mengiklan adalah percuma semasa beta kami.",

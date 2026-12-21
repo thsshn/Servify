@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.servifymy.app",
+    "sha256_cert_fingerprints": [
+      "36:05:67:AA:E4:F7:81:B2:65:1C:E3:01:84:9E:1A:97:65:ED:41:AC:69:E6:3E:12:41:59:3F:CD:21:FF:BF:88"
+    ]
+  }
+}]

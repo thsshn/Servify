@@ -62,8 +62,9 @@ route('/saved', browse.saved, { auth: true });
 route('/welcome', auth.welcome);
 route('/auth', auth.authScreen);
 route('/reset-password', auth.resetPassword);
-route('/chats', chat.chats, { auth: true });
-route('/chat/:id', chat.thread, { auth: true });
+// In-app chat is retired: customers and providers talk on WhatsApp. Old links go Home.
+route('/chats', () => go('/', true));
+route('/chat/:id', () => go('/', true));
 route('/notifications', chat.notifications, { auth: true });
 route('/me', account.me);
 route('/me/edit', account.editProfile, { auth: true });
@@ -163,13 +164,14 @@ function startRealtime() {
 }
 
 async function loadMe() {
-  if (!S.user) { S.profile = null; S.provider = null; S.saved = new Set(); return; }
+  if (!S.user) { S.profile = null; S.provider = null; S.saved = new Set(); S.blocked = new Set(); return; }
   const [p, pr] = await Promise.all([
     db.from('profiles').select('id,role,full_name,phone,location,banned,language,saved_listings,notif_prefs,subscription_status,trial_started_at,first_live_at,current_period_end,created_at,phone_verified_at').eq('id', S.user.id).maybeSingle(),
     db.from('providers').select('*').eq('id', S.user.id).maybeSingle(),
   ]);
   S.profile = p.data || null; S.provider = pr.data || null;
   S.saved = new Set((S.profile && S.profile.saved_listings) || []);
+  try { const { data: bl } = await db.from('user_blocks').select('blocked_id'); S.blocked = new Set((bl || []).map((b) => b.blocked_id)); } catch (e) { S.blocked = new Set(); }
   S.kyc = null;
   if (S.profile && S.profile.role === 'provider') {
     const { data: kv } = await db.from('provider_verifications').select('status').eq('user_id', S.user.id).order('created_at', { ascending: false }).limit(1);

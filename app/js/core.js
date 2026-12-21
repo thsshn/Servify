@@ -203,7 +203,7 @@ export function tabs(active) {
     ${tab('home', '/', 'home', t('Home'))}
     ${tab('explore', '/explore', 'search', t('Explore'))}
     <a href="#${isProv ? '/listing-edit/new' : '/become-provider'}" class="post" aria-label="${esc(isProv ? t('New listing') : t('Offer a service'))}"><span class="b">${icon('plus')}</span><small>${esc(isProv ? t('List') : t('Offer'))}</small></a>
-    ${tab('chats', '/chats', 'chat', t('Chats'), S.unreadChats)}
+    ${tab('saved', '/saved', 'heart', t('Saved'))}
     ${tab('me', '/me', 'user', t('Me'))}
   </nav>`;
 }
