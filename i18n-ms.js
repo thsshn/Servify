@@ -988,7 +988,7 @@ SERVIFY_MS({
 "How It Works for Providers": "Cara Guna untuk Penyedia",
 "Contact us": "Hubungi kami",
 "Use at least 8 characters with an uppercase letter, a lowercase letter and a number.": "Guna sekurang-kurangnya 8 aksara, termasuk huruf besar, huruf kecil dan nombor.",
-"I'm 18 or older (or have my parent or guardian's permission), and I agree to Servify's": "Saya berumur 18 tahun ke atas (atau mendapat izin ibu bapa/penjaga), dan saya bersetuju dengan",
+"I'm 18 or older, and I agree to Servify's": "Saya berumur 18 tahun ke atas, dan saya bersetuju dengan",
 "Service providers must be 18+.": "Penyedia perkhidmatan mesti berumur 18 tahun ke atas.",
 "Get found by customers looking for your service": "Dapatkan pelanggan yang sedang mencari perkhidmatan anda",
 "Renew your listings": "Perbaharui iklan anda",
