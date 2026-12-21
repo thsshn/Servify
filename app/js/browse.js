@@ -102,7 +102,7 @@ export async function home() {
     <div id="provstrip"></div>
     <div class="section"><div class="hscroll">
       <a class="promo a" href="#/explore?verified=1"><div><h3>${esc(t('Only IC-verified providers'))}</h3><p>${esc(t('Look for the green Verified badge — we check every MyKad.'))}</p></div><span class="em">🛡️</span></a>
-      <a class="promo b" href="#${S.profile && S.profile.role === 'provider' ? '/listing-edit/new' : '/become-provider'}"><div><h3>${esc(t('Got a skill? Get customers.'))}</h3><p>${esc(t('List your service free for 30 days.'))}</p></div><span class="em">💼</span></a>
+      <a class="promo b" href="#${S.profile && S.profile.role === 'provider' ? '/listing-edit/new' : '/become-provider'}"><div><h3>${esc(t('Got a skill? Get customers.'))}</h3><p>${esc(t('List your service free during our beta.'))}</p></div><span class="em">💼</span></a>
       <a class="promo c" href="#/safety"><div><h3>${esc(t('Stay safe'))}</h3><p>${esc(t('Never pay a deposit to someone you haven’t checked.'))}</p></div><span class="em">✅</span></a>
     </div></div>
     <div id="recent"></div>
@@ -149,8 +149,8 @@ async function providerStrip() {
   const el = $('#provstrip'); if (!el) return;
   const rows = ls.data || [], live = rows.filter((x) => x.status === 'active').length, review = rows.filter((x) => x.status === 'pending').length, fix = rows.filter((x) => x.status === 'rejected').length;
   const k = kv.data && kv.data[0] && kv.data[0].status;
-  const todo = k !== 'approved' && k !== 'pending' ? [`#/verify`, '🛡️', t('Activate your provider account'), t('Verify your MyKad to activate your account. Your free trial starts when your first listing goes live.')]
-    : k === 'pending' ? ['#/verify', '⏳', t('Your MyKad is being checked'), t('We\u2019ll activate your account once it\u2019s approved. Your free trial starts when your first listing goes live.')]
+  const todo = k !== 'approved' && k !== 'pending' ? [`#/verify`, '🛡️', t('Activate your provider account'), t('Verify your MyKad to activate your account. Listing is free during our beta.')]
+    : k === 'pending' ? ['#/verify', '⏳', t('Your MyKad is being checked'), t('We\u2019ll activate your account once it\u2019s approved. Listing is free during our beta.')]
     : !rows.length ? ['#/listing-edit/new', '📋', t('Create your first listing'), t('Customers can\u2019t find you yet')]
     : fix ? ['#/my-listings', '✏️', t('{n} listing needs changes', { n: fix }), t('Fix it and send it back for review')]
     : (ct.count || 0) ? ['#/leads', '📩', t('{n} new customer leads', { n: ct.count }), t('Reply fast — customers pick whoever answers first')] : null;

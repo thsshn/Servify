@@ -1274,3 +1274,39 @@ SERVIFY_MS({
   { re: /^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, ms: "$1 $2" },
   { re: /^(\d+) results? for "(.+)"$/, ms: "$1 hasil untuk \"$2\"" }
 ]);
+
+// Free beta (21 Dec 2026)
+window.SERVIFY_MS({
+ "Free during our beta. 0% commission.": "Percuma semasa beta kami. 0% komisen.",
+ "Servify is free right now": "Servify percuma sekarang",
+ "We're in free beta until 31 May 2027": "Kami dalam beta percuma sehingga 31 Mei 2027",
+ "There's nothing to pay. Your listings stay live for free during the beta. Before any pricing starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.": "Tiada apa-apa untuk dibayar. Iklan anda kekal aktif secara percuma semasa beta. Sebelum sebarang harga bermula, kami akan e-mel anda harga dan tarikhnya sekurang-kurangnya 30 hari lebih awal, dan anda yang tentukan sama ada mahu teruskan.",
+ "Got it": "Faham",
+ "List your service free during our beta, until 31 May 2027. 0% commission on your jobs. Customers contact you directly on WhatsApp or through Servify.": "Iklankan perkhidmatan anda secara percuma semasa beta kami, sehingga 31 Mei 2027. 0% komisen atas kerja anda. Pelanggan menghubungi anda terus melalui WhatsApp atau Servify.",
+ "4. Free during the beta": "4. Percuma semasa beta",
+ "No payment, no card. We'll tell you about pricing well before the beta ends.": "Tiada bayaran, tiada kad. Kami akan maklumkan tentang harga jauh sebelum beta tamat.",
+ "Servify is a brand new platform built for Malaysia, and right now it's in free beta. Join now, list your service and help us shape it. There are no fees until at least 31 May 2027.": "Servify ialah platform baharu yang dibina untuk Malaysia, dan kini dalam beta percuma. Sertai sekarang, iklankan perkhidmatan anda dan bantu kami membentuknya. Tiada yuran sehingga sekurang-kurangnya 31 Mei 2027.",
+ "Free during our beta": "Percuma semasa beta kami",
+ "Browsing is always free": "Melayari sentiasa percuma",
+ "for customers. For providers, listing is free while Servify is in beta.": "untuk pelanggan. Untuk penyedia, mengiklan adalah percuma semasa Servify dalam beta.",
+ "Free beta": "Beta percuma",
+ "during the beta, until at least 31 May 2027": "semasa beta, sehingga sekurang-kurangnya 31 Mei 2027",
+ "Servify doesn't collect any payments during the beta. Before any fee starts, we'll email every provider the price and the start date at least 30 days ahead, and you decide whether to continue. If you don't, your listings are simply paused, never deleted.": "Servify tidak mengutip sebarang bayaran semasa beta. Sebelum sebarang yuran bermula, kami akan e-mel setiap penyedia harga dan tarikh mula sekurang-kurangnya 30 hari lebih awal, dan anda yang tentukan sama ada mahu teruskan. Jika tidak, iklan anda hanya dijeda, tidak dipadam.",
+ "Servify is in free beta": "Servify dalam beta percuma",
+ "Your listings will be free until at least 31 May 2027. No card, no payment.": "Iklan anda percuma sehingga sekurang-kurangnya 31 Mei 2027. Tiada kad, tiada bayaran.",
+ "Customers can't see your listings right now. Contact us and we'll help you get them live again.": "Pelanggan tidak dapat melihat iklan anda sekarang. Hubungi kami dan kami akan bantu aktifkannya semula.",
+ "See details →": "Lihat butiran →",
+ "No payment needed. We'll email you before any pricing starts.": "Tiada bayaran diperlukan. Kami akan e-mel anda sebelum sebarang harga bermula.",
+ "✅ Free beta": "✅ Beta percuma",
+ "🎉 Free beta": "🎉 Beta percuma",
+ "Free until": "Percuma sehingga",
+ "Nothing to pay. Servify is free during the beta.": "Tiada apa-apa untuk dibayar. Servify percuma semasa beta.",
+ "Nothing to pay.": "Tiada apa-apa untuk dibayar.",
+ "Servify is free during the beta. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.": "Servify percuma semasa beta. Sebelum sebarang yuran bermula, kami akan e-mel anda harga dan tarikhnya sekurang-kurangnya 30 hari lebih awal, dan anda yang tentukan sama ada mahu teruskan.",
+ "Servify is in free beta until at least 31 May 2027, so there's nothing to pay. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.": "Servify dalam beta percuma sehingga sekurang-kurangnya 31 Mei 2027, jadi tiada apa-apa untuk dibayar. Sebelum sebarang yuran bermula, kami akan e-mel anda harga dan tarikhnya sekurang-kurangnya 30 hari lebih awal, dan anda yang tentukan sama ada mahu teruskan.",
+ "Servify Provider · Free during beta": "Penyedia Servify · Percuma semasa beta",
+ "Free during the beta. See our": "Percuma semasa beta. Lihat",
+ "Free beta — Listing your service costs nothing until at least 31 May 2027. No card, no payment.": "Beta percuma — Mengiklankan perkhidmatan anda tidak dikenakan bayaran sehingga sekurang-kurangnya 31 Mei 2027. Tiada kad, tiada bayaran."
+}, [
+  { re: /^Free beta: your listings are free until (.+)$/, ms: "Beta percuma: iklan anda percuma sehingga $1" }
+]);

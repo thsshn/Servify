@@ -312,6 +312,18 @@ window.STR_MS = {
   'RM30 / month · unlimited enquiries · Verified badge · up to 30 listings': 'RM30 / bulan · pertanyaan tanpa had · lencana Disahkan · sehingga 30 iklan', 'Paid until': 'Dibayar hingga',
   'Manage payment on servifymy.com': 'Urus pembayaran di servifymy.com', 'Subscribe on servifymy.com': 'Langgan di servifymy.com',
   'Payments are handled securely on our website by FPX / card. We never store your card details.': 'Pembayaran diuruskan dengan selamat di laman web kami melalui FPX / kad. Kami tidak menyimpan butiran kad anda.',
+  // Free beta (21 Dec 2026)
+  "Tap “Offer” at the bottom, create your listing and verify your IC. It's free during our beta.": "Ketik “Tawar” di bawah, buat iklan anda dan sahkan IC anda. Ia percuma semasa beta kami.",
+  "Get customers for your business. Free during our beta.": "Dapatkan pelanggan untuk perniagaan anda. Percuma semasa beta kami.",
+  "List your service free during our beta.": "Iklankan perkhidmatan anda secara percuma semasa beta kami.",
+  "Verify your MyKad to activate your account. Listing is free during our beta.": "Sahkan MyKad anda untuk mengaktifkan akaun. Mengiklan adalah percuma semasa beta kami.",
+  "We’ll activate your account once it’s approved. Listing is free during our beta.": "Kami akan aktifkan akaun anda sebaik sahaja ia diluluskan. Mengiklan adalah percuma semasa beta kami.",
+  "Free during our beta": "Percuma semasa beta kami",
+  "No card, no payment. We’ll tell you about pricing well before the beta ends.": "Tiada kad, tiada bayaran. Kami akan maklumkan tentang harga jauh sebelum beta tamat.",
+  "List my service free": "Iklankan perkhidmatan saya secara percuma",
+  "Servify is free during our beta, until at least 31 May 2027.": "Servify percuma semasa beta kami, sehingga sekurang-kurangnya 31 Mei 2027.",
+  "Free during beta · unlimited enquiries · Verified badge · up to 30 listings": "Percuma semasa beta · pertanyaan tanpa had · lencana Disahkan · sehingga 30 iklan",
+  "Nothing to pay. Before any fee starts, we’ll email you the price and the date at least 30 days ahead.": "Tiada apa-apa untuk dibayar. Sebelum sebarang yuran bermula, kami akan e-mel anda harga dan tarikhnya sekurang-kurangnya 30 hari lebih awal.",
 };
 // Dynamic server text (notifications, errors with names) → Malay
 window.STR_MS_PATTERNS = [

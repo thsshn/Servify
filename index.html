@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Servify — a platform to find local service providers in Malaysia. Browse catering, cleaning, renovation, photography and more. Free for seekers. Start your 30-day free trial as a provider.">
+  <meta name="description" content="Servify — a platform to find local service providers in Malaysia. Browse catering, cleaning, renovation, photography and more. Free for seekers. Providers list free during our beta.">
   <meta name="keywords" content="servis malaysia, cari caterer malaysia, cleaning service malaysia, renovation malaysia, servify, khidmat tempatan, vendor malaysia">
   <meta name="author" content="Servify">
   <link rel="canonical" href="https://servifymy.com/">
@@ -1004,7 +1004,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
 
 <section class="section" id="for-providers-cta" style="padding-top:40px;padding-bottom:40px">
   <div style="max-width:900px;margin:0 auto;background:var(--ink,#1c0d05);color:#fff;border-radius:18px;padding:26px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
-    <div><div style="font-family:Syne,sans-serif;font-weight:800;font-size:1.25rem">Offer a service?</div><div style="opacity:.8;font-size:0.92rem;margin-top:4px">30 days free, then RM30 a month. 0% commission.</div></div>
+    <div><div style="font-family:Syne,sans-serif;font-weight:800;font-size:1.25rem">Offer a service?</div><div style="opacity:.8;font-size:0.92rem;margin-top:4px">Free during our beta. 0% commission.</div></div>
     <a class="btn btn-accent" href="/for-providers.html" style="text-decoration:none">See how it works →</a>
   </div>
 </section>
@@ -1235,7 +1235,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <p class="modal-sub">Get found by customers looking for your service</p>
     <div class="trial-banner">
       <div class="trial-banner-icon">🎉</div>
-      <p><strong>30 days free</strong> — Your first month is completely free. After that, just <strong>RM 30/month</strong> to keep your listing live and active. Cancel anytime before your trial ends.</p>
+      <p><strong>Free during our beta</strong> — Listing your service costs nothing until at least 31 May 2027. No card, no payment.</p>
     </div>
     <div class="form-group">
       <label for="service-title">Service Title *</label>
@@ -1360,8 +1360,11 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
 <div class="modal-overlay payment-modal" id="payment-modal" onclick="closeModal('payment-modal')">
   <div class="modal" onclick="event.stopPropagation()" style="max-width:460px">
     <button class="modal-close" onclick="closeModal('payment-modal')" aria-label="Close">✕</button>
-    <div class="modal-title">Renew your listings</div>
-    <p class="modal-sub">RM 30 for 30 days · no automatic charges</p>
+    <div class="modal-title">Servify is free right now</div>
+    <p class="modal-sub">We're in free beta until 31 May 2027</p>
+    <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin:10px 0 18px">There's nothing to pay. Your listings stay live for free during the beta. Before any pricing starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p>
+    <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px" onclick="closeModal('payment-modal')">Got it</button>
+    <div style="display:none">
     <div class="plan-summary">
       <div><div class="plan-summary-label">Plan</div><div class="plan-summary-name">Servify Provider — 30 days</div></div>
       <div style="text-align:right"><div class="plan-summary-price">RM 30</div><div class="plan-summary-period">one-off · renew anytime</div></div>
@@ -1372,6 +1375,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
       <li>Send RM 30 and the receipt. We activate your account within 1 working day.</li>
     </ol>
     <a id="pay-wa-link" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;text-decoration:none" href="#">✉️ Message us to pay →</a>
+    </div>
     <p style="font-size:0.78rem;color:var(--muted);margin-top:12px;text-align:center">🔒 Servify will never ask for your card number, CVV or online-banking password.</p>
   </div>
 </div>
@@ -2529,6 +2533,8 @@ function openRenewMessage(email) {
   const em = document.getElementById('c-email'); if (em && email && !em.value) em.value = email;
 }
 function openPaymentModal() {
+  // Free beta: no payments are taken, so just explain that.
+  document.getElementById('payment-modal').classList.add('open'); return;
   // Auth guard: payment needs a signed-in provider so we know whose account to activate
   getCurrentUser().then(user => {
     if (!user) {
@@ -2549,7 +2555,7 @@ function openPaymentModal() {
   });
 }
 // index.html?contact=renew (from the dashboard) opens the contact form ready to pay
-(function () { try { if (new URLSearchParams(location.search).get('contact') === 'renew') setTimeout(async () => { const u = await getCurrentUser().catch(() => null); openRenewMessage(u && u.email); }, 700); } catch (e) {} })();
+(function () { try { if (new URLSearchParams(location.search).get('contact') === 'renew') setTimeout(() => openPaymentModal(), 700); } catch (e) {} })();
 
 // ── RATE LIMITING for contact form ──
 const _contactTimestamps = [];
@@ -2674,14 +2680,14 @@ async function showTrialBar() {
   const msg = document.getElementById('trial-warning-msg');
   if (state.expired && state.daysLeft > -3 && state.daysLeft <= 0) {
     const g = 3 + state.daysLeft;
-    msg.innerHTML = `⏳ <strong>Your free trial has ended.</strong> Your listings stay up for ${g} more day${g === 1 ? '' : 's'}. Renew for <strong>RM 30/month</strong> in your dashboard to keep them live.`;
+    msg.innerHTML = `⏳ <strong>The free beta has ended.</strong> Your listings stay up for ${g} more day${g === 1 ? '' : 's'}. Check your email or dashboard for what happens next.`;
   } else if (state.expired) {
-    msg.innerHTML = `⚠️ <strong>Your listings are paused.</strong> Your free trial or plan has ended. Renew for <strong>RM 30/month</strong> in your dashboard to go live again.`;
+    msg.innerHTML = `⚠️ <strong>Your listings are paused.</strong> Contact us and we'll help you get them live again.`;
     document.getElementById('trial-dismiss-btn').style.display = 'none';
   } else if (state.daysLeft <= 7) {
-    msg.innerHTML = `⏳ <strong>${state.daysLeft} day${state.daysLeft === 1 ? '' : 's'} left on your free trial.</strong> After that, renew for <strong>RM 30/month</strong> to keep your listings live.`;
+    msg.innerHTML = `⏳ <strong>${state.daysLeft} day${state.daysLeft === 1 ? '' : 's'} left in the free beta.</strong> We've emailed you what happens next.`;
   } else {
-    msg.innerHTML = `🎉 You're on your <strong>free trial</strong> — <strong>${state.daysLeft} days remaining.</strong> After that, continue for just <strong>RM 30/month</strong> to keep your listings live.`;
+    msg.innerHTML = `🎉 Servify is in <strong>free beta</strong>. Your listings stay live for free for <strong>${state.daysLeft} more days</strong>.`;
   }
   bar.classList.add('show');
 }

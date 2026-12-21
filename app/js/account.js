@@ -171,7 +171,7 @@ export async function help() {
     <div class="group-label">${esc(t('Common questions'))}</div>
     <div class="list">${faq('How do I know a provider is real?', 'Look for the green Verified badge. It means our team checked their MyKad (and SSM for businesses). Read reviews and chat before you pay.')}
       ${faq('Is Servify free for customers?', 'Yes. Searching, chatting and contacting providers is completely free.')}
-      ${faq('How do I list my service?', 'Tap “Offer” at the bottom, create your listing and verify your IC. Your first 30 days are free.')}
+      ${faq('How do I list my service?', 'Tap “Offer” at the bottom, create your listing and verify your IC. It's free during our beta.')}
       ${faq('Someone asked me to pay a deposit. Is it safe?', 'Only pay after you’ve checked the provider and agreed the job in writing. Never pay to a personal account for “booking fees”. Report anything suspicious.')}
       ${faq('How do I delete my account?', 'Go to Me → Account & privacy → Delete my account.')}</div>
     <div class="group-label">${esc(t('Your requests'))}</div><div id="tk" class="stack"></div>
