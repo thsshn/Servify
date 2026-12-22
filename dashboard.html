@@ -438,7 +438,7 @@ SessionGuard.init();
         <span class="sidebar-icon">➕</span> Add New Listing
       </button>
       <button class="sidebar-link provider-only admin-hide" style="display:none" onclick="goTo('subscription',this)">
-        <span class="sidebar-icon">💳</span> Subscription
+        <span class="sidebar-icon">⭐</span> My plan
       </button>
       <button class="sidebar-link provider-only" style="display:none" onclick="goTo('analytics',this)">
         <span class="sidebar-icon">📈</span> Analytics
@@ -819,7 +819,7 @@ SessionGuard.init();
     <!-- ══════════ SUBSCRIPTION (Provider) ══════════ -->
     <div class="page" id="page-subscription">
       <div class="page-header">
-        <div class="page-title">Subscription</div>
+        <div class="page-title">My plan</div>
         <div class="page-sub">Manage your Servify Pro plan</div>
       </div>
       <div id="subscription-content"></div>
@@ -1012,7 +1012,7 @@ SessionGuard.init();
               <details><summary style="font-weight:600;cursor:pointer">How do I avoid scams?</summary><p style="color:var(--muted);margin-top:6px">Don't pay a full deposit before the job starts, pay to a business or named account, and check the account number on PDRM's <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener" style="color:var(--accent)">Semak Mule</a> first. Servify staff will never ask for your password or OTP.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">What does "Verified" mean?</summary><p style="color:var(--muted);margin-top:6px">Individuals sent us their MyKad and a selfie. "SSM registered" businesses sent their SSM details and the registering person's MyKad. We don't check professional licences or insurance, so ask the provider for those.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I get my listing approved?</summary><p style="color:var(--muted);margin-top:6px">Verify your identity, then submit your listing. We usually review within 1 working day.</p></details>
-              <details><summary style="font-weight:600;cursor:pointer">How does billing work?</summary><p style="color:var(--muted);margin-top:6px">Servify is in free beta until at least 31 May 2027, so there's nothing to pay. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">Do I have to pay anything?</summary><p style="color:var(--muted);margin-top:6px">Servify is in free beta until at least 31 May 2027, so there's nothing to pay. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I delete my account or get my data?</summary><p style="color:var(--muted);margin-top:6px">Go to Settings. You can download your data or delete your account there.</p></details>
             </div>
           </div>
@@ -1391,7 +1391,7 @@ function setupProviderUI(user, name, joinedDate) {
     <a class="btn btn-ghost" style="justify-content:flex-start;text-decoration:none;color:inherit" href="provider-profile.html">✏️ Edit My Profile</a>
     <a class="btn btn-ghost" style="justify-content:flex-start;text-decoration:none;color:inherit" id="public-profile-link" href="index.html#listings">🌐 View Public Profile</a>
     <button class="btn btn-ghost" style="justify-content:flex-start" onclick="goTo('profile')">👤 Account Settings</button>
-    <button class="btn btn-ghost" style="justify-content:flex-start" onclick="goTo('subscription')">💳 Subscription</button>
+    <button class="btn btn-ghost" style="justify-content:flex-start" onclick="goTo('subscription')">⭐ My plan</button>
   `;
 
   // Populate the public profile links with the actual listing ID once listings load
@@ -1800,7 +1800,7 @@ function renderBillingPage() {
       <div class="card" id="billing">
         <div class="card-title" style="margin-bottom:16px">Your plan</div>
         <div style="background:${pill[0]};border:1.5px solid ${pill[1]};border-radius:12px;padding:12px 16px;margin-bottom:8px;font-weight:700;color:${pill[2]}">${pill[3]}</div>
-        ${row('Plan', 'Servify Provider · ' + sanitize(b.price))}
+        ${row('Plan', 'Servify Provider · Free during beta (until at least 31 May 2027)')}
         ${row(dateLabel, dateVal)}
         ${b.online_available ? row('Auto-renew', autoOn ? '<span style="color:var(--success)">On</span>' : 'Off') : ''}
         <div style="margin-top:18px">${actions}</div>
