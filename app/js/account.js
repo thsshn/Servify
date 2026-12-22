@@ -7,7 +7,7 @@ const btnRow = (id, ic, title, cls = '') => `<button class="row ${cls}" id="${id
 export async function me() {
   if (!S.user) {
     mount(`<div class="screen">${header(t('Me'), { backBtn: false })}
-      <div class="empty" style="padding-top:28px"><div class="em">👋</div><h3>${esc(t('Sign in to Servify'))}</h3><p>${esc(t('Save services, chat with providers and get updates on your requests.'))}</p>
+      <div class="empty" style="padding-top:28px"><div class="em">👋</div><h3>${esc(t('Sign in to Servify'))}</h3><p>${esc(t('Save services, contact providers and get updates on your requests.'))}</p>
       <a class="btn primary block" href="#/auth">${esc(t('Sign in'))}</a><a class="btn block" href="#/auth?m=up" style="margin-top:10px">${esc(t('Create an account'))}</a></div>
       <div class="group-label">${esc(t('More'))}</div><div class="list">${row('#/safety', 'shield', t('Safety tips'))}${langRow()}${row('#/about', 'info', t('About Servify'))}</div>
     </div>${tabs('me')}`);
@@ -120,7 +120,7 @@ export async function settings() {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(t('Your data file is downloading'));
   });
   const hasPw = ((S.user && S.user.identities) || [{ provider: 'email' }]).some((i) => i.provider === 'email');
-  $('#del').onclick = () => sheet(`<h2 style="color:var(--red)">${esc(t('Delete your account?'))}</h2><p class="sub">${esc(t('This permanently deletes your profile, listings, photos, saved services and chats. It can’t be undone. Active subscriptions are not refunded.'))}</p>
+  $('#del').onclick = () => sheet(`<h2 style="color:var(--red)">${esc(t('Delete your account?'))}</h2><p class="sub">${esc(t('This permanently deletes your profile, listings, photos and saved services. It can’t be undone.'))}</p>
     ${hasPw ? `<div class="field"><label for="dpw">${esc(t('Your password'))}</label><input class="input" id="dpw" type="password" autocomplete="current-password" maxlength="72"></div>` : ''}
     <div class="field"><label for="dc">${t('Type <strong>DELETE</strong> to confirm')}</label><input class="input" id="dc" autocomplete="off" autocapitalize="characters"></div>
     <div class="err" id="derr"></div>
@@ -207,9 +207,9 @@ export function newTicket() {
 export function safety() {
   mount(`<div class="screen no-tabs">${header(t('Safety tips'))}<div class="prose">
     <div class="banner ok" style="margin:0 0 6px">${icon('shield')}<span>${esc(t('Servify checks every provider’s MyKad before their listing goes live.'))}</span></div>
-    <h3>${esc(t('Before you hire'))}</h3><ul><li>${esc(t('Choose providers with the Verified badge and good reviews.'))}</li><li>${esc(t('Chat in the app so there’s a record of what you agreed.'))}</li><li>${esc(t('Ask for photos of past work and a clear quote.'))}</li></ul>
+    <h3>${esc(t('Before you hire'))}</h3><ul><li>${esc(t('Choose providers with the Verified badge and good reviews.'))}</li><li>${esc(t('Agree the price and job in writing on WhatsApp, so there’s a record.'))}</li><li>${esc(t('Ask for photos of past work and a clear quote.'))}</li></ul>
     <h3>${esc(t('Paying'))}</h3><ul><li>${esc(t('Never pay the full amount upfront to someone you haven’t met.'))}</li><li>${esc(t('Be careful with “booking fees” to personal accounts.'))}</li><li>${esc(t('Servify staff will never ask you to pay or verify through WhatsApp.'))}</li></ul>
-    <h3>${esc(t('If something goes wrong'))}</h3><ul><li>${esc(t('Report the listing or chat from the ⋯ menu.'))}</li><li>${esc(t('Block anyone who makes you uncomfortable.'))}</li><li>${t('Check a bank account or phone number on <a class="link" href="https://semakmule.rmp.gov.my" target="_blank" rel="noopener">Semak Mule (PDRM)</a> before paying.')}</li><li>${esc(t('In an emergency, call 999.'))}</li></ul>
+    <h3>${esc(t('If something goes wrong'))}</h3><ul><li>${esc(t('Report the listing from the ⋯ menu.'))}</li><li>${esc(t('Block anyone who makes you uncomfortable.'))}</li><li>${t('Check a bank account or phone number on <a class="link" href="https://semakmule.rmp.gov.my" target="_blank" rel="noopener">Semak Mule (PDRM)</a> before paying.')}</li><li>${esc(t('In an emergency, call 999.'))}</li></ul>
     <a class="btn primary block" href="#/help/new" style="margin-top:16px">${esc(t('Report a problem'))}</a></div></div>`);
 }
 

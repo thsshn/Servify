@@ -3,6 +3,12 @@
    listing = iklan · customer = pelanggan · provider = penyedia · enquiry = pertanyaan · chat = sembang
    verified = disahkan · trial = tempoh percubaan · lead = prospek · save = simpan */
 window.STR_MS = {
+  'This permanently deletes your profile, listings, photos and saved services. It can’t be undone.': 'Ini memadam profil, iklan, gambar dan perkhidmatan yang disimpan anda secara kekal. Ia tidak boleh dibatalkan.',
+  'Save services, contact providers and get updates on your requests.': 'Simpan perkhidmatan, hubungi penyedia dan dapatkan maklumat terkini tentang permintaan anda.',
+  'Agree the price and job in writing on WhatsApp, so there’s a record.': 'Persetujui harga dan kerja secara bertulis di WhatsApp supaya ada rekod.',
+  'Report the listing from the ⋯ menu.': 'Laporkan iklan melalui menu ⋯.',
+  'The lowest price a customer would pay. You can give exact quotes on WhatsApp.': 'Harga terendah yang akan dibayar pelanggan. Anda boleh beri sebut harga tepat di WhatsApp.',
+  'Sign in to contact providers and save services.': 'Log masuk untuk menghubungi penyedia dan menyimpan perkhidmatan.',
   'You won’t see their listings any more. You can unblock them in Account & privacy.': 'Anda tidak akan melihat iklan mereka lagi. Anda boleh nyahsekat mereka di Akaun & privasi.',
   'You don’t see listings from people you’ve blocked.': 'Anda tidak melihat iklan daripada orang yang anda sekat.',
   'You can block a provider from the ⋯ menu on their listing.': 'Anda boleh menyekat penyedia melalui menu ⋯ pada iklan mereka.',

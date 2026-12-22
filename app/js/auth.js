@@ -50,6 +50,10 @@ export function authScreen() {
   const vals = {};
   const keep = () => document.querySelectorAll('#f input:not([type=checkbox]):not([type=password]), #f select').forEach((el) => { if (el.id) vals[el.id] = el.value; });
   const v = (id) => esc(vals[id] || '');
+  // "Back to sign in" on the email-sent screen: we're already on #/auth, so a link wouldn't re-render — switch mode directly.
+  function bindToSignIn(email) {
+    ['#tosignin', '#sentback'].forEach((sel) => { const b = $(sel); if (b) b.onclick = (e) => { e.preventDefault(); mode = 'in'; if (email) vals.em = email; if (location.hash !== '#/auth') history.replaceState(null, '', '#/auth'); draw(); }; });
+  }
   const draw = () => {
     mount(`<div class="auth">
       <div style="display:flex;justify-content:space-between;align-items:center"><button class="icon-btn" id="close" aria-label="${esc(t('Close'))}">${icon('x')}</button>
@@ -64,7 +68,7 @@ export function authScreen() {
           <button type="button" data-r="provider" style="padding:18px"><span class="em" style="width:52px;height:52px;font-size:26px">💼</span><span><span class="t" style="font-size:16px">${esc(t('I offer a service'))}</span><br><span class="d">${esc(t('Get customers for your business. Free during our beta.'))}</span></span>${icon('chev')}</button>
         </div>
         <p class="fine" style="margin-top:22px">${esc(t('Already have an account?'))} <button class="link" id="tin">${esc(t('Sign in'))}</button></p>`
-      : `<h1>${esc(mode === 'up' ? (role === 'provider' ? t('Create your provider account') : t('Create your account')) : t('Welcome back'))}</h1><p class="sub">${esc(mode === 'up' ? (role === 'provider' ? t('Tell customers who you are. Next you’ll verify your MyKad — we activate your account once it’s approved.') : t('It’s free. Takes less than a minute.')) : t('Sign in to chat with providers and save services.'))}</p>
+      : `<h1>${esc(mode === 'up' ? (role === 'provider' ? t('Create your provider account') : t('Create your account')) : t('Welcome back'))}</h1><p class="sub">${esc(mode === 'up' ? (role === 'provider' ? t('Tell customers who you are. Next you’ll verify your MyKad — we activate your account once it’s approved.') : t('It’s free. Takes less than a minute.')) : t('Sign in to contact providers and save services.'))}</p>
         ${mode === 'up' ? `<button type="button" class="chip" id="chrole" style="margin:-8px 0 18px">${role === 'provider' ? '💼 ' + esc(t('Signing up as a provider')) : '🔎 ' + esc(t('Signing up as a customer'))} · <span class="link">${esc(t('Change'))}</span></button>`
           : `<div class="seg" style="margin-bottom:18px"><button class="on" id="tin">${esc(t('Sign in'))}</button><button id="tup">${esc(t('Sign up'))}</button></div>`}
         <form id="f" novalidate>
@@ -128,6 +132,7 @@ export function authScreen() {
         const { error } = await emailDb.auth.resetPasswordForEmail(em, { redirectTo: RESET_URL });
         if (error) { err.textContent = friendlyError(error); return; }
         mount(sentScreen(t('Check your email'), t('If an account exists for {em}, we’ve sent a link to reset your password. It expires in 1 hour.', { em })));
+        bindToSignIn(em);
       });
     }
     const pw = $('#pw').value;
@@ -150,6 +155,7 @@ export function authScreen() {
         if (error) { err.textContent = friendlyError(error); return; }
         if (data.session) { await db.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token }); S.user = data.session.user; await window.__loadMe(); toast(t('Welcome to Servify!')); if (role === 'provider') { go('/verify', true); return; } afterAuth(); return; }
         mount(sentScreen(t('Confirm your email'), t('We sent a confirmation link to {em}. Tap it to finish creating your account, then come back and sign in.', { em }) + (role === 'provider' ? ' ' + t('After you sign in, we\u2019ll take you to verify your MyKad.') : ''), em));
+        bindToSignIn(em);
         $('#resend') && ($('#resend').onclick = (e) => busy(e.currentTarget, async () => { const { error: re } = await emailDb.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: CONFIRM_URL } }); toast(re ? friendlyError(re) : t('Sent again. Check your spam folder too.'), !!re); }));
       });
     }
@@ -177,10 +183,10 @@ export function authScreen() {
 }
 function sentScreen(title, body, em) {
   if (em) sessionStorage.setItem('servify_last_email', em);
-  return `<div class="auth"><button class="icon-btn" data-back="/auth" aria-label="${esc(t('Back'))}">${icon('back')}</button>
+  return `<div class="auth"><button class="icon-btn" id="sentback" aria-label="${esc(t('Back'))}">${icon('back')}</button>
     <div style="text-align:center;padding-top:40px"><div style="font-size:72px">📬</div><h1>${esc(title)}</h1><p class="sub">${esc(body)}</p>
     ${em ? `<button class="btn block" id="resend">${esc(t('Resend email'))}</button>` : ''}
-    <a class="btn primary block" href="#/auth" style="margin-top:10px">${esc(t('Back to sign in'))}</a>
+    <button class="btn primary block" id="tosignin" style="margin-top:10px">${esc(t('Back to sign in'))}</button>
     <p class="fine">${esc(t('Can’t find it? Check your Spam or Promotions folder.'))}</p></div></div>`;
 }
 
