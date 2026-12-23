@@ -903,6 +903,12 @@ SessionGuard.init();
       </div>
 
       <div class="card" style="margin-bottom:20px">
+        <div class="card-title" style="margin-bottom:8px">⛔ Blocked providers</div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">You don't see listings from providers you've blocked.</div>
+        <div id="blocked-list" style="font-size:0.88rem;color:var(--muted)">Loading…</div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
         <div class="card-title" style="margin-bottom:20px">🔐 Change Password</div>
         <div style="max-width:400px">
           <div class="form-group" id="cur-pw-group">
@@ -2862,6 +2868,22 @@ async function loadNotifPrefs() {
 // ════════════════════════════════════
 // NAVIGATION
 // ════════════════════════════════════
+async function loadBlockedList() {
+  const box = document.getElementById('blocked-list'); if (!box || !currentUser) return;
+  const { data, error } = await db.from('user_blocks').select('blocked_id,created_at').eq('blocker_id', currentUser.id).order('created_at', { ascending: false });
+  if (error) { box.textContent = 'Could not load.'; return; }
+  if (!data || !data.length) { box.textContent = 'No one blocked. You can block a provider from their listing.'; return; }
+  const ids = data.map((b) => b.blocked_id);
+  const { data: ls } = await db.from('listings').select('user_id,provider_name').in('user_id', ids);
+  const name = {}; (ls || []).forEach((l) => { if (!name[l.user_id]) name[l.user_id] = (l.provider_name || '').replace(/^\[DEMO\]\s*/i, ''); });
+  box.innerHTML = data.map((b, i) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div style="flex:1;color:var(--ink)">${sanitize(name[b.blocked_id] || ('Blocked provider ' + (i + 1)))}<div style="font-size:0.75rem;color:var(--muted)">Blocked ${new Date(b.created_at).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' })}</div></div><button class="btn btn-ghost" style="padding:6px 14px" data-unblock="${sanitize(b.blocked_id)}">Unblock</button></div>`).join('');
+  box.querySelectorAll('[data-unblock]').forEach((btn) => btn.onclick = async () => {
+    btn.disabled = true;
+    const { error: e2 } = await db.from('user_blocks').delete().eq('blocker_id', currentUser.id).eq('blocked_id', btn.dataset.unblock);
+    if (e2) { showToast('error', 'Could not unblock.'); btn.disabled = false; return; }
+    showToast('success', 'Unblocked'); loadBlockedList();
+  });
+}
 function goTo(page, el) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const target = document.getElementById('page-' + page);
@@ -2880,7 +2902,7 @@ function goTo(page, el) {
   if (page === 'enquiries') loadEnquiries();
   if (page === 'analytics') loadAnalytics();
   if (page === 'saved') loadSavedServices();
-  if (page === 'settings')  { loadNotifPrefs(); renderPhoneVerify(); }
+  if (page === 'settings')  { loadNotifPrefs(); renderPhoneVerify(); loadBlockedList(); }
   if (page === 'help') loadMyTickets();
   if (page === 'notifications') loadNotifications(currentUser);
 }
