@@ -368,6 +368,8 @@ window.STR_MS = {
   "Servify is free during our beta, until at least 31 May 2027.": "Servify percuma semasa beta kami, sehingga sekurang-kurangnya 31 Mei 2027.",
   "Free during beta · unlimited enquiries · Verified badge · up to 30 listings": "Percuma semasa beta · pertanyaan tanpa had · lencana Disahkan · sehingga 30 iklan",
   "Nothing to pay. Before any fee starts, we’ll email you the price and the date at least 30 days ahead.": "Tiada apa-apa untuk dibayar. Sebelum sebarang yuran bermula, kami akan e-mel anda harga dan tarikhnya sekurang-kurangnya 30 hari lebih awal.",
+  "Customers WhatsApp you directly": "Pelanggan WhatsApp anda terus",
+  "No middleman. Enquiries come straight to your phone.": "Tiada orang tengah. Pertanyaan terus ke telefon anda.",
 };
 // Dynamic server text (notifications, errors with names) → Malay
 window.STR_MS_PATTERNS = [

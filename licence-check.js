@@ -50,10 +50,12 @@
     if (!c) box.querySelector('.lic-ok').checked = false;
   }
   var ETT_IDS = ['service-cat', 'new-cat', 'edit-cat', 'ca'];
-  var ETT_LABEL = ms ? 'Senarai saya menunjukkan cara menghubungi saya, kawasan operasi, harga penuh (termasuk caj tambahan seperti pengangkutan atau deposit), cara bayaran, terma pembatalan/bayaran balik dan anggaran masa kerja, seperti yang diwajibkan oleh Peraturan Urus Niaga Perdagangan Elektronik 2024.'
-                     : 'My listing shows how to contact me, where I operate, the full price (including extra charges like transport or deposits), how I accept payment, my cancellation/refund terms and how long the job takes, as required by the E-commerce Regulations 2024.';
+  var ETT_LABEL = ms ? 'Iklan saya menunjukkan harga penuh (termasuk caj tambahan), kawasan saya bekerja, cara menghubungi dan membayar saya, terma pembatalan dan anggaran masa kerja.'
+                     : 'My listing shows my full price (with any extra charges), where I work, how to contact me, how to pay me, my cancellation terms and how long the job takes.';
   function ettBox(sel) {
     if (sel.__ettBox || ETT_IDS.indexOf(sel.id) < 0) return;
+    // In the app, #ca is also the sign-up 'Main service' picker: only listing forms marked data-ett get the tick.
+    if (sel.id === 'ca' && !(sel.dataset && sel.dataset.ett)) return;
     var box = document.createElement('div');
     box.className = 'lic-box ett-box';
     box.style.cssText = 'margin:8px 0 4px;padding:10px 12px;border:1px solid #e2ddd5;background:#fff;border-radius:10px;font-size:13px;line-height:1.45;color:#2C1A0E';
