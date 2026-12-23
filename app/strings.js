@@ -3,6 +3,9 @@
    listing = iklan · customer = pelanggan · provider = penyedia · enquiry = pertanyaan · chat = sembang
    verified = disahkan · trial = tempoh percubaan · lead = prospek · save = simpan */
 window.STR_MS = {
+  'We’re onboarding our first verified providers': 'Kami sedang menerima penyedia pertama yang disahkan',
+  'Every provider is MyKad-checked before going live, so listings appear here soon. Offer a service? Be one of the first — it’s free during our beta.': 'Setiap penyedia disemak MyKad sebelum disiarkan, jadi iklan akan muncul di sini tidak lama lagi. Ada perkhidmatan untuk ditawarkan? Jadilah antara yang terawal — percuma semasa beta kami.',
+  'List my service free': 'Iklankan perkhidmatan saya secara percuma',
   'This permanently deletes your profile, listings, photos and saved services. It can’t be undone.': 'Ini memadam profil, iklan, gambar dan perkhidmatan yang disimpan anda secara kekal. Ia tidak boleh dibatalkan.',
   'Save services, contact providers and get updates on your requests.': 'Simpan perkhidmatan, hubungi penyedia dan dapatkan maklumat terkini tentang permintaan anda.',
   'Agree the price and job in writing on WhatsApp, so there’s a record.': 'Persetujui harga dan kerja secara bertulis di WhatsApp supaya ada rekod.',

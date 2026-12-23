@@ -130,7 +130,8 @@ export async function home() {
   const ver = list.filter((l) => l.verified).slice(0, 10);
   if (ver.length) $('#verified').innerHTML = `<div class="section"><div class="section-h"><h2>${esc(t('Verified providers'))}</h2><a href="#/explore?verified=1">${esc(t('See all'))}</a></div><div class="hscroll">${ver.map((l) => card(l, r[l.id])).join('')}</div></div>`;
   $('#fresh').innerHTML = list.length ? `<div class="grid2">${list.slice(0, 12).map((l) => card(l, r[l.id])).join('')}</div>`
-    : `<div class="empty"><div class="em">🔎</div><h3>${esc(t('Nothing here yet'))}</h3><p>${esc(t('No listings in {loc} yet. Try all of Malaysia.', { loc: S.loc }))}</p><button class="btn" id="allmy">${esc(t('Show all of Malaysia'))}</button></div>`;
+    : S.loc ? `<div class="empty"><div class="em">🔎</div><h3>${esc(t('Nothing here yet'))}</h3><p>${esc(t('No listings in {loc} yet. Try all of Malaysia.', { loc: S.loc }))}</p><button class="btn" id="allmy">${esc(t('Show all of Malaysia'))}</button></div>`
+    : `<div class="empty"><div class="em">🚀</div><h3>${esc(t('We’re onboarding our first verified providers'))}</h3><p>${esc(t('Every provider is MyKad-checked before going live, so listings appear here soon. Offer a service? Be one of the first — it’s free during our beta.'))}</p><a class="btn primary" href="#${S.profile && S.profile.role === 'provider' ? '/listing-edit/new' : '/become-provider'}">${esc(t('List my service free'))}</a></div>`;
   const allmy = $('#allmy'); if (allmy) allmy.onclick = () => { S.loc = ''; localStorage.setItem('servify_loc', ''); home(); };
   // recently viewed
   const rec = S.recent.slice(0, 10);

@@ -60,6 +60,7 @@
 </script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#E8521A">
+<script>/* Opened from an installed home-screen icon? Show the app, not the website. */try{if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true){location.replace("/app/");}}catch(e){}</script>
 <script>if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{});});}</script>
 
 <!-- ═══════════════════════════════════════════════════════════════
