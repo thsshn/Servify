@@ -1,11 +1,11 @@
 {
-  "name": "Servify — Local Services Malaysia",
+  "name": "Servify — Trusted local services",
   "short_name": "Servify",
   "description": "Find trusted local service providers in Malaysia",
-  "start_url": "/",
+  "start_url": "/app/",
   "display": "standalone",
   "background_color": "#f5f2eb",
-  "theme_color": "#e8521a",
+  "theme_color": "#f5f2eb",
   "orientation": "portrait",
   "icons": [
     {
@@ -20,5 +20,7 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "/app/",
+  "scope": "/"
 }
