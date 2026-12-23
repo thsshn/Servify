@@ -1,10 +1,15 @@
-/* Servify Christmas theme: Santa hat on the logo, twinkling lights under the menu bar,
+/* Servify seasonal theme. Christmas until 31 Dec 2026, then New Year (fireworks, confetti, party hat) from 1 to 7 Jan 2027 (Malaysia time), then nothing.
+   Christmas theme: Santa hat on the logo, twinkling lights under the menu bar,
    Santa's sleigh and reindeer flying across the top, a faint "Merry Christmas" watermark,
    gentle snow and a short greeting. Switches itself off after 31 Dec 2026 (Malaysia time). */
 (function () {
   try {
-    var END = Date.UTC(2026, 11, 31, 16, 0, 0); // 1 Jan 2027 00:00 MYT
-    if (Date.now() >= END) return;
+    var END = Date.UTC(2026, 11, 31, 16, 0, 0);   // 1 Jan 2027 00:00 MYT: Christmas ends, New Year starts
+    var NY_END = Date.UTC(2027, 0, 7, 16, 0, 0);  // 8 Jan 2027 00:00 MYT: New Year theme ends
+    var q = (location.search.match(/[?&]theme=(xmas|newyear)/) || [])[1]; // preview: ?theme=newyear
+    var now = Date.now();
+    if (q === 'newyear' || (!q && now >= END && now < NY_END)) { newYear(); return; }
+    if (q !== 'xmas' && now >= END) return;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var ms = (document.documentElement.lang || '').toLowerCase().indexOf('ms') === 0 ||
       (function () { try { return localStorage.getItem('servify_lang') === 'ms'; } catch (e) { return false; } })();
@@ -162,5 +167,85 @@
       }
       requestAnimationFrame(tick);
     });
+
+    function newYear() {
+      var reduce2 = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var ms2 = (document.documentElement.lang || '').toLowerCase().indexOf('ms') === 0 ||
+        (function () { try { return localStorage.getItem('servify_lang') === 'ms'; } catch (e) { return false; } })();
+      var st = document.createElement('style');
+      st.textContent =
+        '.sv-ny-hat{position:absolute;left:-12px;top:-17px;width:30px;height:34px;transform:rotate(-18deg);pointer-events:none;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}' +
+        '.sv-ny-fx{position:fixed;inset:0;pointer-events:none;z-index:9000}' +
+        '.sv-ny-bar{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9001;background:linear-gradient(135deg,#1a1208,#3d2c12);color:#ffd166;font:700 14px/1.3 inherit;padding:10px 12px 10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);border:2px solid #ffd166}' +
+        '.sv-ny-bar button{background:rgba(255,209,102,.2);border:0;color:#ffd166;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;flex:none}' +
+        '@media(max-width:700px){.sv-ny-hat{width:26px;height:30px;left:-9px;top:-14px}.sv-ny-bar{top:76px;font-size:13px}}';
+      document.head.appendChild(st);
+      var HATNY = '<svg class="sv-ny-hat" viewBox="0 0 40 48" aria-hidden="true">' +
+        '<path d="M20 4 L36 44 L4 44 Z" fill="#ffd166"/>' +
+        '<path d="M14 19 L26 19 M10 29 L30 29 M7 38 L33 38" stroke="#e8521a" stroke-width="3"/>' +
+        '<circle cx="20" cy="5" r="5" fill="#e63946"/><circle cx="13" cy="24" r="1.6" fill="#4361ee"/><circle cx="25" cy="33" r="1.6" fill="#2a9d8f"/>' +
+        '<rect x="2" y="42" width="36" height="5" rx="2.5" fill="#e8521a"/></svg>';
+      function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+      ready(function () {
+        document.querySelectorAll('.nav-logo').forEach(function (el) {
+          if (el.querySelector('.sv-ny-hat')) return;
+          if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+          if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+          el.insertAdjacentHTML('afterbegin', HATNY);
+        });
+        var seen = false; try { seen = sessionStorage.getItem('sv_ny_bar') === '1'; } catch (e) {}
+        if (!seen) {
+          var bar = document.createElement('div'); bar.className = 'sv-ny-bar'; bar.setAttribute('role', 'status');
+          bar.innerHTML = '<span>🎆 ' + (ms2 ? 'Selamat Tahun Baru 2027 daripada Servify!' : 'Happy New Year 2027 from Servify!') + ' 🎉</span><button type="button" aria-label="Close">✕</button>';
+          var done = function () { if (bar.isConnected) bar.remove(); try { sessionStorage.setItem('sv_ny_bar', '1'); } catch (e) {} };
+          bar.querySelector('button').onclick = done; document.body.appendChild(bar); setTimeout(done, 9000);
+        }
+        if (reduce2) return;
+        var c = document.createElement('canvas'); c.className = 'sv-ny-fx'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+        var ctx = c.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        function size() { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+        size(); addEventListener('resize', size);
+        var COLORS = ['#ffd166', '#e63946', '#4361ee', '#2a9d8f', '#f77f00', '#ff70a6', '#ffffff'];
+        var confetti = [], sparks = [], rockets = [];
+        var nC = W < 600 ? 30 : 60;
+        for (var i = 0; i < nC; i++) confetti.push({ x: Math.random() * W, y: Math.random() * H, w: 4 + Math.random() * 4, h: 7 + Math.random() * 5, s: 0.6 + Math.random() * 1.2, a: Math.random() * 6.28, v: (Math.random() - 0.5) * 0.12, col: COLORS[i % COLORS.length], d: Math.random() * 6.28 });
+        function launch() {
+          var x = W * (0.15 + Math.random() * 0.7);
+          rockets.push({ x: x, y: H * 0.55, vy: -(5.5 + Math.random() * 2), ty: H * (0.12 + Math.random() * 0.2), col: COLORS[Math.floor(Math.random() * (COLORS.length - 1))] });
+        }
+        function burst(x, y, col) {
+          var n = W < 600 ? 50 : 70;
+          for (var k = 0; k < n; k++) { var ang = (k / n) * 6.283, sp = 2 + Math.random() * 3.6; sparks.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, col: Math.random() < 0.25 ? '#ffffff' : col }); }
+        }
+        // a short show when the page opens, then a firework every few seconds
+        var shows = 0, showTimer = setInterval(function () { launch(); if (++shows >= 6) clearInterval(showTimer); }, 650);
+        setInterval(function () { if (!document.hidden) launch(); }, 4200);
+        var last = 0;
+        function tick(t) {
+          requestAnimationFrame(tick);
+          if (document.hidden || t - last < 30) return;
+          last = t;
+          ctx.clearRect(0, 0, W, H);
+          for (var r = rockets.length - 1; r >= 0; r--) {
+            var rk = rockets[r]; rk.y += rk.vy;
+            ctx.fillStyle = rk.col; ctx.beginPath(); ctx.arc(rk.x, rk.y, 2.2, 0, 6.283); ctx.fill();
+            ctx.fillStyle = 'rgba(255,209,102,.5)'; ctx.fillRect(rk.x - 0.8, rk.y + 3, 1.6, 10);
+            if (rk.y <= rk.ty) { burst(rk.x, rk.y, rk.col); rockets.splice(r, 1); }
+          }
+          for (var p2 = sparks.length - 1; p2 >= 0; p2--) {
+            var sp2 = sparks[p2]; sp2.x += sp2.vx; sp2.y += sp2.vy; sp2.vy += 0.045; sp2.vx *= 0.985; sp2.life -= 0.013;
+            if (sp2.life <= 0) { sparks.splice(p2, 1); continue; }
+            ctx.globalAlpha = Math.max(sp2.life, 0); ctx.fillStyle = sp2.col; ctx.beginPath(); ctx.arc(sp2.x, sp2.y, 2.6, 0, 6.283); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          for (var j = 0; j < confetti.length; j++) {
+            var f = confetti[j]; f.y += f.s; f.a += f.v; f.d += 0.02; f.x += Math.sin(f.d) * 0.6;
+            if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+            ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.fillStyle = f.col; ctx.fillRect(-f.w / 2, -f.h / 2, f.w, f.h * Math.abs(Math.cos(f.d))); ctx.restore();
+          }
+        }
+        requestAnimationFrame(tick);
+      });
+    }
   } catch (e) { /* decoration only: never break the page */ }
 })();
