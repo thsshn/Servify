@@ -117,12 +117,6 @@
         nav.appendChild(lw);
       }
 
-      // 3. Faint "Merry Christmas" watermark behind the page
-      var mark = document.createElement('div'); mark.className = 'sv-xmas-mark'; mark.setAttribute('aria-hidden', 'true');
-      var word = ms ? 'Selamat Hari Krismas' : 'Merry Christmas';
-      mark.innerHTML = '<span>' + word + '</span><span>' + word + '</span><span>' + word + '</span>';
-      document.body.appendChild(mark);
-
       // 4. Greeting (once per visit)
       var seen = false; try { seen = sessionStorage.getItem('sv_xmas_bar') === '1'; } catch (e) {}
       if (!seen) {
