@@ -1,5 +1,6 @@
-/* Servify Christmas theme — light snow, a Santa hat on the logo and a small greeting.
-   Switches itself off after 31 Dec 2026 (Malaysia time), so nothing needs removing later. */
+/* Servify Christmas theme: Santa hat on the logo, twinkling lights under the menu bar,
+   Santa's sleigh and reindeer flying across the top, a faint "Merry Christmas" watermark,
+   gentle snow and a short greeting. Switches itself off after 31 Dec 2026 (Malaysia time). */
 (function () {
   try {
     var END = Date.UTC(2026, 11, 31, 16, 0, 0); // 1 Jan 2027 00:00 MYT
@@ -9,65 +10,163 @@
       (function () { try { return localStorage.getItem('servify_lang') === 'ms'; } catch (e) { return false; } })();
 
     var css = document.createElement('style');
-    css.textContent =
-      '.sv-xmas-hat{position:absolute;left:-11px;top:-15px;width:34px;height:27px;transform:rotate(-22deg);pointer-events:none;z-index:2}' +
-      '.sv-xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:9000}' +
-      '.sv-xmas-bar{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:9001;background:#b3261e;color:#fff;' +
-      'font:600 14px/1.3 inherit;padding:10px 14px 10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px)}' +
-      '.sv-xmas-bar button{background:rgba(255,255,255,.2);border:0;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;flex:none}' +
-      '@media(max-width:560px){.sv-xmas-bar{top:70px;font-size:13px}.sv-xmas-hat{width:24px;height:20px;left:-8px;top:-11px}}';
+    css.textContent = [
+      '.sv-xmas-hat{position:absolute;left:-15px;top:-23px;width:46px;height:38px;transform:rotate(-16deg);pointer-events:none;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}',
+      '.sv-xmas-lights{position:absolute;left:0;right:0;bottom:-13px;height:16px;pointer-events:none;z-index:5;overflow:hidden}',
+      '.sv-xmas-lights svg{display:block;width:100%;height:16px}',
+      '.sv-xmas-bulb{animation:svTw 1.6s ease-in-out infinite}',
+      '@keyframes svTw{0%,100%{opacity:1}50%{opacity:.35}}',
+      '.sv-xmas-sky{position:fixed;left:0;right:0;top:78px;height:90px;pointer-events:none;z-index:8999;overflow:hidden}',
+      '.sv-xmas-sleigh{position:absolute;top:8px;left:0;width:340px;height:80px;transform:translateX(105vw);will-change:transform}',
+      '.sv-xmas-sleigh.fly{animation:svFly 15s linear forwards}',
+      '.sv-xmas-sleigh .bob{animation:svBob 1.4s ease-in-out infinite}',
+      '.sv-xmas-sleigh .leg{transform-box:fill-box;transform-origin:top center;animation:svLeg .45s ease-in-out infinite alternate}',
+      '.sv-xmas-sleigh .nose{animation:svNose 1s ease-in-out infinite}',
+      '.sv-xmas-sleigh .spark{animation:svSpark 1.2s linear infinite}',
+      '@keyframes svFly{0%{transform:translateX(105vw) translateY(14px)}50%{transform:translateX(40vw) translateY(-4px)}100%{transform:translateX(-380px) translateY(10px)}}',
+      '@keyframes svBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}',
+      '@keyframes svLeg{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}',
+      '@keyframes svNose{0%,100%{opacity:1}50%{opacity:.45}}',
+      '@keyframes svSpark{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(26px,10px) scale(.2)}}',
+      '.sv-xmas-mark{position:fixed;inset:0;pointer-events:none;z-index:1;display:flex;flex-direction:column;justify-content:space-around;align-items:center;overflow:hidden;' +
+        'font-family:Syne,sans-serif;font-weight:800;letter-spacing:-.03em;color:#c1121f;opacity:.045;mix-blend-mode:multiply;user-select:none}',
+      '.sv-xmas-mark span{display:block;white-space:nowrap;font-size:clamp(34px,7.5vw,118px);line-height:1;transform:rotate(-8deg)}' +
+      '.sv-xmas-mark span:nth-child(2){margin-left:18vw}.sv-xmas-mark span:nth-child(3){margin-right:18vw}',
+      '.sv-xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:9000}',
+      '.sv-xmas-bar{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9001;background:linear-gradient(135deg,#c1121f,#8d0b14);color:#fff;font:600 14px/1.3 inherit;padding:10px 12px 10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);border:2px solid #fff}',
+      '.sv-xmas-bar button{background:rgba(255,255,255,.22);border:0;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;flex:none}',
+      '@media(max-width:700px){.sv-xmas-hat{width:38px;height:31px;left:-12px;top:-19px}.sv-xmas-sky{top:62px}' +
+        '.sv-xmas-sleigh{width:220px;height:52px}.sv-xmas-sleigh.fly{animation-name:svFlyM}' +
+        '@keyframes svFlyM{0%{transform:translateX(105vw) translateY(10px)}50%{transform:translateX(35vw) translateY(-2px)}100%{transform:translateX(-260px) translateY(8px)}}' +
+        '.sv-xmas-bar{top:76px;font-size:13px}}'
+    ].join('');
     document.head.appendChild(css);
 
     function onReady(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
 
+    var HAT = '<svg class="sv-xmas-hat" viewBox="0 0 64 52" aria-hidden="true">' +
+      '<path d="M8 40 C12 18 26 4 44 6 C52 7 58 14 57 22 C56 27 52 29 50 26 C48 20 44 17 38 19 C28 22 22 30 20 40 Z" fill="#d62828"/>' +
+      '<path d="M20 38 C24 28 30 22 38 20" stroke="#a4161a" stroke-width="2.5" fill="none" opacity=".55"/>' +
+      '<circle cx="53" cy="27" r="7" fill="#fff"/><circle cx="51" cy="25" r="2.5" fill="#f1f1f1"/>' +
+      '<rect x="3" y="36" width="38" height="12" rx="6" fill="#fff"/>' +
+      '<rect x="3" y="43" width="38" height="5" rx="2.5" fill="#e9e9e9"/></svg>';
+
+    function reindeer(x, lead) {
+      return '<g transform="translate(' + x + ',0)">' +
+        '<g class="leg"><rect x="13" y="38" width="3" height="13" rx="1.5" fill="#5a3420"/></g>' +
+        '<g class="leg" style="animation-delay:-.22s"><rect x="18" y="38" width="3" height="13" rx="1.5" fill="#4a2a19"/></g>' +
+        '<g class="leg" style="animation-delay:-.22s"><rect x="34" y="37" width="3" height="13" rx="1.5" fill="#5a3420"/></g>' +
+        '<g class="leg"><rect x="39" y="37" width="3" height="13" rx="1.5" fill="#4a2a19"/></g>' +
+        '<ellipse cx="28" cy="33" rx="17" ry="8" fill="#7a4a2e"/>' +
+        '<ellipse cx="29" cy="36" rx="11" ry="4" fill="#c8a27a" opacity=".55"/>' +
+        '<path d="M44 31 q6 -2 6 3" fill="#c8a27a"/>' +
+        '<path d="M15 29 L8 16 L14 14 L20 27 Z" fill="#7a4a2e"/>' +
+        '<ellipse cx="7" cy="14" rx="7" ry="4.5" fill="#7a4a2e"/>' +
+        '<circle cx="6" cy="12.5" r="1" fill="#1a1208"/>' +
+        '<path d="M9 10 L12 1 M11 5 L15 2 M10 7 L6 1 M7.5 4 L4 3" stroke="#5a3420" stroke-width="1.8" stroke-linecap="round" fill="none"/>' +
+        (lead ? '<circle class="nose" cx="0.5" cy="15" r="6" fill="#ff2d2d" opacity=".3"/><circle class="nose" cx="0.5" cy="15" r="3" fill="#ff2d2d"/>' : '<circle cx="0.5" cy="15" r="2" fill="#2a1a10"/>') +
+        '<path d="M18 28 Q20 34 26 34" stroke="#d4a017" stroke-width="1.6" fill="none"/>' +
+        '</g>';
+    }
+    var SLEIGH = '<svg class="sv-xmas-sleigh" viewBox="0 0 340 80" aria-hidden="true"><g class="bob">' +
+      reindeer(0, true) + reindeer(58, false) + reindeer(116, false) +
+      '<path d="M20 30 C80 34 140 34 205 44" stroke="#d4a017" stroke-width="1.4" fill="none"/>' +
+      '<path d="M200 62 L300 62 Q312 62 312 52" stroke="#d4a017" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<path d="M200 62 Q192 62 194 55" stroke="#d4a017" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<path d="M205 36 Q207 56 232 56 L292 56 Q304 56 304 44 L304 30 L276 30 Q273 41 258 41 L222 41 Q212 41 211 33 Z" fill="#c1121f"/>' +
+      '<path d="M222 47 L292 47" stroke="#d4a017" stroke-width="2" opacity=".8"/>' +
+      '<circle cx="296" cy="22" r="11" fill="#8d5524"/><path d="M290 13 q6 -6 12 0" stroke="#d4a017" stroke-width="2" fill="none"/>' +
+      '<rect x="281" y="14" width="10" height="10" rx="1.5" fill="#2a9d8f"/><rect x="285" y="14" width="2" height="10" fill="#e9c46a"/>' +
+      '<ellipse cx="268" cy="28" rx="11" ry="12" fill="#d62828"/>' +
+      '<rect x="257" y="30" width="22" height="4" fill="#fff"/>' +
+      '<circle cx="268" cy="12" r="6.5" fill="#f1c27d"/>' +
+      '<path d="M262 14 Q268 24 274 14 Z" fill="#fff"/>' +
+      '<path d="M261 10 L275 10 L270 0 Q266 -2 262 6 Z" fill="#d62828"/><circle cx="262" cy="5" r="2.5" fill="#fff"/><rect x="260" y="8.5" width="16" height="3" rx="1.5" fill="#fff"/>' +
+      '<path d="M258 24 Q248 26 236 36" stroke="#d62828" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+      '<circle class="spark" cx="318" cy="40" r="2.2" fill="#ffd166"/><circle class="spark" cx="322" cy="30" r="1.6" fill="#fff" style="animation-delay:-.4s"/><circle class="spark" cx="314" cy="50" r="1.8" fill="#ffd166" style="animation-delay:-.8s"/>' +
+      '</g></svg>';
+
+    function lightsSvg(width) {
+      var colors = ['#e63946', '#2a9d8f', '#ffd166', '#4361ee', '#f77f00'];
+      var step = 34, n = Math.ceil(width / step) + 1, wire = 'M0 2 ', bulbs = '';
+      for (var i = 0; i < n; i++) {
+        var x = i * step, mid = x + step / 2;
+        wire += 'Q' + mid + ' 8 ' + (x + step) + ' 2 ';
+        bulbs += '<g class="sv-xmas-bulb" style="animation-delay:' + (-(i % 5) * 0.32).toFixed(2) + 's"><rect x="' + (mid - 1.5) + '" y="4.5" width="3" height="2.5" fill="#333"/>' +
+          '<ellipse cx="' + mid + '" cy="10.5" rx="3.2" ry="4.6" fill="' + colors[i % colors.length] + '"/><ellipse cx="' + (mid - 1) + '" cy="9" rx="1" ry="1.6" fill="#fff" opacity=".6"/></g>';
+      }
+      return '<svg viewBox="0 0 ' + (n * step) + ' 16" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="' + wire + '" stroke="#2d2d2d" stroke-width="1.2" fill="none"/>' + bulbs + '</svg>';
+    }
+
     onReady(function () {
       // 1. Santa hat on every Servify logo
-      var hat = '<svg class="sv-xmas-hat" viewBox="0 0 60 48" aria-hidden="true">' +
-        '<path d="M6 38 C14 14 30 4 46 8 C52 10 55 18 52 24 L40 22 C34 20 22 26 16 38 Z" fill="#d62828"/>' +
-        '<circle cx="53" cy="24" r="6" fill="#fff"/>' +
-        '<rect x="2" y="34" width="34" height="10" rx="5" fill="#fff"/></svg>';
       document.querySelectorAll('.nav-logo').forEach(function (el) {
         if (el.querySelector('.sv-xmas-hat')) return;
         if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-        el.style.display = el.style.display || 'inline-block';
-        el.insertAdjacentHTML('afterbegin', hat);
+        if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+        el.insertAdjacentHTML('afterbegin', HAT);
       });
 
-      // 2. Greeting (once per visit, can be closed)
+      // 2. Lights under the top menu bar
+      var logo = document.querySelector('.nav-logo');
+      var nav = logo && logo.closest('nav, header, .topbar, .navbar');
+      if (nav && !nav.querySelector('.sv-xmas-lights')) {
+        if (getComputedStyle(nav).position === 'static') nav.style.position = 'relative';
+        var lw = document.createElement('div'); lw.className = 'sv-xmas-lights';
+        lw.innerHTML = lightsSvg(Math.max(innerWidth, 320));
+        nav.appendChild(lw);
+      }
+
+      // 3. Faint "Merry Christmas" watermark behind the page
+      var mark = document.createElement('div'); mark.className = 'sv-xmas-mark'; mark.setAttribute('aria-hidden', 'true');
+      var word = ms ? 'Selamat Hari Krismas' : 'Merry Christmas';
+      mark.innerHTML = '<span>' + word + '</span><span>' + word + '</span><span>' + word + '</span>';
+      document.body.appendChild(mark);
+
+      // 4. Greeting (once per visit)
       var seen = false; try { seen = sessionStorage.getItem('sv_xmas_bar') === '1'; } catch (e) {}
       if (!seen) {
         var bar = document.createElement('div');
         bar.className = 'sv-xmas-bar'; bar.setAttribute('role', 'status');
-        bar.innerHTML = '<span>🎄 ' + (ms ? 'Selamat Hari Krismas daripada Servify!' : 'Merry Christmas from Servify!') + '</span><button type="button" aria-label="Close">✕</button>';
-        bar.querySelector('button').onclick = function () { bar.remove(); try { sessionStorage.setItem('sv_xmas_bar', '1'); } catch (e) {} };
+        bar.innerHTML = '<span>🎄 ' + (ms ? 'Selamat Hari Krismas daripada Servify! 🎅' : 'Merry Christmas from Servify! 🎅') + '</span><button type="button" aria-label="Close">✕</button>';
+        var done = function () { if (bar.isConnected) bar.remove(); try { sessionStorage.setItem('sv_xmas_bar', '1'); } catch (e) {} };
+        bar.querySelector('button').onclick = done;
         document.body.appendChild(bar);
-        setTimeout(function () { if (bar.isConnected) { bar.remove(); try { sessionStorage.setItem('sv_xmas_bar', '1'); } catch (e) {} } }, 9000);
+        setTimeout(done, 9000);
       }
 
-      // 3. Light snow (skipped if the visitor prefers less motion)
-      if (reduce) return;
+      if (reduce) return; // no moving decorations for visitors who prefer less motion
+
+      // 5. Santa's sleigh: soon after load, then every ~40 seconds
+      var sky = document.createElement('div'); sky.className = 'sv-xmas-sky'; sky.innerHTML = SLEIGH;
+      document.body.appendChild(sky);
+      var sl = sky.firstChild;
+      function fly() { sl.classList.remove('fly'); void sl.offsetWidth; sl.classList.add('fly'); }
+      sl.addEventListener('animationend', function (e) { if (/^svFly/.test(e.animationName)) setTimeout(fly, 25000); });
+      setTimeout(fly, seen ? 1500 : 9600); // first flight after the greeting has gone
+
+      // 6. Snow
       var c = document.createElement('canvas'); c.className = 'sv-xmas-snow'; c.setAttribute('aria-hidden', 'true');
       document.body.appendChild(c);
       var ctx = c.getContext('2d'), W = 0, H = 0, flakes = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
       function size() { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
       size(); addEventListener('resize', size);
-      var n = W < 600 ? 28 : 55;
-      for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, s: 0.3 + Math.random() * 0.9, d: Math.random() * 6.28 });
+      var n = W < 600 ? 40 : 80;
+      for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1.4 + Math.random() * 2.8, s: 0.35 + Math.random() * 1, d: Math.random() * 6.28 });
       var last = 0;
       function tick(t) {
-        if (document.hidden) { requestAnimationFrame(tick); return; }
-        if (t - last < 33) { requestAnimationFrame(tick); return; } // ~30 fps, light on battery
-        last = t;
-        ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(255,255,255,.9)';
-        ctx.shadowColor = 'rgba(0,0,0,.12)'; ctx.shadowBlur = 2;
-        for (var j = 0; j < flakes.length; j++) {
-          var f = flakes[j]; f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
-          if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
-        }
         requestAnimationFrame(tick);
+        if (document.hidden || t - last < 33) return; // ~30 fps, light on battery
+        last = t;
+        ctx.clearRect(0, 0, W, H);
+        for (var j = 0; j < flakes.length; j++) {
+          var f = flakes[j]; f.y += f.s; f.d += 0.012; f.x += Math.sin(f.d) * 0.5;
+          if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r + 0.8, 0, 6.283); ctx.fillStyle = 'rgba(150,170,195,.35)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = '#ffffff'; ctx.fill();
+        }
       }
       requestAnimationFrame(tick);
     });
-  } catch (e) { /* decoration only — never break the page */ }
+  } catch (e) { /* decoration only: never break the page */ }
 })();
