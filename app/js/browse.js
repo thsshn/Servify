@@ -361,7 +361,7 @@ async function reportListing(l) {
 }
 export async function blockUser(uid, name) {
   if (!S.user) return go('/auth');
-  if (!(await confirmSheet(t('Block {name}?', { name }), t('You won’t see their listings any more. You can unblock them in Account & privacy.'), t('Block'), true))) return false;
+  if (!(await confirmSheet(t('Block {name}?', { name }), t('You won’t see their listings any more. You can unblock them in Settings.'), t('Block'), true))) return false;
   const { error } = await db.from('user_blocks').insert({ blocker_id: S.user.id, blocked_id: uid });
   if (error && !/duplicate/i.test(error.message)) { toast(friendlyError(error), true); return false; }
   (S.blocked || (S.blocked = new Set())).add(uid);

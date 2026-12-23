@@ -3,6 +3,9 @@
    Santa's sleigh and reindeer flying across the top, a faint "Merry Christmas" watermark,
    gentle snow and a short greeting. Switches itself off after 31 Dec 2026 (Malaysia time). */
 (function () {
+  var SV_APP = /^\/app(\/|$)/.test(location.pathname) || location.protocol === 'capacitor:' || location.hostname === 'localhost' && !!document.getElementById('app');
+  var SV_LOGOS = '.nav-logo, .head .logo i';
+  function svWatch(fn) { if (!SV_APP || !window.MutationObserver) return; var q = false; new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; fn(); }); }).observe(document.body, { childList: true, subtree: true }); }
   try {
     var END = Date.UTC(2026, 11, 31, 16, 0, 0);   // 1 Jan 2027 00:00 MYT: Christmas ends, New Year starts
     var NY_END = Date.UTC(2027, 0, 7, 16, 0, 0);  // 8 Jan 2027 00:00 MYT: New Year theme ends
@@ -40,6 +43,7 @@
       '.sv-xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:9000}',
       '.sv-xmas-bar{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9001;background:linear-gradient(135deg,#c1121f,#8d0b14);color:#fff;font:600 14px/1.3 inherit;padding:10px 12px 10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);border:2px solid #fff}',
       '.sv-xmas-bar button{background:rgba(255,255,255,.22);border:0;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;flex:none}',
+      (SV_APP ? '.sv-xmas-bar{top:auto!important;bottom:96px}' : '') + '.head .logo i{position:relative;overflow:visible!important}.head .logo i .sv-xmas-hat{width:30px!important;height:25px!important;left:-11px!important;top:-16px!important}.head .logo i .sv-ny-hat{width:20px!important;height:24px!important;left:-7px!important;top:-13px!important}' +
       '@media(max-width:700px){.sv-xmas-hat{width:38px;height:31px;left:-12px;top:-19px}.sv-xmas-sky{top:62px}' +
         '.sv-xmas-sleigh{width:220px;height:52px}.sv-xmas-sleigh.fly{animation-name:svFlyM}' +
         '@keyframes svFlyM{0%{transform:translateX(105vw) translateY(10px)}50%{transform:translateX(35vw) translateY(-2px)}100%{transform:translateX(-260px) translateY(8px)}}' +
@@ -105,12 +109,19 @@
 
     onReady(function () {
       // 1. Santa hat on every Servify logo
-      document.querySelectorAll('.nav-logo').forEach(function (el) {
+      function hats() { document.querySelectorAll(SV_LOGOS).forEach(function (el) {
         if (el.querySelector('.sv-xmas-hat')) return;
         if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
         if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
         el.insertAdjacentHTML('afterbegin', HAT);
       });
+        if (SV_APP) document.querySelectorAll('.head').forEach(function (h) {
+          if (!h.querySelector('.logo') || h.querySelector('.sv-xmas-lights')) return;
+          if (getComputedStyle(h).position === 'static') h.style.position = 'relative';
+          var l = document.createElement('div'); l.className = 'sv-xmas-lights'; l.innerHTML = lightsSvg(Math.max(innerWidth, 320)); h.appendChild(l);
+        });
+      }
+      hats(); svWatch(hats);
 
       // 2. Lights under the top menu bar
       var logo = document.querySelector('.nav-logo');
@@ -175,6 +186,7 @@
       var st = document.createElement('style');
       st.textContent =
         '.sv-ny-hat{position:absolute;left:-12px;top:-17px;width:30px;height:34px;transform:rotate(-18deg);pointer-events:none;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}' +
+        (SV_APP ? '.sv-ny-bar{top:auto!important;bottom:96px}' : '') + '.head .logo i{position:relative;overflow:visible!important}.head .logo i .sv-ny-hat{width:20px!important;height:24px!important;left:-7px!important;top:-13px!important}' +
         '.sv-ny-fx{position:fixed;inset:0;pointer-events:none;z-index:9000}' +
         '.sv-ny-bar{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9001;background:linear-gradient(135deg,#1a1208,#3d2c12);color:#ffd166;font:700 14px/1.3 inherit;padding:10px 12px 10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);border:2px solid #ffd166}' +
         '.sv-ny-bar button{background:rgba(255,209,102,.2);border:0;color:#ffd166;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;flex:none}' +
@@ -187,12 +199,13 @@
         '<rect x="2" y="42" width="36" height="5" rx="2.5" fill="#e8521a"/></svg>';
       function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
       ready(function () {
-        document.querySelectorAll('.nav-logo').forEach(function (el) {
+        function hats() { document.querySelectorAll(SV_LOGOS).forEach(function (el) {
           if (el.querySelector('.sv-ny-hat')) return;
           if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
           if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
           el.insertAdjacentHTML('afterbegin', HATNY);
-        });
+        }); }
+        hats(); svWatch(hats);
         var seen = false; try { seen = sessionStorage.getItem('sv_ny_bar') === '1'; } catch (e) {}
         if (!seen) {
           var bar = document.createElement('div'); bar.className = 'sv-ny-bar'; bar.setAttribute('role', 'status');

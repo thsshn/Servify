@@ -24,7 +24,7 @@ export async function me() {
     ${isProv ? `<div class="group-label">${esc(t('My business'))}</div><div class="list">${row('#/my-listings', 'list', t('My listings'))}${row('#/leads', 'inbox', t('Customer leads'))}${row('#/business', 'store', t('Business profile'))}${row('#/verify', 'shield', t('IC verification'))}${row('#/plan', 'card', t('Plan & billing'))}</div>` : ''}
     ${staff ? `<div class="group-label">${esc(t('Staff'))}</div><div class="list">${row(SITE + '/admin.html', 'shield', t('Open admin console'), t('Opens in your browser'))}</div>` : ''}
     <div class="group-label">${esc(t('Help & settings'))}</div>
-    <div class="list">${row('#/help', 'help', t('Help & support'))}${row('#/safety', 'shield', t('Safety tips'))}${langRow()}${row('#/settings', 'lock', t('Account & privacy'))}${row('#/about', 'info', t('About Servify'))}</div>
+    <div class="list">${row('#/help', 'help', t('Help & support'))}${row('#/safety', 'shield', t('Safety tips'))}${langRow()}${row('#/settings', 'lock', t('Settings'), t('Account, notifications, privacy'))}${row('#/about', 'info', t('About Servify'))}</div>
     <div class="list" style="margin-top:14px">${btnRow('signout', 'logout', t('Sign out'), 'danger')}</div>
     <p style="text-align:center;color:var(--faint);font-size:12px;margin-top:18px">Servify ${esc(window.SERVIFY_CONFIG.version)}</p>
   </div>${tabs('me')}`);
@@ -79,28 +79,65 @@ export async function editProfile() {
 
 export async function settings() {
   const np = (S.profile && S.profile.notif_prefs) || {};
-  mount(`<div class="screen no-tabs">${header(t('Account & privacy'))}
+  const p = S.profile || {}, isProv = p.role === 'provider';
+  const ids = ((S.user && S.user.identities) || []).map((i) => i.provider);
+  const hasPwId = !ids.length || ids.includes('email');
+  const method = [hasPwId ? t('Email & password') : '', ids.includes('google') ? 'Google' : ''].filter(Boolean).join(' + ');
+  const sw = (id, on) => `<input type="checkbox" class="sw" id="${id}" ${on ? 'checked' : ''}>`;
+  const info = (ic, title, desc) => `<div class="row" style="cursor:default"><span class="ic">${icon(ic)}</span><span class="tx"><span class="t">${esc(title)}</span><span class="d" style="display:block">${esc(desc)}</span></span></div>`;
+  const tog = (id, title, desc, on) => `<label class="row"><span class="tx"><span class="t">${esc(title)}</span><span class="d" style="display:block;white-space:normal;overflow:visible;text-overflow:clip">${esc(desc)}</span></span>${sw(id, on)}</label>`;
+  mount(`<div class="screen no-tabs">${header(t('Settings'))}
+    <style>.sw{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:#d9d2c8;position:relative;flex:none;cursor:pointer;transition:background .2s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}.sw:checked{background:var(--accent)}.sw:checked::after{transform:translateX(18px)}</style>
+    <div class="group-label">${esc(t('Account'))}</div>
+    <div class="list">${row('#/me/edit', 'user', t('Edit profile'), t('Name, phone number and area'))}${info('inbox', t('Email'), S.user.email)}${info('shield', t('Sign-in method'), method)}${hasPwId ? btnRow('pw', 'lock', t('Change password')) : ''}</div>
     <div class="group-label">${esc(t('Notifications'))}</div>
-    <div class="list"><label class="row"><span class="tx"><span class="t">${esc(t('Email updates'))}</span><span class="d" style="display:block">${esc(t('Enquiries, listing updates and replies'))}</span></span><input type="checkbox" id="en" ${np.email_notif === false ? '' : 'checked'} style="width:22px;height:22px;accent-color:var(--accent)"></label></div>
-    <div class="group-label">${esc(t('Security'))}</div>
-    <div class="list">${btnRow('pw', 'lock', t('Change password'))}${btnRow('outall', 'logout', t('Sign out of all devices'))}${row('#/blocked', 'block', t('Blocked people'))}</div>
-    <div class="group-label">${esc(t('Your data'))}</div>
-    <div class="list">${btnRow('dl', 'doc', t('Download my data'))}${row(SITE + '/privacy-policy.html', 'doc', t('Privacy Policy'))}${row(SITE + '/terms.html', 'doc', t('Terms of Service'))}</div>
-    <div class="list" style="margin-top:14px">${btnRow('del', 'trash', t('Delete my account'), 'danger')}${row(SITE + '/delete-account.html', 'doc', t('How account deletion works'), t('What we delete and what we keep'))}</div>
+    <div class="list">${tog('en', t('Email updates'), t('Enquiries, listing updates and replies'), np.email_notif !== false)}${tog('mk', t('News & offers'), t('Occasional emails about new features and offers. Off unless you turn it on.'), np.marketing === true)}</div>
+    <div class="group-label">${esc(t('App preferences'))}</div>
+    <div class="list">${langRow()}<button class="row" id="arearow"><span class="ic">${icon('pin')}</span><span class="tx"><span class="t">${esc(t('Default area'))}</span><span class="d" style="display:block" id="areav">${esc(S.loc || t('All Malaysia'))}</span></span>${icon('chev', 'sm chev')}</button>${btnRow('clr', 'clock', t('Clear recently viewed'))}</div>
+    <div class="group-label">${esc(t('Privacy & safety'))}</div>
+    <div class="list">${row('#/blocked', 'block', t('Blocked people'))}${row('#/safety', 'shield', t('Safety tips'))}${btnRow('dl', 'doc', t('Download my data'))}</div>
+    <div class="group-label">${esc(t('Help'))}</div>
+    <div class="list">${row('#/help', 'help', t('Help centre'))}${row('#/help/new', 'flag', t('Report a problem'))}${btnRow('shr', 'share', t('Share Servify with a friend'))}${row('#/about', 'info', t('About Servify'))}</div>
+    <div class="group-label">${esc(t('Legal'))}</div>
+    <div class="list">${row(SITE + '/terms.html', 'doc', t('Terms of Service'))}${row(SITE + '/privacy-policy.html', 'doc', t('Privacy Policy'))}${isProv ? row(SITE + '/provider-agreement.html', 'doc', t('Provider Agreement')) : ''}${row(SITE + '/refund-policy.html', 'doc', t('Refund Policy'))}</div>
+    <div class="group-label">${esc(t('Account actions'))}</div>
+    <div class="list">${btnRow('so', 'logout', t('Sign out'))}${btnRow('outall', 'logout', t('Sign out of all devices'))}${btnRow('del', 'trash', t('Delete my account'), 'danger')}${row(SITE + '/delete-account.html', 'doc', t('How account deletion works'), t('What we delete and what we keep'))}</div>
+    <p style="text-align:center;color:var(--faint);font-size:12px;margin:18px 0 8px">Servify ${esc(window.SERVIFY_CONFIG.version)}</p>
   </div>`);
-  $('#en').onchange = async (e) => {
-    const prefs = { ...np, email_notif: e.target.checked };
+  bindLang();
+  const savePref = async (key, el) => {
+    const cur = (S.profile && S.profile.notif_prefs) || {};
+    const prefs = { ...cur, [key]: el.checked };
     const { error } = await db.from('profiles').update({ notif_prefs: prefs }).eq('id', S.user.id);
-    if (error) { toast(friendlyError(error), true); e.target.checked = !e.target.checked; return; } S.profile.notif_prefs = prefs; toast(t('Saved'));
+    if (error) { toast(friendlyError(error), true); el.checked = !el.checked; return; } S.profile.notif_prefs = prefs; toast(t('Saved'));
   };
-  $('#pw').onclick = () => sheet(`<h2>${esc(t('Change password'))}</h2><p class="sub">${esc(t('At least 8 characters with a capital letter, a small letter and a number.'))}</p>
+  $('#en').onchange = (e) => savePref('email_notif', e.target);
+  $('#mk').onchange = (e) => savePref('marketing', e.target);
+  $('#arearow').onclick = async () => {
+    const v = await optionsSheet(t('Default area'), [{ v: '__all', label: t('All Malaysia'), on: !S.loc }, ...LOCS.map((l) => ({ v: l, label: l, on: S.loc === l }))]);
+    if (!v) return; S.loc = v === '__all' ? '' : v; localStorage.setItem('servify_loc', S.loc); S.cache.clear(); $('#areav').textContent = S.loc || t('All Malaysia'); toast(t('Saved'));
+  };
+  $('#clr').onclick = async () => { if (await confirmSheet(t('Clear recently viewed?'), t('This only clears the list on this phone.'), t('Clear'))) { S.recent = []; localStorage.removeItem('servify_recent'); toast(t('Cleared')); } };
+  $('#shr').onclick = async () => {
+    const data = { title: 'Servify', text: t('Find MyKad-verified local service providers on Servify.'), url: SITE };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(SITE); toast(t('Link copied')); } catch (e) { toast(SITE); }
+  };
+  $('#so').onclick = async () => { if (await confirmSheet(t('Sign out?'), t('You can sign back in any time.'), t('Sign out'))) { await db.auth.signOut(); S.user = null; S.profile = null; S.recent = []; localStorage.removeItem('servify_recent'); S.cache.clear(); toast(t('Signed out')); go('/', true); } };
+  if (hasPwId) $('#pw').onclick = () => sheet(`<h2>${esc(t('Change password'))}</h2><p class="sub">${esc(t('At least 8 characters with a capital letter, a small letter and a number.'))}</p>
+    <div class="field"><label for="np0">${esc(t('Current password'))}</label><input class="input" id="np0" type="password" autocomplete="current-password" maxlength="72"></div>
     <div class="field"><label for="np1">${esc(t('New password'))}</label><input class="input" id="np1" type="password" autocomplete="new-password" maxlength="72"></div>
     <div class="field"><label for="np2">${esc(t('Confirm new password'))}</label><input class="input" id="np2" type="password" autocomplete="new-password" maxlength="72"></div>
     <div class="err" id="perr"></div><div class="btns"><button class="btn" data-close>${esc(t('Cancel'))}</button><button class="btn primary" id="psave">${esc(t('Save'))}</button></div>`, {
     onOpen: (el, close) => { el.querySelector('#psave').onclick = (e) => busy(e.currentTarget, async () => {
-      const a = el.querySelector('#np1').value, b = el.querySelector('#np2').value, er = el.querySelector('#perr');
+      const c0 = el.querySelector('#np0').value, a = el.querySelector('#np1').value, b = el.querySelector('#np2').value, er = el.querySelector('#perr');
+      er.textContent = '';
+      if (!c0) { er.textContent = t('Enter your current password.'); return; }
       if (a.length < 8 || !/\d/.test(a) || !/[a-z]/.test(a) || !/[A-Z]/.test(a)) { er.textContent = t('Use at least 8 characters with a capital letter, a small letter and a number.'); return; }
       if (a !== b) { er.textContent = t('Passwords don’t match.'); return; }
+      if (a === c0) { er.textContent = t('Choose a new password that is different from your current one.'); return; }
+      const chk = await db.auth.signInWithPassword({ email: S.user.email, password: c0 });
+      if (chk.error) { er.textContent = t('Your current password is wrong.'); return; }
       const { error } = await db.auth.updateUser({ password: a }); if (error) { er.textContent = friendlyError(error); return; }
       close(); toast(t('Password updated'));
     }); },
@@ -173,7 +210,7 @@ export async function help() {
       ${faq('Is Servify free for customers?', 'Yes. Searching and contacting providers is completely free.')}
       ${faq('How do I list my service?', 'Tap “Offer” at the bottom, create your listing and verify your IC. It’s free during our beta.')}
       ${faq('Someone asked me to pay a deposit. Is it safe?', 'Only pay after you’ve checked the provider and agreed the job in writing. Never pay to a personal account for “booking fees”. Report anything suspicious.')}
-      ${faq('How do I delete my account?', 'Go to Me → Account & privacy → Delete my account.')}</div>
+      ${faq('How do I delete my account?', 'Go to Me → Settings → Delete my account.')}</div>
     <div class="group-label">${esc(t('Your requests'))}</div><div id="tk" class="stack"></div>
   </div>`);
   document.querySelectorAll('[data-faq]').forEach((b) => (b.onclick = () => { const d = b.nextElementSibling; d.hidden = !d.hidden; }));
