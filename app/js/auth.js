@@ -4,7 +4,7 @@ import { db, S, t, esc, icon, mount, go, toast, busy, friendlyError, setLang, is
 const SLIDES = [
   ['🧰', 'Trusted local services, in one app', 'Cleaners, aircond, tutors, caterers and more — near you, across Malaysia.'],
   ['🛡️', 'Every provider checks in with their MyKad', 'Look for the green Verified badge. Read real reviews from real customers.'],
-  ['💬', 'Chat, compare, then book', 'Message providers safely in the app, or WhatsApp them in one tap.'],
+  ['💬', 'Compare, then contact', 'Check reviews and the Verified badge, then WhatsApp or call in one tap.'],
 ];
 export function welcome() {
   let i = 0;

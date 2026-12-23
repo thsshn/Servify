@@ -624,7 +624,12 @@ function _updateNavGuest() {
   .pwa-install-btn{position:fixed;bottom:28px;right:28px;z-index:997;display:flex;align-items:center;gap:9px;background:var(--accent);color:white;border:none;border-radius:100px;padding:13px 22px 13px 17px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.9rem;cursor:pointer;box-shadow:0 4px 24px rgba(232,82,26,0.38);transform:translateY(90px);opacity:0;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),opacity 0.4s ease,background 0.2s;pointer-events:none;white-space:nowrap;}
   .pwa-install-btn.visible{transform:translateY(0);opacity:1;pointer-events:all;}
   .pwa-install-btn:hover{background:#cc4412;box-shadow:0 8px 32px rgba(232,82,26,0.45);transform:translateY(-2px);}
-  @media(max-width:560px){.pwa-install-btn{bottom:16px;right:14px;padding:12px;font-size:1.1rem;}.pwa-install-btn span:last-child{display:none}}
+  @media(max-width:560px){.pwa-install-btn{bottom:16px;right:14px;padding:12px 18px;font-size:.95rem;}}
+  body.sv-cookie-open .pwa-install-btn{bottom:150px}
+  .sv-inst-pop{position:fixed;inset:0;z-index:10050;background:rgba(20,14,8,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px;animation:svFade .25s}
+  .sv-inst-card{background:#fff;border-radius:20px;max-width:400px;width:100%;padding:22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:svUp .3s ease-out}
+  @media(min-width:700px){.sv-inst-pop{align-items:center}}
+  @keyframes svFade{from{opacity:0}}@keyframes svUp{from{transform:translateY(40px);opacity:0}}
 
   /* ── POLICY MODAL ── */
   .policy-modal .modal { max-width:640px; }
@@ -2563,8 +2568,30 @@ const _pwaBtn = document.getElementById('pwa-install-btn');
 
 // Always show the button unless already running as installed PWA
 const _isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-if (!_isInstalled) {
-  setTimeout(() => { _pwaBtn?.classList.add('visible'); }, 2000);
+const _ms = () => document.documentElement.lang === 'ms' || (()=>{try{return localStorage.getItem('servify_lang')==='ms'}catch(e){return false}})();
+function _markInstalled(){ try{localStorage.setItem('sv_app_installed','1')}catch(e){} _pwaBtn?.classList.remove('visible'); }
+const _saidInstalled = (()=>{try{return localStorage.getItem('sv_app_installed')==='1'}catch(e){return false}})();
+if (!_isInstalled && !_saidInstalled) {
+  setTimeout(() => { _pwaBtn?.classList.add('visible'); }, 1500);
+  // Welcome popup inviting them to install (once per visit, after the cookie choice is out of the way)
+  let _shown = false; try { _shown = sessionStorage.getItem('sv_inst_pop') === '1'; } catch (e) {}
+  if (!_shown) {
+    const tryPop = () => {
+      const cb = document.getElementById('cookie-banner');
+      if (cb && cb.style.display !== 'none') { setTimeout(tryPop, 1500); return; }
+      if (document.querySelector('.modal.open, .modal-overlay.open, [role=dialog][aria-modal=true]')) { setTimeout(tryPop, 3000); return; }
+      try { sessionStorage.setItem('sv_inst_pop', '1'); } catch (e) {}
+      const ms = _ms();
+      const w = document.createElement('div'); w.className = 'sv-inst-pop';
+      w.innerHTML = '<div class="sv-inst-card" role="dialog" aria-modal="true" aria-label="Install the Servify app"><img src="/icon-192.png" alt="" width="68" height="68" style="border-radius:17px"><h3 style="font-family:Syne,sans-serif;font-size:1.25rem;margin:12px 0 6px">' + (ms ? 'Dapatkan aplikasi Servify' : 'Get the Servify app') + '</h3><p style="color:#6b5e50;font-size:.92rem;line-height:1.55;margin:0 0 16px">' + (ms ? 'Lebih pantas, terus dari skrin utama anda. Percuma, tiada iklan.' : 'Faster, right from your home screen. Free, no ads.') + '</p><button type="button" class="sv-ip-yes" style="width:100%;height:50px;border:0;border-radius:13px;background:#e8521a;color:#fff;font-weight:700;font-size:1rem;cursor:pointer">📲 ' + (ms ? 'Pasang aplikasi' : 'Install app') + '</button><button type="button" class="sv-ip-no" style="margin-top:10px;width:100%;height:44px;border-radius:13px;border:1.5px solid #ebe4db;background:#fff;font-weight:600;cursor:pointer">' + (ms ? 'Bukan sekarang' : 'Not now') + '</button></div>';
+      document.body.appendChild(w);
+      const close = () => w.remove();
+      w.querySelector('.sv-ip-no').onclick = close;
+      w.addEventListener('click', (ev) => { if (ev.target === w) close(); });
+      w.querySelector('.sv-ip-yes').onclick = () => { close(); _pwaBtn?.click(); };
+    };
+    setTimeout(tryPop, 3500);
+  }
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -2578,7 +2605,7 @@ _pwaBtn?.addEventListener('click', async () => {
     _pwaPrompt.prompt();
     const { outcome } = await _pwaPrompt.userChoice;
     if (outcome === 'accepted') {
-      _pwaBtn.classList.remove('visible');
+      _markInstalled();
       showToast('success', '✅ Servify installed! Find it on your home screen.');
     }
     _pwaPrompt = null;
@@ -2596,7 +2623,7 @@ _pwaBtn?.addEventListener('click', async () => {
   }
 });
 
-window.addEventListener('appinstalled', () => { _pwaBtn?.classList.remove('visible'); _pwaPrompt = null; });
+window.addEventListener('appinstalled', () => { _markInstalled(); _pwaPrompt = null; });
 
 // ── KEYBOARD ──
 document.addEventListener('keydown', e => {
@@ -2814,12 +2841,12 @@ window.addEventListener('load', async () => {
 <script>
 function setCookieConsent(v) {
   try { localStorage.setItem('servify_cookie_consent', v); } catch (e) {}
-  document.getElementById('cookie-banner').style.display = 'none';
+  document.getElementById('cookie-banner').style.display = 'none'; document.body.classList.remove('sv-cookie-open');
   if (v === 'accepted') loadAnalytics();
 }
 (function () {
   let c = null; try { c = localStorage.getItem('servify_cookie_consent'); } catch (e) {}
-  if (!c) document.getElementById('cookie-banner').style.display = 'block';
+  if (!c) { document.getElementById('cookie-banner').style.display = 'block'; document.body.classList.add('sv-cookie-open'); }
 })();
 // Keyboard: Enter/Space activates anything acting as a button (category cards etc.)
 document.addEventListener('keydown', (e) => {

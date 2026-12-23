@@ -35,8 +35,8 @@ window.STR_MS = {
   'Cleaners, aircond, tutors, caterers and more — near you, across Malaysia.': 'Tukang cuci, servis aircond, guru tuisyen, katering dan banyak lagi — berhampiran anda, di seluruh Malaysia.',
   'Every provider checks in with their MyKad': 'Setiap penyedia disahkan dengan MyKad',
   'Look for the green Verified badge. Read real reviews from real customers.': 'Cari lencana hijau Disahkan. Baca ulasan sebenar daripada pelanggan sebenar.',
-  'Chat, compare, then book': 'Sembang, banding, kemudian tempah',
-  'Message providers safely in the app, or WhatsApp them in one tap.': 'Hantar mesej kepada penyedia dengan selamat dalam aplikasi, atau WhatsApp mereka dengan satu ketikan.',
+  'Compare, then contact': 'Banding, kemudian hubungi',
+  'Check reviews and the Verified badge, then WhatsApp or call in one tap.': 'Semak ulasan dan lencana Disahkan, kemudian WhatsApp atau hubungi dengan satu ketikan.',
   'Create an account': 'Daftar akaun', 'I already have an account': 'Saya sudah ada akaun', 'Just browse for now': 'Lihat-lihat dahulu',
 
   // auth
