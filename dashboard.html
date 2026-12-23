@@ -1259,6 +1259,29 @@ async function loadReferralCard(uid) {
 }
 
 // IC (MyKad) verification status: listings can't go live until this is approved
+// Servify-styled "verify your identity" prompt (replaces the browser confirm() pop-up)
+function showVerifyPrompt() {
+  if (document.getElementById('sv-verify-prompt')) return;
+  const w = document.createElement('div');
+  w.id = 'sv-verify-prompt';
+  w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'sv-vp-title');
+  w.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(20,14,8,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  w.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:inherit;text-align:center">'
+    + '<div style="font-size:52px;line-height:1">🪪</div>'
+    + '<h2 id="sv-vp-title" style="font-family:Syne,sans-serif;font-size:1.35rem;margin:12px 0 8px;color:#1a1208">One more step: verify your identity</h2>'
+    + '<p style="color:#6b5e50;font-size:.92rem;line-height:1.55;margin:0 0 6px">Servify checks every provider before their listing goes live. It takes about 2 minutes.</p>'
+    + '<ul style="text-align:left;color:#3d3328;font-size:.88rem;line-height:1.7;margin:10px 0 18px;padding-left:20px">'
+    + '<li>Photo of your MyKad (front and back)</li><li>A selfie holding your MyKad</li><li>Registered business: your SSM number and certificate instead of the selfie</li></ul>'
+    + '<a href="verify-identity.html" id="sv-vp-go" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#e8521a;color:#fff;font-weight:700;text-decoration:none">Verify now</a>'
+    + '<button type="button" id="sv-vp-later" style="margin-top:10px;width:100%;height:44px;border-radius:12px;border:1.5px solid #ebe4db;background:#fff;font-weight:600;cursor:pointer;color:#3d3328">Later</button>'
+    + '<p style="font-size:.75rem;color:#9a8d7f;margin:12px 0 0">Your photos are stored privately and deleted 30 days after we decide.</p></div>';
+  document.body.appendChild(w);
+  const close = () => w.remove();
+  w.querySelector('#sv-vp-later').onclick = close;
+  w.addEventListener('click', (e) => { if (e.target === w) close(); });
+  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+  w.querySelector('#sv-vp-go').focus();
+}
 async function loadKycBanner(uid) {
   const wrap = document.getElementById('kyc-banner-wrap');
   if (!wrap) return;
@@ -1267,6 +1290,7 @@ async function loadKycBanner(uid) {
   const box = (bg, border, color, html) => `<div style="background:${bg};border:1px solid ${border};color:${color};border-radius:12px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">${html}</div>`;
   const btn = (t) => `<a href="verify-identity.html" class="btn btn-accent" style="margin-left:auto;text-decoration:none">${t}</a>`;
   if (!v) {
+    try { if (!sessionStorage.getItem('sv_verify_prompted')) { sessionStorage.setItem('sv_verify_prompted', '1'); setTimeout(showVerifyPrompt, 700); } } catch (_) { setTimeout(showVerifyPrompt, 700); }
     wrap.innerHTML = box('#fdeee6', '#f6cdb8', '#7a2c0c', `<div style="flex:1;min-width:220px"><strong>🪪 Verify your identity to go live</strong><div style="font-size:0.88rem;margin-top:2px">Servify checks every provider's MyKad. Your listings stay hidden until you're verified. It takes about 2 minutes.</div></div>${btn('Verify now')}`);
   } else if (v.status === 'pending') {
     wrap.innerHTML = box('#fdf3e1', '#f1dcb3', '#6b4a10', `<div style="flex:1"><strong>⏳ IC verification under review</strong><div style="font-size:0.88rem;margin-top:2px">We'll check it within 1 working day. Your listings go live once you're approved.</div></div>`);
