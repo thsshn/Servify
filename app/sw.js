@@ -1,6 +1,6 @@
 /* Servify app service worker: app shell offline, network-first for everything else.
    Never caches API calls or auth (Supabase is a different origin and is not touched). */
-const V = 'servify-app-v1.0.4';
+const V = 'servify-app-v1.0.5';
 const SHELL = ['./', 'index.html', 'app.css', 'config.js', 'strings.js', 'vendor/supabase.js', 'js/main.js', 'js/core.js', 'js/browse.js', 'js/chat.js', 'js/account.js', 'js/provider.js', 'js/auth.js',
   'fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-500-normal.woff2', 'fonts/dm-sans-latin-700-normal.woff2', 'fonts/syne-latin-700-normal.woff2', 'fonts/syne-latin-800-normal.woff2', 'img/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

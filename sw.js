@@ -1,4 +1,4 @@
-const CACHE = 'servify-v5';
+const CACHE = 'servify-v6';
 // Only cache local files — no external URLs
 const PRECACHE = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
