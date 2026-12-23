@@ -1,7 +1,7 @@
 {
   "name": "Servify — Trusted local services",
   "short_name": "Servify",
-  "description": "Find IC-verified local service providers in Malaysia. Chat, compare and book.",
+  "description": "Find MyKad-verified local service providers in Malaysia. Free during our beta.",
   "id": "/app/",
   "start_url": "/app/",
   "scope": "/app/",
@@ -10,14 +10,39 @@
   "background_color": "#f5f2eb",
   "theme_color": "#f5f2eb",
   "lang": "en-MY",
-  "categories": ["lifestyle", "business", "shopping"],
+  "categories": [
+    "lifestyle",
+    "business",
+    "shopping"
+  ],
   "icons": [
-    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Search services", "url": "/app/#/explore?focus=1" },
-    { "name": "Chats", "url": "/app/#/chats" }
+    {
+      "name": "Search services",
+      "url": "/app/#/explore?focus=1"
+    },
+    {
+      "name": "Saved",
+      "url": "/app/#/saved"
+    }
   ]
 }
