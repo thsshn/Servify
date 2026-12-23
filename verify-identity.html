@@ -282,6 +282,8 @@ $('#form').addEventListener('submit', async (e) => {
   const { data: { session } } = await db.auth.getSession();
   if (!session) { location.href = '/index.html?login=1&next=' + encodeURIComponent('/verify-identity.html'); return; }
   me = session.user;
+  // Pre-select what they chose at sign-up (Individual / Registered business)
+  if ((me.user_metadata || {}).provider_type === 'business') { const r = document.querySelector('input[name=ptype][value=business]'); if (r) { r.checked = true; applyType(); } }
   const { data: prof } = await db.from('profiles').select('role,banned').eq('id', me.id).maybeSingle();
   $('#loading').classList.add('hidden'); $('#content').classList.remove('hidden');
   if (!prof || !['provider', 'admin'].includes(prof.role)) {

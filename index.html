@@ -1116,7 +1116,15 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
       <div id="su-provider-fields" style="display:none;border:1.5px solid var(--border);border-radius:12px;padding:14px 14px 2px;margin-bottom:16px;background:#fffaf6">
         <div style="font-weight:700;font-size:0.85rem;margin-bottom:10px">Your business</div>
         <div class="form-group">
-          <label for="su-biz">Business or display name</label>
+          <label>I'm registering as</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" role="radiogroup">
+            <label style="flex:1;min-width:140px;display:flex;gap:8px;align-items:center;border:1.5px solid var(--border);border-radius:10px;padding:10px;cursor:pointer;font-weight:500;background:#fff"><input type="radio" name="su-ptype" value="individual" checked onchange="updatePtype()"> Individual / freelancer</label>
+            <label style="flex:1;min-width:140px;display:flex;gap:8px;align-items:center;border:1.5px solid var(--border);border-radius:10px;padding:10px;cursor:pointer;font-weight:500;background:#fff"><input type="radio" name="su-ptype" value="business" onchange="updatePtype()"> Registered business</label>
+          </div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px" id="su-ptype-hint">No company needed. After sign-up you'll verify your MyKad (takes about 2 minutes).</div>
+        </div>
+        <div class="form-group">
+          <label for="su-biz" id="su-biz-label">Business or display name</label>
           <input class="form-control" type="text" id="su-biz" maxlength="80" placeholder="e.g. Kak Ros Cleaning"/>
           <div class="field-error" id="su-biz-err">Enter the name customers will see.</div>
         </div>
@@ -1995,6 +2003,14 @@ async function handleGoogleSignUp() {
   await handleGoogleSignIn();
 }
 
+// Individual vs registered business (same choice as the app); verification then asks for MyKad, plus SSM for businesses.
+function updatePtype() {
+  const biz = (document.querySelector('input[name=su-ptype]:checked') || {}).value === 'business';
+  const h = document.getElementById('su-ptype-hint'), l = document.getElementById('su-biz-label');
+  if (h) h.textContent = biz ? "After sign-up you'll verify your business: SSM number and certificate, plus the MyKad of the person registering." : "No company needed. After sign-up you'll verify your MyKad (takes about 2 minutes).";
+  if (l) l.textContent = biz ? 'Business name (as registered with SSM)' : 'Business or display name';
+  if (window.SERVIFY_I18N && typeof window.SERVIFY_I18N.apply === 'function') { try { window.SERVIFY_I18N.apply(); } catch (_) {} }
+}
 function updateRolePreview(role) {
   const pf = document.getElementById('su-provider-fields'); if (pf) pf.style.display = role === 'provider' ? '' : 'none';
   const el = document.getElementById('su-role-preview');
@@ -2087,7 +2103,8 @@ async function handleSignUp() {
     if (!waOk) { setFieldError(wa,'su-wa-err',true); valid=false; } else setFieldError(wa,'su-wa-err',false);
     if (!cat.value) { setFieldError(cat,'su-cat-err',true); valid=false; } else setFieldError(cat,'su-cat-err',false);
     if (!loc.value) { setFieldError(loc,'su-loc-err',true); valid=false; } else setFieldError(loc,'su-loc-err',false);
-    provMeta = { business_name: biz.value.trim(), phone: wa.value.trim(), category: cat.value, location: loc.value };
+    const ptypeEl = document.querySelector('input[name=su-ptype]:checked');
+    provMeta = { business_name: biz.value.trim(), phone: wa.value.trim(), category: cat.value, location: loc.value, provider_type: ptypeEl && ptypeEl.value === 'business' ? 'business' : 'individual' };
   }
   const termsErr = document.getElementById('su-terms-err');
   if (!terms.checked) { termsErr.classList.add('show'); valid=false; } else termsErr.classList.remove('show');
