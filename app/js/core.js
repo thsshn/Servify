@@ -45,6 +45,10 @@ export const CATS = [
   ['Landscaping', 'Landscaping & Gardening', '🌿', 'Landskap & Taman'], ['Childcare', 'Childcare & Babysitting', '👶', 'Penjagaan Kanak-kanak'], ['Elderly', 'Elderly Care', '🧓', 'Penjagaan Warga Emas'],
   ['Printing', 'Printing & Design', '🖨️', 'Cetakan & Reka Bentuk'], ['Tailor', 'Tailoring & Alterations', '🪡', 'Jahitan & Alter'], ['Driver', 'Driver & Transport', '🚗', 'Pemandu & Pengangkutan'],
 ];
+// Categories the admin approved from provider suggestions (added before "Other")
+export async function loadCustomCats() {
+  try { const { data } = await db.from('custom_categories').select('slug,label,emoji').order('label'); (data || []).forEach((c) => { if (!CATS.some((x) => x[0] === c.slug)) CATS.push([c.slug, c.label, c.emoji || '🧰', c.label]); }); } catch (e) {}
+}
 export const catBy = (code) => CATS.find((c) => c[0] === code || c[1] === code) || [code, code || 'Other', '🛠️', code || 'Lain-lain'];
 export const catName = (code) => { const c = catBy(code); return S.lang === 'ms' ? c[3] : c[1]; };
 export const catEmoji = (code) => catBy(code)[2];

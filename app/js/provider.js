@@ -33,7 +33,7 @@ export function becomeProvider() {
     <div class="pad"><div style="font-size:64px;text-align:center;margin:6px 0">💼</div><h1 style="font-size:24px;text-align:center">${esc(t('Get customers near you'))}</h1>
     <p style="text-align:center;color:var(--muted)">${esc(t('Cleaners, tutors, technicians, caterers, makeup artists — if you offer a service, Servify brings you customers.'))}</p>
     <div class="list" style="margin:16px 0">
-      ${['🆓|Free during our beta|No card, no payment. We\u2019ll tell you about pricing well before the beta ends.', '🛡️|Verified badge|Verify your MyKad once and stand out from the crowd.', '💬|Customers WhatsApp you directly|No middleman. Enquiries come straight to your phone.', '📈|See your results|Track views, leads and jobs won.'].map((s) => { const [e, a, b] = s.split('|'); return `<div class="row"><span class="ic" style="font-size:18px">${e}</span><span class="tx"><span class="t">${esc(t(a))}</span><span class="d" style="display:block;white-space:normal">${esc(t(b))}</span></span></div>`; }).join('')}
+      ${['🆓|Free during our beta|No card, no payment. We\u2019ll tell you about pricing well before the beta ends.', '🛡️|Verified badge|Verify your MyKad once and stand out from the crowd.', '💬|Customers message you directly|Chat in the app or get WhatsApp enquiries.', '📈|See your results|Track views, leads and jobs won.'].map((s) => { const [e, a, b] = s.split('|'); return `<div class="row"><span class="ic" style="font-size:18px">${e}</span><span class="tx"><span class="t">${esc(t(a))}</span><span class="d" style="display:block;white-space:normal">${esc(t(b))}</span></span></div>`; }).join('')}
     </div>
     ${S.user ? `<form id="bf" novalidate><div class="group-label" style="padding:6px 0 10px">${esc(t('Your business'))}</div>
       <div class="field"><label for="bn">${esc(t('Business or display name'))}</label><input class="input" id="bn" maxlength="80" placeholder="${esc(t('e.g. Kak Ros Cleaning'))}" value="${esc((S.profile && S.profile.full_name) || '')}"><div class="hint">${esc(t('This is what customers see on your listings.'))}</div></div>
@@ -120,7 +120,8 @@ export async function editListing({ id }) {
     ${!isNew && l.status === 'active' ? `<div class="banner info" style="margin:0 0 14px">${icon('info')}<span>${esc(t('Changing the text, price or photos sends your listing for a quick review before it’s live again.'))}</span></div>` : ''}
     <div class="field"><label>${esc(t('Photos'))} <span style="font-weight:500;color:var(--muted)">(${esc(t('up to 8'))})</span></label><div class="photos" id="ph"></div><div class="hint">${esc(t('Real photos of your work get 3× more enquiries. No contact details or watermarks with phone numbers.'))}</div><input type="file" id="pick" accept="image/*" multiple hidden></div>
     <div class="field"><label for="ti">${esc(t('Title'))}</label><input class="input" id="ti" maxlength="90" value="${esc(l.title)}" placeholder="${esc(t('e.g. Aircond servicing & chemical wash — Shah Alam'))}"><div class="hint" id="tic"></div></div>
-    <div class="field"><label for="ca">${esc(t('Category'))}</label><select class="input" id="ca" data-ett="1"><option value="">${esc(t('Choose a category'))}</option>${CATS.map((c) => `<option value="${c[0]}" ${l.category === c[0] ? 'selected' : ''}>${c[2]} ${esc(catName(c[0]))}</option>`).join('')}</select></div>
+    <div class="field"><label for="ca">${esc(t('Category'))}</label><select class="input" id="ca"><option value="">${esc(t('Choose a category'))}</option>${CATS.map((c) => `<option value="${c[0]}" ${l.category === c[0] ? 'selected' : ''}>${c[2]} ${esc(catName(c[0]))}</option>`).join('')}<option value="__new" ${l.suggested_category ? 'selected' : ''}>➕ ${esc(t('My service isn’t listed – suggest a category'))}</option></select>
+      <input class="input" id="sc" maxlength="40" style="margin-top:8px;${l.suggested_category ? '' : 'display:none'}" placeholder="${esc(t('e.g. Car detailing'))}" value="${esc(l.suggested_category || '')}"><div class="hint" id="sch" style="${l.suggested_category ? '' : 'display:none'}">${esc(t('Our team will review it and add the category, or move you to the closest one.'))}</div></div>
     <div class="field"><label for="pr">${esc(t('Starting price (RM)'))}</label><input class="input" id="pr" inputmode="decimal" maxlength="9" value="${esc(l.price == null ? '' : l.price)}" placeholder="${esc(t('e.g. 80'))}"><div class="hint">${esc(t('The lowest price a customer would pay. You can give exact quotes on WhatsApp.'))}</div></div>
     <div class="field"><label for="de">${esc(t('Description'))}</label><textarea class="input" id="de" maxlength="3000" style="min-height:160px" placeholder="${esc(t('What’s included, how long it takes, areas you cover, your experience…'))}">${esc(l.description || '')}</textarea><div class="hint" id="dec"></div></div>
     <div class="field"><label for="lo">${esc(t('Area'))}</label><select class="input" id="lo"><option value="">${esc(t('Choose your area'))}</option>${LOCS.map((x) => `<option ${l.location === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}${l.location && !LOCS.includes(l.location) ? `<option selected>${esc(l.location)}</option>` : ''}</select></div>
@@ -145,12 +146,15 @@ export async function editListing({ id }) {
   };
   const counter = (inp, out, max) => { const u = () => { $(out).textContent = `${$(inp).value.length}/${max}`; }; $(inp).addEventListener('input', u); u(); };
   counter('#ti', '#tic', 90); counter('#de', '#dec', 3000);
+  $('#ca').addEventListener('change', () => { const on = $('#ca').value === '__new'; $('#sc').style.display = $('#sch').style.display = on ? '' : 'none'; if (on) $('#sc').focus(); });
   $('#f').addEventListener('submit', (e) => {
     e.preventDefault(); const err = $('#ferr'); err.textContent = '';
     const v = { title: $('#ti').value.trim().replace(/\s+/g, ' '), category: $('#ca').value, price: $('#pr').value.trim().replace(/[^\d.]/g, ''), description: $('#de').value.trim(), location: $('#lo').value, provider_name: $('#pn').value.trim(), phone: $('#ph2').value.trim() };
     const bad = (m, el) => { err.textContent = m; if (el) $(el).focus(); };
     if (v.title.length < 8) return bad(t('Give your listing a clear title (at least 8 characters).'), '#ti');
     if (!v.category) return bad(t('Choose a category.'), '#ca');
+    v.suggested_category = null;
+    if (v.category === '__new') { const sc = $('#sc').value.trim().replace(/\s+/g, ' '); if (sc.length < 2) return bad(t('Type the category you want.'), '#sc'); v.category = 'Other'; v.suggested_category = sc; }
     if (v.price && (isNaN(+v.price) || +v.price < 0 || +v.price > 1000000)) return bad(t('Enter a valid price.'), '#pr');
     if (v.description.length < 30) return bad(t('Describe your service in a bit more detail (at least 30 characters).'), '#de');
     if (!v.location) return bad(t('Choose your area.'), '#lo');

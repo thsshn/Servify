@@ -434,7 +434,24 @@ function expiredButLive() {
 }
 
 /* ─────────── data ─────────── */
+const BASE_CATS = ['Cleaning','AirCon','Repair','Tutoring','Catering','Events','Photography','Beauty','Moving','Bridal','Pest','IT','Fitness','PersonalTrainer','Music','Pets','Massage','Laundry','Landscaping','Childcare','Elderly','Printing','Tailor','Driver'];
+function catOptions() { return [...BASE_CATS, ...(S.customCats || []).map((c) => c.slug)].map((c) => `<option>${esc(c)}</option>`).join(''); }
+async function catAccept(id) {
+  const l = S.listings.find((x) => x.id === id); if (!l || !l.suggested_category) return;
+  const label = (prompt('Category name (as customers will see it):', l.suggested_category) || '').trim(); if (label.length < 2) return;
+  const slug = label.replace(/\s+/g, ' ').slice(0, 40); // stored as the readable name so the website shows it as-is
+  const { error: e1 } = await db.from('custom_categories').upsert({ slug, label }, { onConflict: 'slug' }); if (e1) return toast(e1.message, true);
+  const { error: e2 } = await db.from('listings').update({ category: slug, suggested_category: null }).eq('id', id); if (e2) return toast(e2.message, true);
+  toast('Added category “' + label + '” and moved this listing into it.'); await loadAll(); render();
+}
+async function catMove(id) {
+  const c = document.getElementById('catmv')?.value; if (!c) return;
+  const { error } = await db.from('listings').update({ category: c, suggested_category: null }).eq('id', id); if (error) return toast(error.message, true);
+  toast('Moved to ' + c + '.'); await loadAll(); render();
+}
+window.catAccept = catAccept; window.catMove = catMove;
 async function loadAll() {
+  db.from('custom_categories').select('slug,label').then(({ data }) => { S.customCats = data || []; });
   const [l, p, pr, r, c, a, rv] = await Promise.all([
     db.from('listings').select('*').order('created_at', { ascending: false }),
     db.from('profiles').select('*'),
@@ -775,7 +792,9 @@ function pQueue() {
         <div class="q-title">${esc(l.title || 'Untitled')}</div>
         <div class="help">${esc(pr?.business_name || l.provider_name || personName(l.user_id))}${personEmail(l.user_id) ? ' · ' + esc(personEmail(l.user_id)) : ''}</div>
         <div class="facts">
-          <div class="fact"><div class="k">Category</div><div class="v">${esc(l.category || '—')}</div></div>
+          <div class="fact"><div class="k">Category</div><div class="v">${esc(l.category || '—')}</div></div>${l.suggested_category ? `
+          <div class="fact" style="grid-column:1/-1;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px"><div class="k">New category suggested by provider</div><div class="v" style="margin-bottom:8px"><strong>${esc(l.suggested_category)}</strong></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn success" onclick="catAccept('${esc(l.id)}')">Add as new category</button><span class="help">or move to</span><select id="catmv" class="input" style="max-width:220px">${catOptions()}</select><button class="btn" onclick="catMove('${esc(l.id)}')">Move</button></div></div>` : ''}
           <div class="fact"><div class="k">Price</div><div class="v">${esc(fmtRM(l.price))}</div></div>
           <div class="fact"><div class="k">Location</div><div class="v">${esc(l.location || '—')}</div></div>
           <div class="fact"><div class="k">Phone</div><div class="v">${esc(l.phone || '—')}${wa ? ` <a href="${esc(wa)}" target="_blank" rel="noopener" class="help">WhatsApp</a>` : ''}</div></div>

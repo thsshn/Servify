@@ -3,6 +3,10 @@
    listing = iklan · customer = pelanggan · provider = penyedia · enquiry = pertanyaan · chat = sembang
    verified = disahkan · trial = tempoh percubaan · lead = prospek · save = simpan */
 window.STR_MS = {
+  'My service isn’t listed – suggest a category': 'Perkhidmatan saya tiada – cadangkan kategori',
+  'e.g. Car detailing': 'cth. Cuci kereta',
+  'Our team will review it and add the category, or move you to the closest one.': 'Pasukan kami akan menyemaknya dan menambah kategori itu, atau memindahkan anda ke kategori yang paling hampir.',
+  'Type the category you want.': 'Taipkan kategori yang anda mahu.',
   'Account': 'Akaun',
   'Help': 'Bantuan',
   'Account, notifications, privacy': 'Akaun, pemberitahuan, privasi',
@@ -368,8 +372,6 @@ window.STR_MS = {
   "Servify is free during our beta, until at least 31 May 2027.": "Servify percuma semasa beta kami, sehingga sekurang-kurangnya 31 Mei 2027.",
   "Free during beta · unlimited enquiries · Verified badge · up to 30 listings": "Percuma semasa beta · pertanyaan tanpa had · lencana Disahkan · sehingga 30 iklan",
   "Nothing to pay. Before any fee starts, we’ll email you the price and the date at least 30 days ahead.": "Tiada apa-apa untuk dibayar. Sebelum sebarang yuran bermula, kami akan e-mel anda harga dan tarikhnya sekurang-kurangnya 30 hari lebih awal.",
-  "Customers WhatsApp you directly": "Pelanggan WhatsApp anda terus",
-  "No middleman. Enquiries come straight to your phone.": "Tiada orang tengah. Pertanyaan terus ke telefon anda.",
 };
 // Dynamic server text (notifications, errors with names) → Malay
 window.STR_MS_PATTERNS = [

@@ -371,8 +371,6 @@ SessionGuard.init();
 </script>
 <script src="/i18n.js" defer></script>
 <script src="/i18n-ms.js" defer></script>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -1904,6 +1902,7 @@ async function submitNewListing() {
   if (!title || !cat || !price || !location || !phone) {
     showToast('error', 'Please fill in all required fields'); return;
   }
+  if (cat === '__new' && !svCatValue('new-cat')) { showToast('error', 'Type the category you want.'); return; }
 
   // `!price` only catches an empty string — "0" and "-50" are truthy and
   // would otherwise sail through and get stored/displayed as RM 0 or a
@@ -1922,7 +1921,7 @@ async function submitNewListing() {
   btn.textContent = 'Publishing…'; btn.disabled = true;
 
   const { data: inserted, error } = await db.from('listings').insert({
-    title, category: cat,
+    title, ...svCatValue('new-cat'),
     price: parseFloat(price),
     description: document.getElementById('new-desc').value.trim() || null,
     provider_name: currentUser.user_metadata?.full_name || '',

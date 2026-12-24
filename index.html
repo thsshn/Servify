@@ -741,8 +741,6 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
 </script>
 <script src="/i18n.js" defer></script>
 <script src="/i18n-ms.js" defer></script>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -2411,6 +2409,7 @@ async function submitService() {
   let valid = true;
   if (!title.value.trim()) { setFieldError(title,'service-title-err',true); valid=false; } else setFieldError(title,'service-title-err',false);
   if (!cat.value) { setFieldError(cat,'service-cat-err',true); valid=false; } else setFieldError(cat,'service-cat-err',false);
+  if (cat.value === '__new' && !svCatValue('service-cat')) { setFieldError(cat,'service-cat-err',true); valid=false; showToast('error','Type the category you want.'); }
   if (!price.value || price.value <= 0) { setFieldError(price,'service-price-err',true); valid=false; } else setFieldError(price,'service-price-err',false);
   if (!provider.value.trim()) { setFieldError(provider,'service-provider-err',true); valid=false; } else setFieldError(provider,'service-provider-err',false);
   if (!location.value) { setFieldError(location,'service-location-err',true); valid=false; } else setFieldError(location,'service-location-err',false);
@@ -2436,7 +2435,7 @@ async function submitService() {
 
   const { data, error } = await db.from('listings').insert({
     title:         title.value.trim(),
-    category:      cat.value,
+    ...svCatValue('service-cat'),
     price:         parseFloat(price.value),
     description:   document.getElementById('service-desc').value.trim() || null,
     provider_name: provider.value.trim(),
@@ -2920,5 +2919,16 @@ if (TURNSTILE_SITE_KEY) {
 <script src="/i18n-sync.js" defer></script>
 <script src="/licence-check.js" defer></script>
 <script src="/xmas.js" defer></script>
+<script>
+/* "My service isn't listed" -> provider suggests a new category; admin approves or moves it */
+function svSuggestCat(id){var s=document.getElementById(id);if(!s)return;var ms=document.documentElement.lang==='ms';
+function add(){if(s.querySelector('option[value="__new"]'))return;var o=document.createElement('option');o.value='__new';o.textContent=ms?'➕ Perkhidmatan saya tiada – cadangkan kategori':'➕ My service isn’t listed – suggest a category';s.appendChild(o);}
+add();new MutationObserver(add).observe(s,{childList:true});
+var i=document.createElement('input');i.id=id+'-new';i.className='form-control';i.maxLength=40;i.placeholder=ms?'cth. Cuci kereta':'e.g. Car detailing';i.style.cssText='margin-top:8px;display:none';
+var h=document.createElement('div');h.style.cssText='display:none;font-size:.8rem;color:#6b5e50;margin-top:4px';h.textContent=ms?'Pasukan kami akan menyemaknya dan menambah kategori itu, atau memindahkan anda ke kategori yang paling hampir.':'Our team will review it and add the category, or move you to the closest one.';
+s.after(i,h);s.addEventListener('change',function(){var on=s.value==='__new';i.style.display=h.style.display=on?'':'none';if(on)i.focus();});}
+function svCatValue(id){var s=document.getElementById(id);if(!s||s.value!=='__new')return{category:s?s.value:'',suggested_category:null};var v=(document.getElementById(id+'-new').value||'').trim().replace(/\s+/g,' ');return v.length<2?null:{category:'Other',suggested_category:v};}
+document.addEventListener('DOMContentLoaded',function(){['service-cat','new-cat'].forEach(svSuggestCat);});
+</script>
 </body>
 </html>

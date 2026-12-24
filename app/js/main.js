@@ -195,6 +195,7 @@ window.__loadMe = loadMe;
 (async function boot() {
   document.documentElement.lang = S.lang === 'ms' ? 'ms' : 'en';
   net();
+  import('./core.js').then((m) => m.loadCustomCats());
   // Supabase puts auth errors in the URL (e.g. expired link)
   const qs = new URLSearchParams(location.search);
   if (qs.get('error_description')) setTimeout(() => toast(friendlyError({ message: qs.get('error_description') }), true), 400);
