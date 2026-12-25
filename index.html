@@ -2288,8 +2288,7 @@ async function handleSignUp() {
       business_name: provMeta.business_name,
       phone: provMeta.phone,
       category: provMeta.category,
-      service_area: provMeta.location,
-      status: 'pending'
+      service_area: provMeta.location
     }, { onConflict: 'id' });
     if (providerError) {
       showToast('error', 'Your account was created, but provider setup did not finish. Please sign in again to retry.');
