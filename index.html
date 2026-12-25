@@ -2283,11 +2283,18 @@ async function handleSignUp() {
 
   // If provider role, also create a row in the providers table
   if (role === 'provider' && data.user) {
-    await db.from('providers').upsert({
+    const { error: providerError } = await db.from('providers').upsert({
       id: data.user.id,
-      business_name: `${first.value.trim()}'s Services`,
+      business_name: provMeta.business_name,
+      phone: provMeta.phone,
+      category: provMeta.category,
+      service_area: provMeta.location,
       status: 'pending'
-    });
+    }, { onConflict: 'id' });
+    if (providerError) {
+      showToast('error', 'Your account was created, but provider setup did not finish. Please sign in again to retry.');
+      return;
+    }
   }
 
   // Session returned immediately (only happens if email confirmation is
