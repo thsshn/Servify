@@ -99,7 +99,7 @@ export async function settings() {
     <div class="group-label">${esc(t('Help'))}</div>
     <div class="list">${row('#/help', 'help', t('Help centre'))}${row('#/help/new', 'flag', t('Report a problem'))}${btnRow('shr', 'share', t('Share Servify with a friend'))}${row('#/about', 'info', t('About Servify'))}</div>
     <div class="group-label">${esc(t('Legal'))}</div>
-    <div class="list">${row(SITE + '/terms.html', 'doc', t('Terms of Service'))}${row(SITE + '/privacy-policy.html', 'doc', t('Privacy Policy'))}${isProv ? row(SITE + '/provider-agreement.html', 'doc', t('Provider Agreement')) : ''}${row(SITE + '/refund-policy.html', 'doc', t('Refund Policy'))}</div>
+    <div class="list">${row(SITE + '/terms.html', 'doc', t('Terms of Service'))}${row(SITE + '/privacy-policy.html', 'doc', t('Privacy Policy'))}${isProv ? row(SITE + '/provider-agreement.html', 'doc', t('Provider Agreement')) : ''}</div>
     <div class="group-label">${esc(t('Account actions'))}</div>
     <div class="list">${btnRow('so', 'logout', t('Sign out'))}${btnRow('outall', 'logout', t('Sign out of all devices'))}${btnRow('del', 'trash', t('Delete my account'), 'danger')}${row(SITE + '/delete-account.html', 'doc', t('How account deletion works'), t('What we delete and what we keep'))}</div>
     <p style="text-align:center;color:var(--faint);font-size:12px;margin:18px 0 8px">Servify ${esc(window.SERVIFY_CONFIG.version)}</p>
@@ -255,5 +255,5 @@ export function about() {
     <span class="logo" style="justify-content:center;font-size:26px"><i>S</i>Servify</span>
     <p>${esc(t('Servify connects Malaysians with identity-checked local service providers — cleaners, tutors, aircond technicians, caterers and more.'))}</p>
     <p style="color:var(--muted);font-size:13px">${esc(t('Version {v}', { v: window.SERVIFY_CONFIG.version }))}</p>
-    <div class="list" style="margin:18px 0 0;text-align:left">${row(SITE, 'globe', 'servifymy.com')}${row(SITE + '/terms.html', 'doc', t('Terms of Service'))}${row(SITE + '/privacy-policy.html', 'doc', t('Privacy Policy'))}${row(SITE + '/refund-policy.html', 'doc', t('Refund Policy'))}${row('mailto:support@servifymy.com', 'help', 'support@servifymy.com')}</div></div></div>`);
+    <div class="list" style="margin:18px 0 0;text-align:left">${row(SITE, 'globe', 'servifymy.com')}${row(SITE + '/terms.html', 'doc', t('Terms of Service'))}${row(SITE + '/privacy-policy.html', 'doc', t('Privacy Policy'))}${row('mailto:support@servifymy.com', 'help', 'support@servifymy.com')}</div></div></div>`);
 }
