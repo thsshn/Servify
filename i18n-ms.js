@@ -252,7 +252,6 @@ SERVIFY_MS({
 "Contact Us": "Hubungi Kami",
 "Privacy Policy": "Dasar Privasi",
 "Terms & Conditions": "Terma & Syarat",
-"Refund Policy": "Polisi Bayaran Balik",
 "2026 Servify. All rights reserved.": "2026 Servify. Hak cipta terpelihara.",
 "Create Account": "Daftar Akaun",
 "Welcome back": "Selamat kembali",
