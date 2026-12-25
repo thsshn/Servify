@@ -278,11 +278,11 @@ export async function listing({ id }) {
       <a class="pcard" href="#/provider/${esc(l.user_id)}">${avatar(pname, pr && pr.avatar_url)}<div style="flex:1;min-width:0"><div style="font-weight:700;display:flex;gap:6px;align-items:center">${esc(pname)}${st.verified ? `<span style="color:var(--green)">${icon('shield', 'sm')}</span>` : ''}</div><div style="font-size:12.5px;color:var(--muted)">${esc(resp || (pr && pr.tagline) || t('View profile and other services'))}</div></div>${icon('chev')}</a>
       <div class="section" style="margin-top:20px"><h2 style="font-size:17px;margin-bottom:8px">${esc(t('About this service'))}</h2><div class="desc clamp" id="desc">${esc(l.description || '')}</div><button class="link" id="readmore" style="margin-top:6px" hidden>${esc(t('Read more'))}</button></div>
       <div class="safety" style="margin-top:18px">${icon('shield')}<span>${esc(t('Never pay a full deposit before meeting the provider or seeing their work. Report anything suspicious.'))}</span></div>
-      <div class="section" style="margin-top:22px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:17px">${esc(t('Reviews'))} ${reviews.length ? `<span style="font-family:'DM Sans';font-weight:500;color:var(--muted);font-size:14px">★ ${avg.toFixed(1)} · ${reviews.length}</span>` : ''}</h2>${!mine ? `<button class="link" id="writerev">${esc(t('Write a review'))}</button>` : ''}</div>
+      <div class="section" style="margin-top:22px"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:17px">${esc(t('Reviews'))} ${reviews.length ? `<span style="font-family:'DM Sans';font-weight:500;color:var(--muted);font-size:14px">★ ${avg.toFixed(1)} · ${reviews.length}</span>` : ''}</h2>${!mine ? `<button class="link" id="writerev">${esc(t('Review this service'))}</button>` : ''}</div>
         <div id="reviews">${reviews.length ? reviews.slice(0, 5).map((r) => reviewHtml(r, mine)).join('') : `<p style="color:var(--muted);font-size:14px">${esc(t('No reviews yet. Customers who contact this provider through Servify can leave one.'))}</p>`}</div>
         ${reviews.length > 5 ? `<button class="btn block sm" id="allrev" style="margin-top:8px">${esc(t('See all {n} reviews', { n: reviews.length }))}</button>` : ''}</div>
       ${more.data && more.data.length ? `<div class="section" style="margin:24px -16px 0"><div class="section-h"><h2>${esc(t('More from {name}', { name: pname }))}</h2></div><div class="hscroll">${more.data.map((x) => card(x)).join('')}</div></div>` : ''}
-      <div style="text-align:center;margin-top:22px"><button class="link" id="report" style="color:var(--muted)">${icon('flag', 'sm')} ${esc(t('Report this listing'))}</button></div>
+      <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:22px"><button class="link" id="report" style="color:var(--muted)">${icon('flag', 'sm')} ${esc(t('Report this listing'))}</button><button class="link" id="reportprovider" style="color:var(--muted)">${icon('flag', 'sm')} ${esc(t('Report provider'))}</button></div>
     </div>
     ${mine ? '' : demo ? `<div class="actionbar"><div class="banner warn" style="margin:0;flex:1">${icon('info')}<span>${esc(t('This is a sample listing to show how Servify works. It can\u2019t be contacted.'))}</span></div></div>` : `<div class="actionbar">
       <button class="btn sq ${S.saved.has(l.id) ? 'on' : ''}" id="savebtn" aria-label="${esc(t('Save'))}" aria-pressed="${S.saved.has(l.id)}">${icon('heart')}</button>
@@ -301,7 +301,7 @@ export async function listing({ id }) {
     const v = await optionsSheet('', [{ v: 'report', label: t('Report this listing'), icon: 'flag', danger: true }, ...(S.user && !mine ? [{ v: 'block', label: t('Block this provider'), icon: 'block', danger: true }] : [])]);
     if (v === 'report') reportListing(l); else if (v === 'block' && (await blockUser(l.user_id, pname))) { S.cache && S.cache.clear && S.cache.clear(); go('/', true); }
   };
-  $('#report').onclick = () => reportListing(l);
+  $('#report').onclick = () => reportListing(l);\n  $('#reportprovider').onclick = () => reportListing(l, 'provider');
   const wr = $('#writerev'); if (wr) wr.onclick = () => writeReview(l);
   if (wr && query().get('review') === '1') setTimeout(() => writeReview(l), 300);
   if (mine) $('#reviews').addEventListener('click', async (e) => {
@@ -344,15 +344,15 @@ function reviewHtml(r, mine) {
     ${!mine ? `<a style="font-size:12px;color:var(--muted);text-decoration:underline" href="mailto:servify.my@gmail.com?subject=${encodeURIComponent('Report review ' + r.id)}&body=${encodeURIComponent('Review ID: ' + r.id + '\nWhy is this review false, defamatory or unlawful?\n')}">${esc(t('Report this review'))}</a>` : ''}
     ${r.provider_response ? `<div class="rp"><strong>${esc(t('Provider reply'))}:</strong> ${esc(r.provider_response)}</div>` : mine ? `<button class="btn sm" data-reply="${esc(r.id)}" style="margin-top:8px">${icon('chat', 'sm')}${esc(t('Reply publicly'))}</button>` : ''}</div>`;
 }
-async function reportListing(l) {
+async function reportListing(l, subject = 'listing') {
   const reasons = ['Scam or asked for money upfront', 'Fake or misleading listing', 'Didn’t show up / didn’t deliver', 'Rude or unsafe behaviour', 'Inappropriate content', 'Something else'];
-  const v = await sheet(`<h2>${esc(t('Report listing'))}</h2><p class="sub">${esc(t('Our team reviews every report. The provider won’t know who reported.'))}</p>
+  const v = await sheet(`<h2>${esc(t(subject === 'provider' ? 'Report provider' : 'Report listing'))}</h2><p class="sub">${esc(t('Our team reviews every report. The provider won’t know who reported.'))}</p>
     <div class="opts">${reasons.map((r, i) => `<label class="opt" style="font-weight:500"><input type="radio" name="rr" value="${i}" style="accent-color:var(--accent)"> ${esc(t(r))}</label>`).join('')}</div>
     <div class="field"><label for="rd">${esc(t('Details (optional)'))}</label><textarea class="input" id="rd" maxlength="1000" placeholder="${esc(t('What happened?'))}"></textarea></div>
     <div class="btns"><button class="btn" data-close>${esc(t('Cancel'))}</button><button class="btn primary" id="rsend">${esc(t('Send report'))}</button></div>`, {
     onOpen: (el, close) => { el.querySelector('#rsend').onclick = (e) => busy(e.currentTarget, async () => {
       const pick = el.querySelector('input[name=rr]:checked'); if (!pick) { toast(t('Choose a reason'), true); return; }
-      const { error } = await db.from('reports').insert({ listing_id: l.id, reason: reasons[+pick.value], details: el.querySelector('#rd').value.trim() || null });
+      const details = el.querySelector('#rd').value.trim() || null;\n      const { error } = await db.from('reports').insert({ listing_id: l.id, reason: reasons[+pick.value], details: subject === 'provider' ? `[Provider report · ${l.provider_name || 'provider'}] ${details || ''}` : details });
       if (error) { toast(friendlyError(error), true); return; }
       close('sent');
     }); },
