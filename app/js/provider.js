@@ -174,12 +174,12 @@ export async function editListing({ id }) {
       const row = { ...v, price: v.price === '' ? null : +v.price, photos: final };
       let res;
       if (isNew) res = await db.from('listings').insert({ ...row, user_id: S.user.id }).select('id').single();
-      else res = await db.from('listings').update(l.status === 'rejected' ? { ...row, status: 'pending' } : row).eq('id', id).select('id').single(); // fixing a rejected listing sends it back for review
+      else res = await db.from('listings').update(['rejected', 'active'].includes(l.status) ? { ...row, status: 'pending' } : row).eq('id', id).select('id').single(); // fixing a rejected listing sends it back for review
       if (res.error) { err.textContent = friendlyError(res.error); return; }
       if (removed.length) db.storage.from('provider-media').remove(removed).catch(() => {});
       if (!S.provider.phone && v.phone) db.from('providers').update({ phone: v.phone }).eq('id', S.user.id).then(() => {});
       bust('home');
-      toast(isNew || ['rejected', 'active', 'paused'].includes(l.status) ? t('Submitted! We’ll notify you when it’s live.') : t('Saved'));
+      toast(isNew || ['rejected', 'active'].includes(l.status) ? t('Submitted! We’ll notify you when it’s live.') : t('Saved'));
       go('/my-listings', true);
     });
   });
