@@ -1053,7 +1053,6 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
       <a href="#" onclick="openContactModal();return false;">Contact Us</a>
       <a href="/privacy-policy.html">Privacy Policy</a>
       <a href="/terms.html">Terms & Conditions</a>
-      <a href="/refund-policy.html">Refund Policy</a>
     </div>
   </div>
   <div class="footer-bottom">
@@ -1061,7 +1060,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <p>
       <a href="/privacy-policy.html" style="color:rgba(255,255,255,0.35);text-decoration:none;margin-right:12px">Privacy Policy</a>
       <a href="/terms.html" style="color:rgba(255,255,255,0.35);text-decoration:none;margin-right:12px">Terms & Conditions</a>
-      <a href="/refund-policy.html" style="color:rgba(255,255,255,0.35);text-decoration:none">Refund Policy</a> · <a href="/provider-agreement.html">Provider Agreement</a>
+<a href="/provider-agreement.html">Provider Agreement</a>
     </p>
   </div>
 </footer>
@@ -1949,7 +1948,7 @@ function openAboutModal() {
 }
 function openPolicyModal(type) {
   // One source of truth: always open the real, up-to-date policy pages.
-  const pages = { terms: '/terms.html', privacy: '/privacy-policy.html', refund: '/refund-policy.html' };
+  const pages = { terms: '/terms.html', privacy: '/privacy-policy.html' };
   window.open(pages[type] || '/privacy-policy.html', '_blank', 'noopener');
 }
 
