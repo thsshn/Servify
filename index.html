@@ -2067,7 +2067,32 @@ async function handleGoogleSignIn() {
 // auth-callback.html after the Google round-trip completes.
 async function handleGoogleSignUp() {
   const role = document.getElementById('su-role')?.value || 'seeker';
-  try { sessionStorage.setItem('servify_pending_role', role); } catch (_) { /* ignore */ }
+  const terms = document.getElementById('su-terms');
+  if (!terms?.checked) {
+    document.getElementById('su-terms-err')?.classList.add('show');
+    terms?.focus();
+    return;
+  }
+  const signup = { role, consent: true, provider: null };
+  if (role === 'provider') {
+    const biz = document.getElementById('su-biz');
+    const wa = document.getElementById('su-wa');
+    const cat = document.getElementById('su-cat');
+    const loc = document.getElementById('su-loc');
+    const ptype = document.querySelector('input[name=su-ptype]:checked')?.value === 'business' ? 'business' : 'individual';
+    const waOk = (d => /^(?:60|0)1\\d{8,9}$/.test(d) || /^(?:60|0)[3-9]\\d{7,8}$/.test(d))(wa.value.replace(/\\D/g, ''));
+    if (biz.value.trim().length < 2 || !waOk || !cat.value || !loc.value) {
+      showToast('error', 'Complete the provider details before continuing with Google sign-up.');
+      return;
+    }
+    signup.provider = { business_name: biz.value.trim(), phone: wa.value.trim(), category: cat.value, service_area: loc.value, provider_type: ptype };
+  }
+  try {
+    sessionStorage.setItem('servify_pending_signup', JSON.stringify(signup));
+  } catch (_) {
+    showToast('error', 'Your browser could not save the signup details. Please use email and password instead.');
+    return;
+  }
   await handleGoogleSignIn();
 }
 
