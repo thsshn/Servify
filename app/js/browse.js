@@ -352,7 +352,8 @@ async function reportListing(l, subject = 'listing') {
     <div class="btns"><button class="btn" data-close>${esc(t('Cancel'))}</button><button class="btn primary" id="rsend">${esc(t('Send report'))}</button></div>`, {
     onOpen: (el, close) => { el.querySelector('#rsend').onclick = (e) => busy(e.currentTarget, async () => {
       const pick = el.querySelector('input[name=rr]:checked'); if (!pick) { toast(t('Choose a reason'), true); return; }
-      const details = el.querySelector('#rd').value.trim() || null;\n      const { error } = await db.from('reports').insert({ listing_id: l.id, reason: reasons[+pick.value], details: subject === 'provider' ? `[Provider report · ${l.provider_name || 'provider'}] ${details || ''}` : details });
+      const details = el.querySelector('#rd').value.trim() || null;
+      const { error } = await db.from('reports').insert({ listing_id: l.id, reason: reasons[+pick.value], details: subject === 'provider' ? `[Provider report · ${l.provider_name || 'provider'}] ${details || ''}` : details });
       if (error) { toast(friendlyError(error), true); return; }
       close('sent');
     }); },
