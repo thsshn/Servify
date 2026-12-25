@@ -2080,7 +2080,7 @@ async function handleGoogleSignUp() {
     const cat = document.getElementById('su-cat');
     const loc = document.getElementById('su-loc');
     const ptype = document.querySelector('input[name=su-ptype]:checked')?.value === 'business' ? 'business' : 'individual';
-    const waOk = (d => /^(?:60|0)1\\d{8,9}$/.test(d) || /^(?:60|0)[3-9]\\d{7,8}$/.test(d))(wa.value.replace(/\\D/g, ''));
+    const waOk = (d => /^(?:60|0)1\d{8,9}$/.test(d) || /^(?:60|0)[3-9]\d{7,8}$/.test(d))(wa.value.replace(/\D/g, ''));
     if (biz.value.trim().length < 2 || !waOk || !cat.value || !loc.value) {
       showToast('error', 'Complete the provider details before continuing with Google sign-up.');
       return;
