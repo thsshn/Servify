@@ -389,6 +389,23 @@ function showError(msg) {
       }
     } catch (_) { /* best-effort only — never block a successful sign-in over this */ }
 
+    // Bind the role picker before the first-sign-in branch returns.
+  // Exposed for the role-picker buttons' onclick handlers.
+  window.resolveRole = async function resolveRole(choice) {
+    document.getElementById('role-btn-seeker').disabled = true;
+    document.getElementById('role-btn-provider').disabled = true;
+    document.getElementById('status-sub').textContent = 'Setting up your account…';
+    try {
+      const { data: { session } } = await db.auth.getSession();
+      if (session && choice === 'provider') {
+        await applyProviderRole(session.user);
+      }
+      // 'seeker' needs no write — the profiles trigger already defaults to it.
+    } catch (_) { /* best-effort only — never block sign-in over this */ }
+    document.getElementById('role-picker').style.display = 'none';
+    finishSignIn();
+  };
+
     // Fallback: if no role was ever chosen (e.g. they used the Google button
     // on the plain "Sign In" tab, which has no role dropdown, or landed here
     // via a bookmarked/shared Google link) AND this is their very first-ever
@@ -448,21 +465,7 @@ function showError(msg) {
     window.location.replace('/dashboard.html');
   }
 
-  // Exposed for the role-picker buttons' onclick handlers.
-  window.resolveRole = async function resolveRole(choice) {
-    document.getElementById('role-btn-seeker').disabled = true;
-    document.getElementById('role-btn-provider').disabled = true;
-    document.getElementById('status-sub').textContent = 'Setting up your account…';
-    try {
-      const { data: { session } } = await db.auth.getSession();
-      if (session && choice === 'provider') {
-        await applyProviderRole(session.user);
-      }
-      // 'seeker' needs no write — the profiles trigger already defaults to it.
-    } catch (_) { /* best-effort only — never block sign-in over this */ }
-    document.getElementById('role-picker').style.display = 'none';
-    finishSignIn();
-  };
+
 })();
 </script>
 
