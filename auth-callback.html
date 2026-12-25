@@ -103,6 +103,18 @@
   .role-btn:disabled { opacity: 0.5; cursor: default; }
   .role-btn .emoji { font-size: 1.3rem; }
   .role-btn .sub { display:block; font-size:0.76rem; font-weight:400; color:#888; margin-top:2px; }
+  .role-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 16px;
+    color: #666;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .role-consent input { flex: 0 0 auto; margin: 3px 0 0; }
+  .role-consent a { color: #c44313; }
 </style>
 <script>
 // ═══════════════════════════════════════════════════════
@@ -286,6 +298,10 @@ SessionGuard.init();
       <span class="emoji">🛠️</span>
       <span>Offer my services<span class="sub">I want to list my business on Servify</span></span>
     </button>
+    <label class="role-consent">
+      <input type="checkbox" id="role-consent">
+      <span>I'm 18 or older, and I agree to Servify's <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy Notice</a>. Providers also agree to the <a href="/provider-agreement.html" target="_blank" rel="noopener">Service Provider Agreement</a>.</span>
+    </label>
   </div>
 </div>
 
@@ -392,6 +408,12 @@ function showError(msg) {
     // Bind the role picker before the first-sign-in branch returns.
     // Exposed for the role-picker buttons' onclick handlers.
     window.resolveRole = async function resolveRole(choice) {
+      const consent = document.getElementById('role-consent');
+      if (!consent || !consent.checked) {
+        document.getElementById('status-sub').textContent = 'Please confirm you are 18 or older and agree to the terms before continuing.';
+        consent?.focus();
+        return;
+      }
       document.getElementById('role-btn-seeker').disabled = true;
       document.getElementById('role-btn-provider').disabled = true;
       document.getElementById('status-sub').textContent = 'Setting up your account…';
