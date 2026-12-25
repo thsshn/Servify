@@ -395,15 +395,27 @@ function showError(msg) {
     // it must never block a successful sign-in.
     let roleWasChosen = false;
     try {
-      const pendingRole = sessionStorage.getItem('servify_pending_role');
+      const rawPending = sessionStorage.getItem('servify_pending_signup');
+      sessionStorage.removeItem('servify_pending_signup');
+      let pendingSignup = null;
+      if (rawPending) { try { pendingSignup = JSON.parse(rawPending); } catch (_) {} }
+      const legacyRole = sessionStorage.getItem('servify_pending_role');
       sessionStorage.removeItem('servify_pending_role');
-      if (pendingRole) {
-        roleWasChosen = true; // they picked something on the sign-up form's dropdown
-        if (pendingRole === 'provider') {
-          await applyProviderRole(session.user);
-        }
+      if (pendingSignup?.consent === true && Date.now() - Number(pendingSignup.createdAt || 0) < 10 * 60 * 1000 && ['seeker', 'provider'].includes(pendingSignup.role)) {
+        roleWasChosen = true;
+        if (pendingSignup.role === 'provider') await applyProviderRole(session.user, pendingSignup.provider || {});
+      } else if (legacyRole) {
+        // Old pending-role entries have no recorded consent, so keep the consent picker.
+        roleWasChosen = false;
+      } else if (session.user.user_metadata?.role === 'provider' && session.user.user_metadata?.terms_accepted === true) {
+        // Email-confirmed signup: the provider details are in auth metadata.
+        roleWasChosen = true;
+        await applyProviderRole(session.user);
       }
-    } catch (_) { /* best-effort only — never block a successful sign-in over this */ }
+    } catch (err) {
+      showError('Could not complete signup setup: ' + (err?.message || String(err)));
+      return;
+    }
 
     // Bind the role picker before the first-sign-in branch returns.
     // Exposed for the role-picker buttons' onclick handlers.
@@ -419,11 +431,12 @@ function showError(msg) {
       document.getElementById('status-sub').textContent = 'Setting up your account…';
       try {
         const { data: { session } } = await db.auth.getSession();
-        if (session && choice === 'provider') {
-          await applyProviderRole(session.user);
-        }
+        if (session && choice === 'provider') await applyProviderRole(session.user);
         // 'seeker' needs no write — the profiles trigger already defaults to it.
-      } catch (_) { /* best-effort only — never block a successful sign-in over this */ }
+      } catch (err) {
+        showError('Could not complete account setup: ' + (err?.message || String(err)));
+        return;
+      }
       document.getElementById('role-picker').style.display = 'none';
       finishSignIn();
     };
@@ -453,18 +466,23 @@ function showError(msg) {
 
   // Marks the profile as a provider and creates their providers row —
   // shared by the sessionStorage path and the manual role-picker path.
-  async function applyProviderRole(user) {
-    try {
-      const { data: prof } = await db.from('profiles').select('role').eq('id', user.id).maybeSingle();
-      if (prof && prof.role === 'seeker') {
-        await db.from('profiles').update({ role: 'provider' }).eq('id', user.id);
-        const firstName = (user.user_metadata?.full_name || user.user_metadata?.name || user.email || 'New').split(/[ @]/)[0];
-        await db.from('providers').upsert({
-          id: user.id,
-          business_name: `${firstName}'s Services`,
-        });
-      }
-    } catch (_) { /* best-effort only */ }
+  async function applyProviderRole(user, details = {}) {
+    const { data: prof, error: profileReadError } = await db.from('profiles').select('role').eq('id', user.id).maybeSingle();
+    if (profileReadError) throw profileReadError;
+    if (prof && prof.role === 'seeker') {
+      const { error } = await db.from('profiles').update({ role: 'provider' }).eq('id', user.id);
+      if (error) throw error;
+    }
+    const meta = user.user_metadata || {};
+    const fallbackName = (meta.full_name || meta.name || user.email || 'New').split(/[ @]/)[0];
+    const { error: providerError } = await db.from('providers').upsert({
+      id: user.id,
+      business_name: details.business_name || meta.business_name || `${fallbackName}'s Services`,
+      category: details.category || meta.category || null,
+      phone: details.phone || meta.phone || null,
+      service_area: details.service_area || details.location || meta.service_area || meta.location || null
+    }, { onConflict: 'id' });
+    if (providerError) throw providerError;
   }
 
   function showRolePicker() {

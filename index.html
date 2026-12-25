@@ -2067,7 +2067,32 @@ async function handleGoogleSignIn() {
 // auth-callback.html after the Google round-trip completes.
 async function handleGoogleSignUp() {
   const role = document.getElementById('su-role')?.value || 'seeker';
-  try { sessionStorage.setItem('servify_pending_role', role); } catch (_) { /* ignore */ }
+  const terms = document.getElementById('su-terms');
+  if (!terms?.checked) {
+    document.getElementById('su-terms-err')?.classList.add('show');
+    terms?.focus();
+    return;
+  }
+  const signup = { role, consent: true, provider: null, createdAt: Date.now() };
+  if (role === 'provider') {
+    const biz = document.getElementById('su-biz');
+    const wa = document.getElementById('su-wa');
+    const cat = document.getElementById('su-cat');
+    const loc = document.getElementById('su-loc');
+    const ptype = document.querySelector('input[name=su-ptype]:checked')?.value === 'business' ? 'business' : 'individual';
+    const waOk = (d => /^(?:60|0)1\d{8,9}$/.test(d) || /^(?:60|0)[3-9]\d{7,8}$/.test(d))(wa.value.replace(/\D/g, ''));
+    if (biz.value.trim().length < 2 || !waOk || !cat.value || !loc.value) {
+      showToast('error', 'Complete the provider details before continuing with Google sign-up.');
+      return;
+    }
+    signup.provider = { business_name: biz.value.trim(), phone: wa.value.trim(), category: cat.value, service_area: loc.value, provider_type: ptype };
+  }
+  try {
+    sessionStorage.setItem('servify_pending_signup', JSON.stringify(signup));
+  } catch (_) {
+    showToast('error', 'Your browser could not save the signup details. Please use email and password instead.');
+    return;
+  }
   await handleGoogleSignIn();
 }
 
@@ -2212,6 +2237,7 @@ async function handleSignUp() {
       data: {
         full_name: `${first.value.trim()} ${last.value.trim()}`,
         role: role,  // 'seeker' or 'provider'
+        terms_accepted: true, // required signup consent was confirmed before submission
         ...provMeta, // provider sign-up details → saved to their business profile by the handle_new_user trigger
         ref: (() => { try { return localStorage.getItem('servify_ref') || undefined; } catch (e) { return undefined; } })()
       },
@@ -2257,11 +2283,17 @@ async function handleSignUp() {
 
   // If provider role, also create a row in the providers table
   if (role === 'provider' && data.user) {
-    await db.from('providers').upsert({
+    const { error: providerError } = await db.from('providers').upsert({
       id: data.user.id,
-      business_name: `${first.value.trim()}'s Services`,
-      status: 'pending'
-    });
+      business_name: provMeta.business_name,
+      phone: provMeta.phone,
+      category: provMeta.category,
+      service_area: provMeta.location
+    }, { onConflict: 'id' });
+    if (providerError) {
+      showToast('error', 'Your account was created, but provider setup did not finish. Please sign in again to retry.');
+      return;
+    }
   }
 
   // Session returned immediately (only happens if email confirmation is
