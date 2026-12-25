@@ -401,7 +401,7 @@ function showError(msg) {
       if (rawPending) { try { pendingSignup = JSON.parse(rawPending); } catch (_) {} }
       const legacyRole = sessionStorage.getItem('servify_pending_role');
       sessionStorage.removeItem('servify_pending_role');
-      if (pendingSignup?.consent === true && ['seeker', 'provider'].includes(pendingSignup.role)) {
+      if (pendingSignup?.consent === true && Date.now() - Number(pendingSignup.createdAt || 0) < 10 * 60 * 1000 && ['seeker', 'provider'].includes(pendingSignup.role)) {
         roleWasChosen = true;
         if (pendingSignup.role === 'provider') await applyProviderRole(session.user, pendingSignup.provider || {});
       } else if (legacyRole) {
