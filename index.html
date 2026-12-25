@@ -2237,6 +2237,7 @@ async function handleSignUp() {
       data: {
         full_name: `${first.value.trim()} ${last.value.trim()}`,
         role: role,  // 'seeker' or 'provider'
+        terms_accepted: true, // required signup consent was confirmed before submission
         ...provMeta, // provider sign-up details → saved to their business profile by the handle_new_user trigger
         ref: (() => { try { return localStorage.getItem('servify_ref') || undefined; } catch (e) { return undefined; } })()
       },
