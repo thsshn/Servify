@@ -480,8 +480,7 @@ function showError(msg) {
       business_name: details.business_name || meta.business_name || `${fallbackName}'s Services`,
       category: details.category || meta.category || null,
       phone: details.phone || meta.phone || null,
-      service_area: details.service_area || details.location || meta.service_area || meta.location || null,
-      status: 'pending'
+      service_area: details.service_area || details.location || meta.service_area || meta.location || null
     }, { onConflict: 'id' });
     if (providerError) throw providerError;
   }
