@@ -2073,7 +2073,7 @@ async function handleGoogleSignUp() {
     terms?.focus();
     return;
   }
-  const signup = { role, consent: true, provider: null };
+  const signup = { role, consent: true, provider: null, createdAt: Date.now() };
   if (role === 'provider') {
     const biz = document.getElementById('su-biz');
     const wa = document.getElementById('su-wa');
