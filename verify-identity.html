@@ -257,23 +257,31 @@ $('#form').addEventListener('submit', async (e) => {
   try {
     const stamp = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     const paths = {};
+    const uploadedPaths = [];
+    let verificationSaved = false;
     for (const k of ['front', 'back', third]) {
       const pdf = files[k].type === 'application/pdf';
       const path = `${me.id}/${stamp}-${k}.${pdf ? 'pdf' : 'jpg'}`;
       const { error } = await db.storage.from('kyc-docs').upload(path, files[k], { contentType: pdf ? 'application/pdf' : 'image/jpeg', upsert: false });
       if (error) throw new Error((pdf ? 'PDF upload failed (try a photo of the certificate instead): ' : 'Photo upload failed: ') + error.message);
       paths[k] = path;
+      uploadedPaths.push(path);
     }
     btn.textContent = 'Submitting…';
     const row = { full_name: name, ic_number: ic.ic, provider_type: biz ? 'business' : 'individual', front_path: paths.front, back_path: paths.back };
     if (biz) Object.assign(row, { business_name: bizName, ssm_number: ssmNo, ssm_path: paths.ssm }); else row.selfie_path = paths.selfie;
     const { error } = await db.from('provider_verifications').insert(row);
     if (error) throw new Error(error.message);
+    verificationSaved = true;
     $('#ic').value = ''; // don't keep the IC number on screen
     toast('Submitted! We will review it soon.');
     await loadStatus();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
+    if (!verificationSaved && uploadedPaths.length) {
+      const { error: cleanupError } = await db.storage.from('kyc-docs').remove(uploadedPaths);
+      if (cleanupError) console.error('Could not clean up incomplete identity upload:', cleanupError);
+    }
     toast(err.message || 'Something went wrong — please try again', true);
   } finally { btn.disabled = false; btn.textContent = 'Submit for verification'; }
 });
