@@ -24,6 +24,8 @@ servify/
 
 The current repository contains the public website, the `/app` client, legal pages, and a starter `supabase-setup.sql`. The starter SQL does **not** describe every table, RPC, storage bucket, policy, or Edge Function used by the current app. Treat the live Supabase schema as a separate deployment artifact and keep its migrations in version control before relying on this project for production.
 
+`vercel.json` response headers are not a Vercel Firewall configuration. Vercel WAF rules are managed in the Vercel project dashboard (or supported CLI), and they only filter requests that reach Vercel. This app calls Supabase directly from the browser, so WAF rules on the website do not protect Supabase Auth, Data API, Realtime, or Storage. Configure and verify Supabase-side rate limits and RLS separately; route abuse-sensitive public writes through a server-side control where practical.
+
 Before deploying a backend change:
 1. Inspect the live Supabase tables, functions, grants, RLS policies, and Storage policies.
 2. Apply migrations to a staging project first, then exercise signup, provider verification, listing moderation, reviews, reports, account export, and deletion with test accounts.
