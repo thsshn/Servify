@@ -368,7 +368,6 @@ window.STR_MS = {
   "We’ll activate your account once it’s approved. Listing is free during our beta.": "Kami akan aktifkan akaun anda sebaik sahaja ia diluluskan. Mengiklan adalah percuma semasa beta kami.",
   "Free during our beta": "Percuma semasa beta kami",
   "No card, no payment. We’ll tell you about pricing well before the beta ends.": "Tiada kad, tiada bayaran. Kami akan maklumkan tentang harga jauh sebelum beta tamat.",
-  "List my service free": "Iklankan perkhidmatan saya secara percuma",
   "Servify is free during our beta, until at least 31 May 2027.": "Servify percuma semasa beta kami, sehingga sekurang-kurangnya 31 Mei 2027.",
   "Free during beta · unlimited enquiries · Verified badge · up to 30 listings": "Percuma semasa beta · pertanyaan tanpa had · lencana Disahkan · sehingga 30 iklan",
   "Nothing to pay. Before any fee starts, we’ll email you the price and the date at least 30 days ahead.": "Tiada apa-apa untuk dibayar. Sebelum sebarang yuran bermula, kami akan e-mel anda harga dan tarikhnya sekurang-kurangnya 30 hari lebih awal.",
