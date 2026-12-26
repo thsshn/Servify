@@ -382,7 +382,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   safe_role text;
 BEGIN
@@ -402,14 +402,14 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.guard_profile_insert()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   IF auth.uid() IS NOT NULL THEN
     IF NEW.id IS DISTINCT FROM auth.uid() THEN
@@ -420,7 +420,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS guard_profile_insert ON public.profiles;
 CREATE TRIGGER guard_profile_insert
@@ -432,7 +432,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   old_data jsonb := pg_catalog.to_jsonb(OLD);
   new_data jsonb := pg_catalog.to_jsonb(NEW);
@@ -459,7 +459,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS protect_profile_self_updates ON public.profiles;
 CREATE TRIGGER protect_profile_self_updates
@@ -471,14 +471,14 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   IF auth.uid() = NEW.id THEN
     NEW.status := 'pending';
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS guard_provider_insert ON public.providers;
 CREATE TRIGGER guard_provider_insert
@@ -490,14 +490,14 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   IF auth.uid() = OLD.id AND NEW.status IS DISTINCT FROM OLD.status THEN
     RAISE EXCEPTION 'Only an administrator can change provider status';
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS protect_provider_status ON public.providers;
 CREATE TRIGGER protect_provider_status
@@ -509,7 +509,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   old_data jsonb := pg_catalog.to_jsonb(OLD);
   new_data jsonb := pg_catalog.to_jsonb(NEW);
@@ -533,7 +533,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS protect_listing_moderation ON public.listings;
 CREATE TRIGGER protect_listing_moderation
@@ -545,7 +545,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   IF auth.uid() = NEW.user_id THEN
     NEW := pg_catalog.jsonb_populate_record(
@@ -561,7 +561,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS guard_listing_insert ON public.listings;
 CREATE TRIGGER guard_listing_insert
