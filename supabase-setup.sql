@@ -152,7 +152,7 @@ CREATE TRIGGER on_auth_user_created
 -- (Run in Storage → Policies if not using SQL editor)
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('provider-media', 'provider-media', true)
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET public = true;
 
 -- Listing and avatar images are public; writes are limited to the user's own folder.
 DROP POLICY IF EXISTS "Authenticated users can upload provider media" ON storage.objects;
@@ -279,8 +279,9 @@ CREATE POLICY "Providers can update own provider record"
   ON public.providers FOR UPDATE TO authenticated
   USING (auth.uid() = id);
 
--- Public provider pages use get_public_provider_profile() instead of exposing
--- the providers table and its private contact/registration columns to anon.
+-- Remove any prior broad anon table policy; public pages use a limited RPC.
+DROP POLICY IF EXISTS "Anyone can view provider profiles" ON public.providers;
+-- get_public_provider_profile() should expose only fields needed on a public profile.
 
 
 -- ── listings ──
