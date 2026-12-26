@@ -174,7 +174,11 @@ export async function editListing({ id }) {
       const row = { ...v, price: v.price === '' ? null : +v.price, photos: final };
       let res;
       if (isNew) res = await db.from('listings').insert({ ...row, user_id: S.user.id }).select('id').single();
-      else res = await db.from('listings').update(l.status === 'rejected' ? { ...row, status: 'pending' } : row).eq('id', id).select('id').single(); // fixing a rejected listing sends it back for review
+      else {
+        const update = { ...row };
+        if (['active', 'rejected'].includes(l.status)) update.status = 'pending';
+        res = await db.from('listings').update(update).eq('id', id).select('id').single();
+      }
       if (res.error) { err.textContent = friendlyError(res.error); return; }
       if (removed.length) db.storage.from('provider-media').remove(removed).catch(() => {});
       if (!S.provider.phone && v.phone) db.from('providers').update({ phone: v.phone }).eq('id', S.user.id).then(() => {});
