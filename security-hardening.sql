@@ -46,7 +46,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS guard_profile_insert ON public.profiles;
 CREATE TRIGGER guard_profile_insert
@@ -104,7 +104,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS guard_provider_insert ON public.providers;
 CREATE TRIGGER guard_provider_insert
