@@ -30,6 +30,29 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.guard_profile_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+BEGIN
+  IF auth.uid() IS NOT NULL THEN
+    IF NEW.id IS DISTINCT FROM auth.uid() THEN
+      RAISE EXCEPTION 'A user may only create their own profile';
+    END IF;
+    NEW.role := CASE WHEN NEW.role = 'provider' THEN 'provider' ELSE 'seeker' END;
+    NEW.banned := false;
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS guard_profile_insert ON public.profiles;
+CREATE TRIGGER guard_profile_insert
+BEFORE INSERT ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.guard_profile_insert();
+
 CREATE OR REPLACE FUNCTION public.guard_profile_self_updates()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -68,6 +91,25 @@ DROP TRIGGER IF EXISTS protect_profile_self_updates ON public.profiles;
 CREATE TRIGGER protect_profile_self_updates
 BEFORE UPDATE ON public.profiles
 FOR EACH ROW EXECUTE FUNCTION public.guard_profile_self_updates();
+
+CREATE OR REPLACE FUNCTION public.guard_provider_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+BEGIN
+  IF auth.uid() = NEW.id THEN
+    NEW.status := 'pending';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS guard_provider_insert ON public.providers;
+CREATE TRIGGER guard_provider_insert
+BEFORE INSERT ON public.providers
+FOR EACH ROW EXECUTE FUNCTION public.guard_provider_insert();
 
 CREATE OR REPLACE FUNCTION public.guard_provider_status()
 RETURNS trigger
