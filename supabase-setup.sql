@@ -520,8 +520,12 @@ DECLARE
 BEGIN
   IF auth.uid() = OLD.user_id THEN
     IF NEW.status IS DISTINCT FROM OLD.status
-       AND NOT (NEW.status = 'pending' AND OLD.status IN ('active', 'rejected')) THEN
-      RAISE EXCEPTION 'Providers may submit listings for review but cannot approve them';
+       AND NOT (
+         (NEW.status = 'pending' AND OLD.status IN ('active', 'rejected'))
+         OR (NEW.status = 'paused' AND OLD.status = 'active')
+         OR (NEW.status = 'active' AND OLD.status = 'paused')
+       ) THEN
+      RAISE EXCEPTION 'Providers may resubmit, pause, or resume their own listings but cannot approve them';
     END IF;
 
     FOREACH field_name IN ARRAY ARRAY[
