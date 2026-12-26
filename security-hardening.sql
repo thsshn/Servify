@@ -35,7 +35,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   IF auth.uid() IS NOT NULL THEN
     IF NEW.id IS DISTINCT FROM auth.uid() THEN
@@ -97,7 +97,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   IF auth.uid() = NEW.id THEN
     NEW.status := 'pending';
