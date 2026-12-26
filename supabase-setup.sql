@@ -100,6 +100,22 @@ CREATE INDEX IF NOT EXISTS idx_reviews_listing_id  ON public.reviews(listing_id)
 
 
 -- ─────────────────────────────────────────────────────
+-- SECURITY DEFINER avoids recursive profiles RLS checks in admin policies.
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = auth.uid() AND p.role = 'admin'
+  );
+$$;
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+
 -- 2. TRIGGER: auto-create profiles row on signup
 --    Ensures profiles table is always populated even if
 --    the client-side upsert fails (e.g. email not confirmed yet)
@@ -221,21 +237,7 @@ ALTER TABLE public.contacts  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews   ENABLE ROW LEVEL SECURITY;
 
 
--- SECURITY DEFINER avoids recursive profiles RLS checks in admin policies.
-CREATE OR REPLACE FUNCTION public.is_admin()
-RETURNS boolean
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $
-  SELECT EXISTS (
-    SELECT 1 FROM public.profiles p
-    WHERE p.id = auth.uid() AND p.role = 'admin'
-  );
-$;
-REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+
 
 -- ── profiles ──
 -- Users can read and write their own profile
@@ -245,7 +247,8 @@ CREATE POLICY "Users can view own profile"
 
 CREATE POLICY "Users can update own profile"
   ON public.profiles FOR UPDATE TO authenticated
-  USING (auth.uid() = id);
+  USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id);
 
 CREATE POLICY "Users can insert own profile"
   ON public.profiles FOR INSERT TO authenticated
