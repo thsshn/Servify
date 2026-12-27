@@ -898,14 +898,14 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <label class="range-filter">Sort by
       <select id="sort-select" onchange="reapplyFilters()">
         <option value="newest">Newest</option>
-        <option value="nearest">Nearest to me</option>
         <option value="rating">Top rated</option>
         <option value="price_asc">Price: low to high</option>
         <option value="price_desc">Price: high to low</option>
       </select>
     </label>
-    <button type="button" class="btn btn-ghost" id="near-me-btn" style="align-self:flex-end;height:42px;padding:0 14px;font-size:0.85rem" onclick="useMyLocation()">📍 Near me</button>
-    <span id="near-me-note" style="align-self:flex-end;font-size:0.78rem;color:var(--muted);padding-bottom:12px"></span>
+    <label class="range-filter">Location
+      <select id="filter-loc" onchange="svSetLoc(this.value)"><option value="">All Malaysia</option></select>
+    </label>
   </div>
   <div class="listings-grid" id="listings-grid"></div>
   <div style="text-align:center;margin-top:40px" id="load-more-wrap">
@@ -2993,6 +2993,15 @@ document.addEventListener('DOMContentLoaded',function(){['service-cat','new-cat'
     box.removeAttribute('aria-hidden'); box.classList.add('sv-founders');
   } catch (e) {}
 })();
+</script>
+<script>
+function svSetLoc(v){ var m = document.getElementById('location-select'); if (m) m.value = v; reapplyFilters(); }
+(function(){ var tries = 0; function fill(){ var src = document.getElementById('location-select'), dst = document.getElementById('filter-loc'); if (!src || !dst) return;
+  if (src.options.length < 2 && tries++ < 40) return setTimeout(fill, 250);
+  var ms = document.documentElement.lang === 'ms';
+  dst.innerHTML = '<option value="">' + (ms ? 'Seluruh Malaysia' : 'All Malaysia') + '</option>' + [].slice.call(src.options).filter(function(o){ return o.value; }).map(function(o){ return '<option value="' + o.value.replace(/"/g,'&quot;') + '">' + o.textContent.replace(/^[^A-Za-z]+/, '') + '</option>'; }).join('');
+  dst.value = src.value; src.addEventListener('change', function(){ dst.value = src.value; }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill); else fill(); })();
 </script>
 </body>
 </html>
