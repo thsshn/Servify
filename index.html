@@ -2963,5 +2963,35 @@ s.after(i,h);s.addEventListener('change',function(){var on=s.value==='__new';i.s
 function svCatValue(id){var s=document.getElementById(id);if(!s||s.value!=='__new')return{category:s?s.value:'',suggested_category:null};var v=(document.getElementById(id+'-new').value||'').trim().replace(/\s+/g,' ');return v.length<2?null:{category:'Other',suggested_category:v};}
 document.addEventListener('DOMContentLoaded',function(){['service-cat','new-cat'].forEach(svSuggestCat);});
 </script>
+<style>.float-card.sv-real{cursor:pointer}.float-card.sv-real:hover{border-color:var(--accent)}.fc-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.fc-sub{font-size:.82rem;color:var(--muted);margin:-4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc-badge.sv-founder{background:#fff4ec;color:#c2410c;margin-top:8px}.fc5{animation-duration:3.8s}.hero-visual.sv-founders .float-card{padding:13px 16px;width:215px}.hero-visual.sv-founders .fc-cat{margin-bottom:6px}.hero-visual.sv-founders .fc-avatar{width:30px;height:30px;margin-bottom:6px;font-size:.95rem}.hero-visual.sv-founders .fc-badge.sv-founder{margin-top:6px}.hero-visual.sv-founders .fc1{top:0;left:0;right:auto;bottom:auto}.hero-visual.sv-founders .fc2{top:34px;right:0;left:auto;bottom:auto}.hero-visual.sv-founders .fc5{top:178px;left:calc(50% - 107px);right:auto;bottom:auto;z-index:2}.hero-visual.sv-founders .fc3{top:350px;left:8px;right:auto;bottom:auto}.hero-visual.sv-founders .fc4{top:372px;right:8px;left:auto;bottom:auto}</style>
+<script>
+/* Hero cards: show the first 5 real providers (earliest live listing, one per provider) in place of the examples */
+(async function svFounders(){
+  try {
+    var box = document.querySelector('.hero-visual'); if (!box || typeof db === 'undefined') return;
+    var r = await db.from('listings').select('id,user_id,title,category,price,photos,provider_name,verified,created_at').eq('status','active').order('created_at',{ascending:true}).limit(60);
+    var seen = {}, list = (r.data || []).filter(function(l){ if (!l.user_id || seen[l.user_id] || /^\[DEMO\]/i.test(l.provider_name || '')) return false; seen[l.user_id] = 1; return true; }).slice(0, 5);
+    if (!list.length) return;
+    var ms = document.documentElement.lang === 'ms';
+    var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+    var img = function(p){ return !p ? '' : /^https?:/.test(p) ? p : SUPABASE_URL + '/storage/v1/object/public/provider-media/' + p.split('/').map(encodeURIComponent).join('/'); };
+    var cards = box.querySelectorAll('.float-card');
+    list.forEach(function(l, i){
+      var c = cards[i];
+      if (!c) { c = document.createElement('div'); c.className = 'float-card fc' + (i + 1); box.appendChild(c); }
+      var name = l.provider_name || 'Servify provider', ph = (l.photos || [])[0], n = parseFloat(l.price);
+      c.classList.add('sv-real'); c.setAttribute('role','button'); c.tabIndex = 0; c.setAttribute('aria-label', name + ' – ' + (l.title || ''));
+      c.innerHTML = '<div class="fc-cat">' + esc(l.category || '') + '</div>' +
+        '<div class="fc-avatar" style="background:#fff4f0;overflow:hidden">' + (ph ? '<img src="' + esc(img(ph)) + '" alt="" loading="lazy">' : '<strong style="color:#e8521a">' + esc(name.trim().charAt(0).toUpperCase()) + '</strong>') + '</div>' +
+        '<div class="fc-title">' + esc(name) + '</div><div class="fc-sub">' + esc(l.title || '') + '</div>' +
+        '<div class="fc-row"><div class="fc-price">' + (n > 0 ? 'RM ' + esc(n % 1 ? n.toFixed(2) : n) : (ms ? 'Tanya harga' : 'Ask for price')) + '</div>' + (l.verified ? '<div class="fc-rating" style="color:#16a34a">✓ ' + (ms ? 'Disahkan' : 'Verified') + '</div>' : '') + '</div>' +
+        '<span class="fc-badge sv-founder">⭐ ' + (ms ? 'Penyedia perintis' : 'Founding provider') + '</span>';
+      var open = function(){ if (typeof openListing === 'function') openListing(l.id); };
+      c.onclick = open; c.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+    });
+    box.removeAttribute('aria-hidden'); box.classList.add('sv-founders');
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
