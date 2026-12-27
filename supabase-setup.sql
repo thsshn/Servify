@@ -100,6 +100,22 @@ CREATE INDEX IF NOT EXISTS idx_reviews_listing_id  ON public.reviews(listing_id)
 
 
 -- ─────────────────────────────────────────────────────
+-- SECURITY DEFINER avoids recursive profiles RLS checks in admin policies.
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = auth.uid() AND p.role = 'admin'
+  );
+$$;
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+
 -- 2. TRIGGER: auto-create profiles row on signup
 --    Ensures profiles table is always populated even if
 --    the client-side upsert fails (e.g. email not confirmed yet)
@@ -112,7 +128,7 @@ BEGIN
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'full_name', ''),
-    COALESCE(NEW.raw_user_meta_data->>'role', 'seeker'),
+    CASE WHEN NEW.raw_user_meta_data->>'role' = 'provider' THEN 'provider' ELSE 'seeker' END,
     NOW()
   )
   ON CONFLICT (id) DO NOTHING;
@@ -136,24 +152,77 @@ CREATE TRIGGER on_auth_user_created
 -- (Run in Storage → Policies if not using SQL editor)
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('provider-media', 'provider-media', true)
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET public = true;
 
--- Storage RLS: allow authenticated uploads
+-- Listing and avatar images are public; writes are limited to the user's own folder.
+DROP POLICY IF EXISTS "Authenticated users can upload provider media" ON storage.objects;
 CREATE POLICY "Authenticated users can upload provider media"
 ON storage.objects FOR INSERT TO authenticated
-WITH CHECK (bucket_id = 'provider-media');
+WITH CHECK (
+  bucket_id = 'provider-media'
+  AND (storage.foldername(name))[1] IN ('listings', 'avatars')
+  AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+);
 
+DROP POLICY IF EXISTS "Provider media is publicly readable" ON storage.objects;
 CREATE POLICY "Provider media is publicly readable"
 ON storage.objects FOR SELECT TO public
 USING (bucket_id = 'provider-media');
 
+DROP POLICY IF EXISTS "Users can update their own media" ON storage.objects;
 CREATE POLICY "Users can update their own media"
 ON storage.objects FOR UPDATE TO authenticated
-USING (bucket_id = 'provider-media' AND auth.uid()::text = (storage.foldername(name))[1]);
+USING (
+  bucket_id = 'provider-media'
+  AND (storage.foldername(name))[1] IN ('listings', 'avatars')
+  AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+)
+WITH CHECK (
+  bucket_id = 'provider-media'
+  AND (storage.foldername(name))[1] IN ('listings', 'avatars')
+  AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+);
 
+DROP POLICY IF EXISTS "Users can delete their own media" ON storage.objects;
 CREATE POLICY "Users can delete their own media"
 ON storage.objects FOR DELETE TO authenticated
-USING (bucket_id = 'provider-media' AND auth.uid()::text = (storage.foldername(name))[1]);
+USING (
+  bucket_id = 'provider-media'
+  AND (storage.foldername(name))[1] IN ('listings', 'avatars')
+  AND (storage.foldername(name))[2] = (SELECT auth.uid())::text
+);
+
+-- Identity documents stay private. The app stores them under <user-id>/<file-name>.
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('kyc-docs', 'kyc-docs', false)
+ON CONFLICT (id) DO UPDATE SET public = false;
+
+DROP POLICY IF EXISTS "Users can upload own KYC files" ON storage.objects;
+CREATE POLICY "Users can upload own KYC files"
+ON storage.objects FOR INSERT TO authenticated
+WITH CHECK (
+  bucket_id = 'kyc-docs'
+  AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+);
+
+DROP POLICY IF EXISTS "Users and admins can view KYC files" ON storage.objects;
+CREATE POLICY "Users and admins can view KYC files"
+ON storage.objects FOR SELECT TO authenticated
+USING (
+  bucket_id = 'kyc-docs'
+  AND (
+    (storage.foldername(name))[1] = (SELECT auth.uid())::text
+    OR (SELECT public.is_admin())
+  )
+);
+
+DROP POLICY IF EXISTS "Users can delete own KYC files" ON storage.objects;
+CREATE POLICY "Users can delete own KYC files"
+ON storage.objects FOR DELETE TO authenticated
+USING (
+  bucket_id = 'kyc-docs'
+  AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
+);
 
 
 -- ─────────────────────────────────────────────────────
@@ -168,6 +237,8 @@ ALTER TABLE public.contacts  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews   ENABLE ROW LEVEL SECURITY;
 
 
+
+
 -- ── profiles ──
 -- Users can read and write their own profile
 CREATE POLICY "Users can view own profile"
@@ -176,30 +247,22 @@ CREATE POLICY "Users can view own profile"
 
 CREATE POLICY "Users can update own profile"
   ON public.profiles FOR UPDATE TO authenticated
-  USING (auth.uid() = id);
+  USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id);
 
 CREATE POLICY "Users can insert own profile"
   ON public.profiles FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = id);
 
--- Admin can read all profiles (used in admin panel fallback)
+-- Admin access is checked by a SECURITY DEFINER helper to avoid policy recursion.
 CREATE POLICY "Admin can view all profiles"
   ON public.profiles FOR SELECT TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.profiles p
-      WHERE p.id = auth.uid() AND p.role = 'admin'
-    )
-  );
+  USING ((SELECT public.is_admin()));
 
 CREATE POLICY "Admin can update all profiles"
   ON public.profiles FOR UPDATE TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.profiles p
-      WHERE p.id = auth.uid() AND p.role = 'admin'
-    )
-  );
+  USING ((SELECT public.is_admin()))
+  WITH CHECK ((SELECT public.is_admin()));
 
 
 -- ── providers ──
@@ -216,10 +279,9 @@ CREATE POLICY "Providers can update own provider record"
   ON public.providers FOR UPDATE TO authenticated
   USING (auth.uid() = id);
 
--- Public can read providers (needed for seeker view of provider-profile)
-CREATE POLICY "Anyone can view provider profiles"
-  ON public.providers FOR SELECT TO anon
-  USING (true);
+-- Remove any prior broad anon table policy; public pages use a limited RPC.
+DROP POLICY IF EXISTS "Anyone can view provider profiles" ON public.providers;
+-- get_public_provider_profile() should expose only fields needed on a public profile.
 
 
 -- ── listings ──
@@ -314,6 +376,212 @@ CREATE POLICY "Admin can delete reviews"
 
 
 -- ─────────────────────────────────────────────────────
+-- Security triggers also applied to fresh installations below.
+-- Review against the live schema and existing RLS policies before applying.
+-- This migration protects role and moderation fields; it does not replace a
+-- complete RLS/storage-policy audit.
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  safe_role text;
+BEGIN
+  safe_role := CASE
+    WHEN NEW.raw_user_meta_data ->> 'role' = 'provider' THEN 'provider'
+    ELSE 'seeker'
+  END;
+
+  INSERT INTO public.profiles (id, full_name, role, created_at)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data ->> 'full_name', ''),
+    safe_role,
+    pg_catalog.now()
+  )
+  ON CONFLICT (id) DO NOTHING;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.guard_profile_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF auth.uid() IS NOT NULL THEN
+    IF NEW.id IS DISTINCT FROM auth.uid() THEN
+      RAISE EXCEPTION 'A user may only create their own profile';
+    END IF;
+    NEW.role := CASE WHEN NEW.role = 'provider' THEN 'provider' ELSE 'seeker' END;
+    NEW.banned := false;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS guard_profile_insert ON public.profiles;
+CREATE TRIGGER guard_profile_insert
+BEFORE INSERT ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.guard_profile_insert();
+
+CREATE OR REPLACE FUNCTION public.guard_profile_self_updates()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  old_data jsonb := pg_catalog.to_jsonb(OLD);
+  new_data jsonb := pg_catalog.to_jsonb(NEW);
+  field_name text;
+BEGIN
+  IF auth.uid() = OLD.id THEN
+    IF NEW.role NOT IN ('seeker', 'provider') THEN
+      RAISE EXCEPTION 'Only an administrator can assign a privileged role';
+    END IF;
+
+    IF OLD.role IN ('admin', 'moderator') AND NEW.role IS DISTINCT FROM OLD.role THEN
+      RAISE EXCEPTION 'Administrators cannot change their own role';
+    END IF;
+
+    FOR field_name IN SELECT pg_catalog.jsonb_object_keys(old_data)
+    LOOP
+      IF field_name NOT IN ('full_name', 'phone', 'location', 'language',
+                            'saved_listings', 'notif_prefs', 'updated_at', 'role')
+         AND old_data -> field_name IS DISTINCT FROM new_data -> field_name THEN
+        RAISE EXCEPTION 'Only account profile fields may be changed by the account owner';
+      END IF;
+    END LOOP;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_profile_self_updates ON public.profiles;
+CREATE TRIGGER protect_profile_self_updates
+BEFORE UPDATE ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.guard_profile_self_updates();
+
+CREATE OR REPLACE FUNCTION public.guard_provider_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF auth.uid() = NEW.id THEN
+    NEW.status := 'pending';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS guard_provider_insert ON public.providers;
+CREATE TRIGGER guard_provider_insert
+BEFORE INSERT ON public.providers
+FOR EACH ROW EXECUTE FUNCTION public.guard_provider_insert();
+
+CREATE OR REPLACE FUNCTION public.guard_provider_status()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF auth.uid() = OLD.id AND NEW.status IS DISTINCT FROM OLD.status THEN
+    RAISE EXCEPTION 'Only an administrator can change provider status';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_provider_status ON public.providers;
+CREATE TRIGGER protect_provider_status
+BEFORE UPDATE ON public.providers
+FOR EACH ROW EXECUTE FUNCTION public.guard_provider_status();
+
+CREATE OR REPLACE FUNCTION public.guard_listing_moderation()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  old_data jsonb := pg_catalog.to_jsonb(OLD);
+  new_data jsonb := pg_catalog.to_jsonb(NEW);
+  field_name text;
+BEGIN
+  IF auth.uid() = OLD.user_id THEN
+    IF NEW.status IS DISTINCT FROM OLD.status
+       AND NOT (
+         (NEW.status = 'pending' AND OLD.status IN ('active', 'rejected'))
+         OR (NEW.status = 'paused' AND OLD.status = 'active')
+         OR (NEW.status = 'active' AND OLD.status = 'paused')
+       ) THEN
+      RAISE EXCEPTION 'Providers may resubmit, pause, or resume their own listings but cannot approve them';
+    END IF;
+
+    FOREACH field_name IN ARRAY ARRAY[
+      'verified', 'verified_business', 'founding', 'suspension_reason'
+    ]
+    LOOP
+      IF old_data -> field_name IS DISTINCT FROM new_data -> field_name THEN
+        RAISE EXCEPTION 'Only an administrator can change listing moderation fields';
+      END IF;
+    END LOOP;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_listing_moderation ON public.listings;
+CREATE TRIGGER protect_listing_moderation
+BEFORE UPDATE ON public.listings
+FOR EACH ROW EXECUTE FUNCTION public.guard_listing_moderation();
+
+CREATE OR REPLACE FUNCTION public.guard_listing_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF auth.uid() = NEW.user_id THEN
+    NEW := pg_catalog.jsonb_populate_record(
+      NEW,
+      pg_catalog.jsonb_build_object(
+        'status', 'pending',
+        'verified', false,
+        'verified_business', false,
+        'founding', false,
+        'suspension_reason', NULL
+      )
+    );
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS guard_listing_insert ON public.listings;
+CREATE TRIGGER guard_listing_insert
+BEFORE INSERT ON public.listings
+FOR EACH ROW EXECUTE FUNCTION public.guard_listing_insert();
+
+-- This blocks self-promotion and provider self-approval at the database layer.
+-- It does not fix every issue found in the starter SQL: review eligibility,
+-- public-column exposure, KYC bucket policies, MFA enforcement, and existing
+-- permissive policies must still be checked against the live Supabase project.
+
+
 -- 5. MAKE YOUR ACCOUNT AN ADMIN
 --    Replace the email below with your actual admin email,
 --    then run this AFTER you have signed up.

@@ -969,7 +969,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     </div>
     <div class="step">
       <div class="step-num">02</div>
-      <div class="step-title">Compare & Book</div>
+      <div class="step-title">Compare & Contact</div>
       <p class="step-desc">Read reviews, compare prices, and message providers directly on WhatsApp to get a quote.</p>
     </div>
     <div class="step">
@@ -991,7 +991,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div class="cta-pane">
     <div class="cta-eyebrow">For Service Providers</div>
     <div class="cta-title">Grow your business with Servify</div>
-    <p class="cta-sub">List your services, get found by customers near you, and manage enquiries in one place. Free during our beta.</p>
+    <p class="cta-sub">List your services and receive direct enquiries from customers near you. Free during the beta, until at least 31 May 2027.</p>
     <button class="btn-white" onclick="openPostModal()">List Your Service →</button>
   </div>
 </section>
@@ -1001,7 +1001,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
   <div style="max-width:640px;margin:0 auto;text-align:center">
     <div class="section-label">Be First</div>
     <div class="section-title">We're just getting started 🚀</div>
-    <p class="section-sub" style="max-width:100%;margin-bottom:32px">Servify is a brand new platform built for Malaysia. Be one of our founding service providers. Listing is free during our beta (until at least 31 May 2027).</p>
+    <p class="section-sub" style="max-width:100%;margin-bottom:32px">Servify is a brand new platform built for Malaysia. Be one of our founding service providers. Listing is free during the beta, until at least 31 May 2027.</p>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
       <button class="btn btn-primary" style="padding:14px 32px;font-size:1rem" onclick="openPostModal()">List Your Service Free →</button>
       <button class="btn btn-ghost" style="padding:14px 32px;font-size:1rem" onclick="openModal('contact-modal')">Get in Touch</button>
@@ -1270,7 +1270,12 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     </div>
     <div class="form-group">
       <label for="service-desc">Service Description</label>
-      <textarea class="form-control" rows="3" placeholder="Describe your service, experience, and what makes you stand out…" id="service-desc" style="resize:vertical" maxlength="400"></textarea>
+      <textarea class="form-control" rows="5" placeholder="Full price and extra charges:
+Payment method:
+Cancellation terms:
+Estimated service time:
+Required safety/health certificate (or N/A):" id="service-desc" style="resize:vertical" maxlength="3000"></textarea>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:6px;line-height:1.45">Include the full price and extra charges, payment method, cancellation terms, estimated service time, and any required safety or health certificate. Write “N/A” if no certificate is required.</div>
     </div>
     <div class="form-row">
       <div class="form-group" style="margin-bottom:0">
@@ -1325,7 +1330,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
         <option>General Enquiry</option>
         <option>Booking Support</option>
         <option>Provider Support</option>
-        <option>Payment Issue</option>
+        <option>Free beta / pricing question</option>
         <option>Report a Problem</option>
         <option>Other</option>
       </select>
@@ -1379,7 +1384,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin:10px 0 18px">There's nothing to pay. Your listings stay live for free during the beta. Before any pricing starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p>
     <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px" onclick="closeModal('payment-modal')">Got it</button>
     <div style="display:none">
-    <a id="pay-wa-link" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;text-decoration:none" href="#">✉️ Message us to pay →</a>
+    
     </div>
     <p style="font-size:0.78rem;color:var(--muted);margin-top:12px;text-align:center">🔒 Servify will never ask for your card number, CVV or online-banking password.</p>
   </div>
@@ -1715,7 +1720,7 @@ function renderListings(filter, overrideList, labelOverride) {
       ${isDemo ? `<span style="position:absolute;top:10px;right:10px;z-index:5;background:#f59e0b;color:white;font-size:0.68rem;font-weight:800;padding:3px 10px;border-radius:100px;letter-spacing:0.05em;text-transform:uppercase">DEMO</span>` : ''}
       <div class="listing-img" style="background:${bg}">
         ${listingPhotoUrl((s.photos || [])[0]) ? `<img src="${listingPhotoUrl(s.photos[0])}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : `<span>${emoji}</span>`}
-        <div class="sv-badges">${isVerified ? `<span class="listing-badge" style="background:#e8f7ef;color:#1a9e5c">✓ ${s.verified_business ? 'SSM registered' : 'ID verified'}</span>` : ''}${s.founding ? `<span class="listing-badge" style="background:#fff4e6;color:#b45309;">⭐ Founding</span>` : ''}</div>
+        <div class="sv-badges">${isVerified ? `<span class="listing-badge" style="background:#e8f7ef;color:#1a9e5c">✓ ${s.verified_business ? 'SSM documents checked' : 'ID verified'}</span>` : ''}${s.founding ? `<span class="listing-badge" style="background:#fff4e6;color:#b45309;">⭐ Founding</span>` : ''}</div>
       </div>
       <div class="listing-body">
         <div class="listing-meta">
@@ -1893,7 +1898,7 @@ async function openListing(id) {
       <div>
         <div class="detail-title">${safeTitle}</div>
         <div class="detail-meta">
-          ${s.verified ? `<span class="detail-badge" style="background:#e8f7ef;color:#1a9e5c">✓ ${s.verified_business ? 'SSM registered' : 'ID verified'}</span>` : `<span class="detail-badge" style="background:#f3f4f6;color:#6b7280">New on Servify</span>`}
+          ${s.verified ? `<span class="detail-badge" style="background:#e8f7ef;color:#1a9e5c">✓ ${s.verified_business ? 'SSM documents checked' : 'ID verified'}</span>` : `<span class="detail-badge" style="background:#f3f4f6;color:#6b7280">New on Servify</span>`}
           <span style="color:var(--success);font-size:0.82rem;font-weight:600">✓ Active Listing</span>
         </div>
       </div>
@@ -1936,7 +1941,28 @@ function openAuthModal(tab = 'signin') {
   document.getElementById('auth-modal').classList.add('open');
   switchTab(tab);
 }
+const LISTING_DISCLOSURE_FIELDS = [
+  ['Full price and extra charges', 'Harga penuh dan caj tambahan'],
+  ['Payment method', 'Cara pembayaran'],
+  ['Cancellation terms', 'Syarat pembatalan'],
+  ['Estimated service time', 'Anggaran masa perkhidmatan'],
+  ['Required safety/health certificate (or N/A)', 'Sijil keselamatan/kesihatan yang diperlukan (atau N/A)']
+];
+function listingDisclosureTemplate() {
+  const useMalay = typeof _ms === 'function' && _ms();
+  return LISTING_DISCLOSURE_FIELDS.map((x) => (useMalay ? x[1] : x[0]) + ': ').join('\n');
+}
+function isListingDisclosureComplete(value) {
+  const lines = String(value || '').split(/\r?\n/).map((x) => x.trim().toLowerCase());
+  return LISTING_DISCLOSURE_FIELDS.every((labels) => labels.some((label) => {
+    const prefix = label.toLowerCase() + ':';
+    const line = lines.find((x) => x.startsWith(prefix));
+    return !!(line && line.slice(prefix.length).trim());
+  }));
+}
 function openPostModal() {
+  const description = document.getElementById('service-desc');
+  if (description && !description.value.trim()) description.value = listingDisclosureTemplate();
   document.getElementById('post-modal').classList.add('open');
 }
 function openContactModal() {
@@ -2138,7 +2164,7 @@ function showVerifyPrompt() {
     + '<li>Photo of your MyKad (front and back)</li><li>A selfie holding your MyKad</li><li>Registered business: your SSM number and certificate instead of the selfie</li></ul>'
     + '<a href="verify-identity.html" id="sv-vp-go" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#e8521a;color:#fff;font-weight:700;text-decoration:none">Verify now</a>'
     + '<button type="button" id="sv-vp-later" style="margin-top:10px;width:100%;height:44px;border-radius:12px;border:1.5px solid #ebe4db;background:#fff;font-weight:600;cursor:pointer;color:#3d3328">Later</button>'
-    + '<p style="font-size:.75rem;color:#9a8d7f;margin:12px 0 0">Your photos are stored privately and deleted 30 days after we decide.</p></div>';
+    + '<p style="font-size:.75rem;color:#9a8d7f;margin:12px 0 0">Your identity documents are used for provider verification. See our Privacy Notice for how to request access or deletion.</p></div>';
   document.body.appendChild(w);
   const close = () => w.remove();
   w.querySelector('#sv-vp-later').onclick = close;
@@ -2237,7 +2263,6 @@ async function handleSignUp() {
         role: role,  // 'seeker' or 'provider'
         terms_accepted: true, // required signup consent was confirmed before submission
         ...provMeta, // provider sign-up details → saved to their business profile by the handle_new_user trigger
-        ref: (() => { try { return localStorage.getItem('servify_ref') || undefined; } catch (e) { return undefined; } })()
       },
       // Supabase sends the verification email automatically.
       // After they click the link they'll be signed in.
@@ -2461,6 +2486,9 @@ async function submitService() {
     return;
   }
 
+  const description = document.getElementById('service-desc').value.trim();
+  if (!isListingDisclosureComplete(description)) { showToast('error', 'Complete all five required service details in the description.'); return; }
+
   const btn = document.querySelector('#post-modal .btn-accent');
   const orig = btn.textContent;
   btn.textContent = 'Publishing…'; btn.disabled = true;
@@ -2469,7 +2497,7 @@ async function submitService() {
     title:         title.value.trim(),
     ...svCatValue('service-cat'),
     price:         parseFloat(price.value),
-    description:   document.getElementById('service-desc').value.trim() || null,
+    description,
     provider_name: provider.value.trim(),
     location:      location.value,
     phone:         safePhone,          // FIX #15: sanitised digits only
@@ -2511,7 +2539,7 @@ async function submitService() {
   closeModal('post-modal');
   showToast('success', `🚀 "${newService.title}" submitted! It goes live once we've reviewed it and verified your MyKad.`);
   setTimeout(() => showVerifyPrompt(), 1500);
-  // Trial tracking is now based on account creation date (tamper-proof)
+  // Free beta reminder
   setTimeout(() => showTrialBar(), 1500);
   setTimeout(() => document.getElementById('listings').scrollIntoView({behavior:'smooth'}), 300);
 }
@@ -2670,44 +2698,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && document.activeElement.id === 'search-input') doSearch();
 });
 
-// ── PAYMENT MODAL ──
-let selectedWallet = '';
-
-// Servify's own WhatsApp number — leave EMPTY until Servify has its own business number.
-// While empty, payments go through the contact form (it emails the admin).
-const SERVIFY_WA = '';
-function openRenewMessage(email) {
-  closeModal('payment-modal');
-  openContactModal();
-  const subj = document.getElementById('c-subject'); if (subj) subj.value = 'Payment Issue';
-  const msg = document.getElementById('c-msg');
-  if (msg && !msg.value) { msg.value = `Hi Servify, I have a question about my Servify provider listings. Please send me your DuitNow / bank details.${email ? '\nAccount email: ' + email : ''}`; msg.dispatchEvent(new Event('input')); }
-  const em = document.getElementById('c-email'); if (em && email && !em.value) em.value = email;
-}
+// ── FREE BETA DETAILS ──
 function openPaymentModal() {
-  // Free beta: no payments are taken, so just explain that.
-  document.getElementById('payment-modal').classList.add('open'); return;
-  // Auth guard: payment needs a signed-in provider so we know whose account to activate
-  getCurrentUser().then(user => {
-    if (!user) {
-      showToast('info', 'Please sign in to continue with payment.');
-      openAuthModal('signin');
-      return;
-    }
-    const link = document.getElementById('pay-wa-link');
-    if (SERVIFY_WA) {
-      const msg = `Hi Servify, I have a question about my Servify provider listings.\nAccount email: ${user.email || ''}`;
-      link.href = `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent(msg)}`; link.target = '_blank'; link.onclick = null;
-      link.textContent = '💬 Pay via WhatsApp →';
-    } else {
-      link.href = '#'; link.removeAttribute('target');
-      link.onclick = (e) => { e.preventDefault(); openRenewMessage(user.email); };
-    }
-    document.getElementById('payment-modal').classList.add('open');
-  });
+  document.getElementById('payment-modal').classList.add('open');
 }
-// index.html?contact=renew (from the dashboard) opens the contact form ready to pay
-(function () { try { if (new URLSearchParams(location.search).get('contact') === 'renew') setTimeout(() => openPaymentModal(), 700); } catch (e) {} })();
 
 // ── RATE LIMITING for contact form ──
 const _contactTimestamps = [];
@@ -2798,68 +2792,29 @@ window.addEventListener('load', () => setTimeout(highlightSavedListings, 1500));
 })();
 
 
-// ── TRIAL REMINDER SYSTEM ──
-// Uses the user's actual Supabase account creation date instead of localStorage
-// to prevent trial reset abuse.
-const TRIAL_DAYS_TOTAL = 30;
-
+// ── FREE BETA REMINDER ──
 async function getTrialState() {
   const { data: { user } } = await db.auth.getUser();
   if (!user) return null;
-  // The free trial starts when the provider's first listing goes live (profiles.first_live_at).
-  const { data: p } = await db.from('profiles').select('role, subscription_status, trial_started_at, first_live_at').eq('id', user.id).maybeSingle();
-  if (!p || p.role !== 'provider') return { role: p && p.role };
-  if (p.subscription_status === 'active') return null; // paid: no trial bar
-  if (p.subscription_status === 'expired') return { role: 'provider', expired: true, daysLeft: -99 };
-  if (!p.first_live_at || !p.trial_started_at) return null; // trial not started yet
-  const daysLeft = Math.ceil((new Date(p.trial_started_at).getTime() + TRIAL_DAYS_TOTAL * 864e5 - Date.now()) / 864e5);
-  return { daysLeft, expired: daysLeft <= 0, role: 'provider' };
+  const { data: p, error } = await db.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (error || !p || p.role !== 'provider') return null;
+  return { role: 'provider' };
 }
-
-function startTrial() {
-  // No-op: trial is now tracked via user.created_at in Supabase auth
-}
-
-function dismissTrialBar() {
-  document.getElementById('trial-warning-bar').classList.remove('show');
-  setTimeout(showTrialBar, 5 * 60 * 1000);
-}
-
+function dismissTrialBar() { document.getElementById('trial-warning-bar').classList.remove('show'); }
 async function showTrialBar() {
-  const state = await getTrialState();
-  if (!state || state.role !== 'provider') return; // Only show to providers
+  if (!(await getTrialState())) return;
   const bar = document.getElementById('trial-warning-bar');
-  const msg = document.getElementById('trial-warning-msg');
-  if (state.expired && state.daysLeft > -3 && state.daysLeft <= 0) {
-    const g = 3 + state.daysLeft;
-    msg.innerHTML = `⏳ <strong>The free beta has ended.</strong> Your listings stay up for ${g} more day${g === 1 ? '' : 's'}. Check your email or dashboard for what happens next.`;
-  } else if (state.expired) {
-    msg.innerHTML = `⚠️ <strong>Your listings are paused.</strong> Contact us and we'll help you get them live again.`;
-    document.getElementById('trial-dismiss-btn').style.display = 'none';
-  } else if (state.daysLeft <= 7) {
-    msg.innerHTML = `⏳ <strong>${state.daysLeft} day${state.daysLeft === 1 ? '' : 's'} left in the free beta.</strong> We've emailed you what happens next.`;
-  } else {
-    msg.innerHTML = `🎉 Servify is in <strong>free beta</strong>. Your listings stay live for free for <strong>${state.daysLeft} more days</strong>.`;
-  }
+  document.getElementById('trial-warning-msg').innerHTML = '🎉 Servify is free during the beta, until at least <strong>31 May 2027</strong>. No payment is due.';
   bar.classList.add('show');
 }
-
-// Show bar on load if user is a provider in trial
-window.addEventListener('load', async () => {
-  const state = await getTrialState();
-  if (state && state.role === 'provider') {
-    setTimeout(showTrialBar, 2000);
-    setInterval(showTrialBar, 10 * 60 * 1000);
-  }
-});
-</script>
+window.addEventListener('load', async () => { if (await getTrialState()) setTimeout(showTrialBar, 2000); });</script>
 
 <!-- TRIAL WARNING BAR -->
 <div class="trial-warning-bar" id="trial-warning-bar">
   <p id="trial-warning-msg"></p>
   <div class="twb-actions">
-    <button class="btn btn-accent" style="white-space:nowrap;padding:9px 18px;font-size:0.85rem" onclick="openPaymentModal('online-banking');dismissTrialBar()">Subscribe Now →</button>
-    <button class="btn btn-ghost" id="trial-dismiss-btn" style="white-space:nowrap;padding:9px 18px;font-size:0.85rem" onclick="dismissTrialBar()">Remind Me Later</button>
+    <button class="btn btn-accent" style="white-space:nowrap;padding:9px 18px;font-size:0.85rem" onclick="openPaymentModal();dismissTrialBar()">Free beta details</button>
+    <button class="btn btn-ghost" id="trial-dismiss-btn" style="white-space:nowrap;padding:9px 18px;font-size:0.85rem" onclick="dismissTrialBar()">Dismiss</button>
   </div>
 </div>
 
@@ -2890,13 +2845,6 @@ document.addEventListener('keydown', (e) => {
 });
 </script>
 <script>
-// Referral links: servifymy.com/?ref=CODE — remember the code for signup (30 days)
-(function () {
-  try {
-    const ref = new URLSearchParams(location.search).get('ref');
-    if (ref && /^[A-Za-z0-9]{6,12}$/.test(ref)) localStorage.setItem('servify_ref', ref.toUpperCase());
-  } catch (e) {}
-})();
 // Log WhatsApp / call clicks by signed-in customers so they can leave a verified review later
 document.addEventListener('click', async (e) => {
   const a = e.target.closest && e.target.closest('a[data-listing-id]');

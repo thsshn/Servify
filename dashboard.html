@@ -544,8 +544,6 @@ SessionGuard.init();
 
       <!-- IC verification banner (provider only) -->
       <div id="kyc-banner-wrap" style="display:none;margin-bottom:16px"></div>
-      <!-- Referral card (provider only) -->
-      <div id="referral-wrap" style="display:none;margin-bottom:16px"></div>
 
       <!-- Trial banner (provider only) -->
       <div id="trial-banner-wrap" style="display:none"></div>
@@ -797,7 +795,11 @@ SessionGuard.init();
         </div>
         <div class="form-group">
           <label for="new-desc">Description</label>
-          <textarea class="form-control" id="new-desc" rows="4" placeholder="Describe your service, experience, and what makes you stand out..."></textarea>
+          <textarea class="form-control" id="new-desc" rows="5" placeholder="Full price and extra charges:
+Payment method:
+Cancellation terms:
+Estimated service time:
+Required safety/health certificate (or N/A):"></textarea>
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -821,8 +823,8 @@ SessionGuard.init();
     <!-- ══════════ SUBSCRIPTION (Provider) ══════════ -->
     <div class="page" id="page-subscription">
       <div class="page-header">
-        <div class="page-title">My plan</div>
-        <div class="page-sub">Manage your Servify Pro plan</div>
+        <div class="page-title">Free beta</div>
+        <div class="page-sub">Servify fees and beta details</div>
       </div>
       <div id="subscription-content"></div>
     </div>
@@ -1018,7 +1020,7 @@ SessionGuard.init();
             <div style="display:flex;flex-direction:column;gap:12px;font-size:0.875rem">
               <details><summary style="font-weight:600;cursor:pointer">A provider didn't show up or scammed me</summary><p style="color:var(--muted);margin-top:6px">Send us a request with "A problem with a provider" and use the Report button on their listing. We check every report, and listings with several reports are paused while we review. If you lost money, make a police report and keep your WhatsApp chat and payment receipt.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I avoid scams?</summary><p style="color:var(--muted);margin-top:6px">Don't pay a full deposit before the job starts, pay to a business or named account, and check the account number on PDRM's <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener" style="color:var(--accent)">Semak Mule</a> first. Servify staff will never ask for your password or OTP.</p></details>
-              <details><summary style="font-weight:600;cursor:pointer">What does "Verified" mean?</summary><p style="color:var(--muted);margin-top:6px">Individuals sent us their MyKad and a selfie. "SSM registered" businesses sent their SSM details and the registering person's MyKad. We don't check professional licences or insurance, so ask the provider for those.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">What does "Verified" mean?</summary><p style="color:var(--muted);margin-top:6px">Individuals sent us their MyKad and a selfie. Businesses with the “SSM documents checked” badge submitted SSM documents and the registering person’s MyKad; Servify does not perform a live registry or licence check. We don't check professional licences or insurance, so ask the provider for those.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I get my listing approved?</summary><p style="color:var(--muted);margin-top:6px">Verify your identity, then submit your listing. We usually review within 1 working day.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">Do I have to pay anything?</summary><p style="color:var(--muted);margin-top:6px">Servify is in free beta until at least 31 May 2027, so there's nothing to pay. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I delete my account or get my data?</summary><p style="color:var(--muted);margin-top:6px">Go to Settings. You can download your data or delete your account there.</p></details>
@@ -1246,25 +1248,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
 });
 
-// Invite-a-provider referral: 1 free month for each referred provider who passes IC verification
-async function loadReferralCard(uid) {
-  return; // Free beta: referral rewards are withdrawn.
-  const wrap = document.getElementById('referral-wrap'); if (!wrap) return;
-  const { data: p } = await db.from('profiles').select('referral_code, referral_credits').eq('id', uid).maybeSingle();
-  if (!p || !p.referral_code) return;
-  const link = `https://servifymy.com/?ref=${encodeURIComponent(p.referral_code)}`;
-  const msg = encodeURIComponent(`I list my services on Servify — it's free for 30 days. Sign up here: ${link}`);
-  const credits = p.referral_credits || 0;
-  wrap.innerHTML = `<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-    <div style="flex:1;min-width:240px"><strong>🎁 Invite a provider, get 1 month free</strong>
-      <div style="font-size:0.86rem;color:var(--muted);margin-top:2px">For every provider who joins with your link and passes MyKad verification, you get a free month. ${credits ? `<strong style="color:#1a7a48">You've earned ${credits} free month${credits > 1 ? 's' : ''}</strong> — message us to use ${credits > 1 ? 'them' : 'it'}.` : ''}</div>
-      <div style="font-size:0.82rem;margin-top:6px;word-break:break-all"><code id="ref-link"></code></div></div>
-    <button class="btn btn-ghost btn-sm" id="ref-copy">Copy link</button>
-    <a class="btn btn-accent btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${msg}">Share on WhatsApp</a></div>`;
-  document.getElementById('ref-link').textContent = link;
-  document.getElementById('ref-copy').onclick = async () => { try { await navigator.clipboard.writeText(link); showToast('success', 'Link copied!'); } catch (e) { showToast('error', 'Copy failed — select the link and copy it'); } };
-  wrap.style.display = 'block';
-}
+// Referral rewards are withdrawn during the free beta.
+
 
 // IC (MyKad) verification status: listings can't go live until this is approved
 // Servify-styled "verify your identity" prompt (replaces the browser confirm() pop-up)
@@ -1282,7 +1267,7 @@ function showVerifyPrompt() {
     + '<li>Photo of your MyKad (front and back)</li><li>A selfie holding your MyKad</li><li>Registered business: your SSM number and certificate instead of the selfie</li></ul>'
     + '<a href="verify-identity.html" id="sv-vp-go" style="display:flex;align-items:center;justify-content:center;height:48px;border-radius:12px;background:#e8521a;color:#fff;font-weight:700;text-decoration:none">Verify now</a>'
     + '<button type="button" id="sv-vp-later" style="margin-top:10px;width:100%;height:44px;border-radius:12px;border:1.5px solid #ebe4db;background:#fff;font-weight:600;cursor:pointer;color:#3d3328">Later</button>'
-    + '<p style="font-size:.75rem;color:#9a8d7f;margin:12px 0 0">Your photos are stored privately and deleted 30 days after we decide.</p></div>';
+    + '<p style="font-size:.75rem;color:#9a8d7f;margin:12px 0 0">Your identity documents are used for provider verification. See our Privacy Notice for how to request access or deletion.</p></div>';
   document.body.appendChild(w);
   const close = () => w.remove();
   w.querySelector('#sv-vp-later').onclick = close;
@@ -1388,7 +1373,7 @@ async function initDashboard(user) {
   } else if (role === 'provider') {
     setupProviderUI(user, fullName, joinedDate);
     loadKycBanner(user.id).catch(e => console.warn('[loadKycBanner]', e));
-    loadReferralCard(user.id).catch(e => console.warn('[loadReferralCard]', e));
+    
   } else {
     setupSeekerUI(user);
   }
@@ -1702,54 +1687,23 @@ async function resumeMyListing(id) {
 }
 
 // ════════════════════════════════════
-// PLAN & BILLING (2026-12-02) — the server decides the plan state (billing function + profiles row);
-// nothing here can be changed from the browser.
+// FREE BETA STATUS
 // ════════════════════════════════════
-const SERVIFY_WA = ''; // TODO: set Servify's WhatsApp Business number (e.g. '60xxxxxxxxx') when it exists
-let _billing = null;
+let _billing = { status: 'beta', online_available: false };
 function fmtMY(iso) { return new Date(iso).toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' }); }
 
 async function fetchBilling() {
-  // perks (founding price lock, saved free months) live on the profile row
-  let perks = {};
-  try {
-    const { data: x } = await db.from('profiles').select('price_lock_rm, referral_credits').eq('id', currentUser.id).maybeSingle();
-    if (x) perks = { price_lock_rm: x.price_lock_rm, referral_credits: x.referral_credits || 0 };
-  } catch (e) { /* perks are optional */ }
-  try {
-    const r = await db.functions.invoke('billing', { body: { action: 'status' } });
-    if (r && r.data && !r.error && r.data.status) return { ...r.data, ...perks };
-  } catch (e) { console.warn('[billing] status', e?.message); }
-  const { data: p } = await db.from('profiles')
-    .select('subscription_status, trial_started_at, first_live_at, current_period_end, auto_renew, gateway_subscription_id, price_lock_rm, referral_credits')
-    .eq('id', currentUser.id).single();
-  if (!p) return null;
-  return {
-    status: p.subscription_status,
-    trial_not_started: (p.subscription_status === 'trial' || p.subscription_status === 'pending_payment') && !p.first_live_at,
-    trial_end: p.trial_started_at && p.first_live_at ? new Date(new Date(p.trial_started_at).getTime() + 30 * 864e5).toISOString() : null,
-    current_period_end: p.current_period_end, auto_renew: p.auto_renew !== false,
-    has_card: !!p.gateway_subscription_id, online_available: false, price: 'Free during beta',
-    price_lock_rm: p.price_lock_rm, referral_credits: p.referral_credits, ...perks,
-  };
+  // No provider subscription or payment is offered during the free beta.
+  return { status: 'beta', online_available: false };
 }
 
-function planState(b) {
-  const now = Date.now();
-  const trialLeft = b.trial_end ? Math.ceil((new Date(b.trial_end) - now) / 864e5) : 0;
-  if (b.status === 'active' && b.current_period_end && new Date(b.current_period_end) > now)
-    return { kind: 'active', until: b.current_period_end, daysLeft: Math.ceil((new Date(b.current_period_end) - now) / 864e5) };
-  if (b.status === 'past_due') return { kind: 'past_due', until: b.current_period_end };
-  if (b.trial_not_started) return { kind: 'not_started' };
-  if ((b.status === 'trial' || b.status === 'pending_payment') && trialLeft > 0) return { kind: 'trial', daysLeft: trialLeft, until: b.trial_end };
-  return { kind: 'ended' };
-}
+function planState() { return { kind: 'beta' }; }
 
 async function setupTrialBanner() {
   const wrap = document.getElementById('trial-banner-wrap');
+  if (!wrap) return;
   if (isAdmin(currentUser) || currentUserRole !== 'provider') { wrap.style.display = 'none'; return; }
   _billing = await fetchBilling();
-  if (!_billing) return;
   renderTrialBanner();
   renderBillingPage();
   if (location.hash === '#billing') goTo('subscription');
@@ -1757,122 +1711,37 @@ async function setupTrialBanner() {
 
 function renderTrialBanner() {
   const wrap = document.getElementById('trial-banner-wrap');
-  const b = _billing, s = planState(b);
-  const autoOn = b.has_card && b.auto_renew;
-  const go = `<button class="btn btn-accent" onclick="goTo('subscription')">`;
-  let html = '';
-  if (s.kind === 'not_started') {
-    html = `<div class="trial-card"><div class="trial-icon">🎉</div><div style="flex:1">
-      <div class="trial-title">Servify is in free beta</div>
-      <div class="trial-sub">Your listings will be free until at least 31 May 2027. No card, no payment.</div></div></div>`;
-  } else if (s.kind === 'ended') {
-    html = `<div class="trial-card expired"><div class="trial-icon">⚠️</div><div style="flex:1">
-      <div class="trial-title">Your listings are paused</div>
-      <div class="trial-sub">Customers can't see your listings right now. Contact us and we'll help you get them live again.</div>
-      ${go}See details →</button></div></div>`;
-  } else if (s.kind === 'past_due') {
-    html = `<div class="trial-card expired"><div class="trial-icon">💳</div><div style="flex:1">
-      <div class="trial-title">Your last payment didn't go through</div>
-      <div class="trial-sub">Update your card within 3 days to keep your listings live.</div>
-      ${go}Fix payment →</button></div></div>`;
-  } else if (s.kind === 'trial') {
-    const pct = Math.max(0, Math.min(100, (s.daysLeft / 30) * 100));
-    const warn = false;
-    html = `<div class="trial-card ${warn ? 'warning' : ''}"><div class="trial-icon">${warn ? '⏳' : '🎉'}</div><div style="flex:1">
-      <div class="trial-title">Free beta: your listings are free until ${fmtMY(s.until)}</div>
-      <div class="trial-sub">No payment needed. We'll email you before any pricing starts.</div>
-      <div class="trial-bar-wrap"><div class="trial-bar" style="width:${pct}%${warn ? ';background:var(--warning)' : ''}"></div></div>
-      ${warn ? `${go}Keep my listings live →</button>` : ''}</div></div>`;
-  } else if (s.kind === 'active' && !autoOn && s.daysLeft <= 7) {
-    html = `<div class="trial-card warning"><div class="trial-icon">⏳</div><div style="flex:1">
-      <div class="trial-title">Your plan ends on ${fmtMY(s.until)}</div>
-      <div class="trial-sub">Renew before then so your listings stay live.</div>
-      ${go}Renew →</button></div></div>`;
-  }
-  wrap.innerHTML = html;
-  wrap.style.display = html ? '' : 'none';
+  if (!wrap || isAdmin(currentUser) || currentUserRole !== 'provider') return;
+  wrap.innerHTML = `<div class="trial-card"><div class="trial-icon">🎉</div><div style="flex:1">
+    <div class="trial-title">Servify is free during the beta</div>
+    <div class="trial-sub">No Servify payment is due until at least 31 May 2027.</div></div></div>`;
+  wrap.style.display = '';
 }
 
 function renderBillingPage() {
-  const b = _billing, s = planState(b);
-  const autoOn = b.has_card && b.auto_renew;
-  const pill = {
-    trial: ['#f0fdf4', '#bbf7d0', 'var(--success)', '✅ Free beta'],
-    not_started: ['#f0fdf4', '#bbf7d0', 'var(--success)', '🎉 Free beta'],
-    active: ['#f0fdf4', '#bbf7d0', 'var(--success)', '✅ Active'],
-    past_due: ['#fffbeb', '#fde68a', 'var(--warning)', '⚠️ Payment failed'],
-    ended: ['#fef2f2', '#fecaca', 'var(--danger)', '⏸ Paused, not renewed'],
-  }[s.kind];
-  const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.875rem"><span style="color:var(--muted)">${k}</span><span style="font-weight:600;text-align:right">${v}</span></div>`;
-  const dateLabel = s.kind === 'trial' ? 'Free until' : s.kind === 'not_started' ? 'Free until' : s.kind === 'ended' ? 'Status' : autoOn ? 'Next charge' : 'Paid until';
-  const dateVal = s.kind === 'not_started' ? '31 May 2027' : s.kind === 'ended' ? 'Listings hidden' : s.until ? fmtMY(s.until) : '—';
-  const wa = !SERVIFY_WA ? 'index.html?contact=renew' : `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I have a question about my Servify plan (' + (currentUser?.email || '') + ').')}`;
-
-  let actions = '';
-  if (s.kind === 'not_started') {
-    actions = `<p style="font-size:0.85rem;color:var(--muted);line-height:1.5">Nothing to pay. Servify is free during the beta.</p>`;
-  } else if (b.online_available) {
-    if (!b.has_card) {
-      const firstCharge = (s.kind === 'trial' || s.kind === 'active') && s.until ? fmtMY(s.until) : 'today';
-      actions = `<button id="billing-start-btn" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;font-weight:700" onclick="billingAction('start')">💳 Set up auto-renew →</button>
-        <p style="font-size:0.8rem;color:var(--muted);margin-top:10px;line-height:1.5">Your card is charged ${sanitize(b.price)} starting <strong>${firstCharge}</strong>, then every month <strong>until you turn auto-renew off</strong>. Turn it off here any time; your listings stay live until the end of the month you've paid for.</p>`;
-    } else {
-      actions = `${autoOn
-          ? `<button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="billingAction('cancel')">Turn off auto-renew</button>`
-          : `<button class="btn btn-accent" style="width:100%;justify-content:center" onclick="billingAction('resume')">Turn auto-renew back on</button>`}
-        <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:10px" onclick="billingAction('manage')">Manage card &amp; invoices</button>`;
-    }
-  } else {
-    actions = `<div style="background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:14px;font-size:0.82rem;color:var(--muted);line-height:1.5">
-        <strong style="color:var(--ink)">Nothing to pay.</strong> Servify is free during the beta. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</div>`;
-  }
-
-  document.getElementById('subscription-content').innerHTML = `
+  const target = document.getElementById('subscription-content');
+  if (!target) return;
+  target.innerHTML = `
     <div class="grid2">
       <div class="card" id="billing">
         <div class="card-title" style="margin-bottom:16px">Your plan</div>
-        <div style="background:${pill[0]};border:1.5px solid ${pill[1]};border-radius:12px;padding:12px 16px;margin-bottom:8px;font-weight:700;color:${pill[2]}">${pill[3]}</div>
-        ${row('Plan', 'Servify Provider · Free during beta (until at least 31 May 2027)')}
-        ${row(dateLabel, dateVal)}
-        ${b.online_available ? row('Auto-renew', autoOn ? '<span style="color:var(--success)">On</span>' : 'Off') : ''}
-        <div style="margin-top:18px">${actions}</div>
+        <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:12px 16px;margin-bottom:8px;font-weight:700;color:var(--success)">🎉 Free beta</div>
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.875rem"><span style="color:var(--muted)">Servify fees</span><span style="font-weight:600">None until at least 31 May 2027</span></div>
+        <div style="margin-top:18px;background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:14px;font-size:0.82rem;color:var(--muted);line-height:1.5"><strong style="color:var(--ink)">No payment is due to Servify.</strong> Providers and customers arrange service payments directly. Before any future Servify fee starts, providers will receive at least 30 days’ notice and must actively opt in.</div>
       </div>
       <div class="card">
         <div class="card-title" style="margin-bottom:16px">What's included</div>
         <div style="display:flex;flex-direction:column;gap:10px;font-size:0.875rem">
-          ${['Unlimited service listings', 'Your own public profile page', 'Customer enquiries & WhatsApp contact', 'Verified badge after your ID check', 'Views & enquiry stats in your dashboard', '0% commission on your jobs'].map(f => `<div style="display:flex;align-items:center;gap:8px"><span style="color:var(--success)">✓</span>${f}</div>`).join('')}
+          ${['Up to 30 service listings', 'Your own public profile page', 'Customer enquiries & WhatsApp contact', 'Verified badge after your ID check', 'Views & enquiry stats in your dashboard', '0% commission on your jobs'].map(f => `<div style="display:flex;align-items:center;gap:8px"><span style="color:var(--success)">✓</span>${f}</div>`).join('')}
         </div>
-        <p style="font-size:0.78rem;color:var(--muted);margin-top:18px;line-height:1.5">Free during the beta. See our <a href="terms.html" target="_blank">Terms</a>.</p>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:18px;line-height:1.5">Free during the beta. See our <a href="terms.html" target="_blank" rel="noopener">Terms</a>.</p>
       </div>
     </div>`;
 }
 
-async function billingAction(action) {
-  if (action === 'cancel') {
-    const until = _billing?.current_period_end || _billing?.trial_end;
-    const ok = await _customConfirm({
-      title: 'Turn off auto-renew?',
-      body: `You won't be charged again. Your listings stay live until ${until ? fmtMY(until) : 'the end of your current month'}, then they're paused.`,
-      confirmLabel: 'Turn off', confirmClass: 'btn-danger', requireTyped: null,
-    });
-    if (!ok) return;
-  }
-  const btn = document.getElementById('billing-start-btn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Opening secure checkout…'; }
-  try {
-    const { data, error } = await db.functions.invoke('billing', { body: { action } });
-    if (error || data?.error) throw new Error(data?.error || error.message);
-    if (data?.available === false) { showToast('error', 'Online payment isn\'t switched on yet. Please pay via WhatsApp for now.'); return; }
-    if (data?.url) { window.location.href = data.url; return; }
-    showToast('success', action === 'cancel' ? 'Auto-renew is off. You won\'t be charged again.' : 'Auto-renew is back on.');
-    _billing = await fetchBilling(); renderTrialBanner(); renderBillingPage();
-  } catch (e) {
-    showToast('error', e.message || 'Something went wrong. Please try again.');
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '💳 Set up auto-renew →'; }
-  }
+async function billingAction() {
+  showToast('info', 'Servify does not take subscription payments during the free beta.');
 }
-
 // ════════════════════════════════════
 // SUBMIT NEW LISTING
 // ════════════════════════════════════
@@ -1881,6 +1750,16 @@ async function billingAction(action) {
 // leading country code (60) or trunk prefix (0), and expects what's left to
 // start with 1 and be 9–10 digits long (covers both 01X-XXXXXXX and the
 // 11-digit 011-XXXXXXXX format).
+function isListingDisclosureComplete(value) {
+  const required = ['Full price and extra charges', 'Payment method', 'Cancellation terms', 'Estimated service time', 'Required safety/health certificate (or N/A)'];
+  const lines = String(value || '').split(/\r?\n/).map((x) => x.trim().toLowerCase());
+  return required.every((label) => {
+    const prefix = label.toLowerCase() + ':';
+    const line = lines.find((x) => x.startsWith(prefix));
+    return !!(line && line.slice(prefix.length).trim());
+  });
+}
+
 function isValidMYPhone(raw) {
   let digits = (raw || '').replace(/\D/g, '');
   if (digits.startsWith('60')) digits = digits.slice(2);
@@ -1894,6 +1773,7 @@ function clearPhoneError() {
 }
 
 async function submitNewListing() {
+  if (!isListingDisclosureComplete(document.getElementById('new-desc').value)) { showToast('error', 'Complete all five required service details in the description.'); return; }
   const title = document.getElementById('new-title').value.trim();
   const cat = document.getElementById('new-cat').value;
   const price = document.getElementById('new-price').value;
@@ -2381,233 +2261,36 @@ async function updateEnquiryStatus(id, status) {
 
 
 // ════════════════════════════════════
-// TOYYIBPAY PAYMENT
+// Legacy payment return safety guard
 // ════════════════════════════════════
 async function startPayment() {
-  const btn = document.getElementById('subscribe-btn');
-  if (btn) { btn.textContent = 'Creating payment…'; btn.disabled = true; }
-
-  try {
-    const { data: { session } } = await db.auth.getSession();
-    if (!session) { showToast('error', 'Please sign in first.'); return; }
-
-    const res = await db.functions.invoke('create-payment', {
-      body: {
-        userId:    session.user.id,
-        userEmail: session.user.email,
-        userName:  session.user.user_metadata?.full_name || session.user.email,
-      }
-    });
-
-    if (res.error || !res.data?.payment_url) {
-      showToast('error', 'Could not create payment. Please try WhatsApp instead.');
-      if (btn) { btn.textContent = '💳 Online payment →'; btn.disabled = false; }
-      return;
-    }
-
-    // Redirect to ToyyibPay payment page
-    window.location.href = res.data.payment_url;
-
-  } catch (err) {
-    showToast('error', 'Payment error: ' + (err.message || 'Please try again.'));
-    if (btn) { btn.textContent = '💳 Online payment →'; btn.disabled = false; }
-  }
+  showToast('info', 'Servify does not take subscription payments during the free beta.');
 }
 
-// Check if returning from successful payment.
-// This used to just show a toast and hope the ToyyibPay webhook had already
-// activated the account in the background — with no way to tell if it
-// actually had. It now actively re-confirms the payment itself (via the
-// confirm-payment function, which independently checks with ToyyibPay)
-// so a missed/delayed webhook doesn't leave the user looking "unpaid".
 async function checkPaymentReturn() {
   const params = new URLSearchParams(window.location.search);
-  const bill = params.get('billing');
-  if (bill) {
-    window.history.replaceState({}, '', '/dashboard.html#billing');
-    if (bill === 'success') showToast('success', '🎉 Auto-renew is set up. It can take a minute to show here.');
-    else showToast('error', 'Checkout was cancelled. Nothing was charged.');
-    setTimeout(async () => { if (currentUserRole === 'provider') { _billing = await fetchBilling(); if (_billing) { renderTrialBanner(); renderBillingPage(); } } goTo('subscription'); }, 4000);
-    return;
-  }
-  if (params.get('payment') !== 'success') return;
-
-  // Clean URL
+  if (!params.has('billing') && !params.has('payment')) return;
   window.history.replaceState({}, '', '/dashboard.html');
-  showToast('success', '✅ Payment received — confirming with ToyyibPay…');
-
-  let status = null;
-  try {
-    const res = await db.functions.invoke('confirm-payment');
-    status = res?.data?.status;
-  } catch (e) {
-    console.warn('[checkPaymentReturn] confirm-payment call failed:', e?.message);
-  }
-
-  if (status === 'activated' || status === 'already_active') {
-    showToast('success', '🎉 Your Pro subscription is active — your listing is live!');
-  } else if (status === 'not_yet_confirmed') {
-    showToast('error', "ToyyibPay hasn't confirmed this payment yet. If you were charged, it'll activate automatically within a few minutes — email servify.my@gmail.com if it doesn't.");
-  } else {
-    // Fallback wording for any unexpected response — matches the old message
-    // so nothing looks broken even if confirm-payment itself is unreachable.
-    showToast('success', 'Payment received! Your listing will be activated shortly.');
-  }
-
-  setTimeout(() => window.location.reload(), 2500);
+  showToast('info', 'No Servify payment was processed. The free beta is active until at least 31 May 2027.');
 }
 
 // ════════════════════════════════════
-// TRIAL TRACKER
+// FREE BETA PROVIDER STATUS
 // ════════════════════════════════════
 async function loadTrialTracker() {
   _trialsLoaded = true;
   const container = document.getElementById('trial-tracker-content');
   if (!container) return;
-  container.innerHTML = '<div style="color:var(--muted);font-size:0.875rem">Loading trial data…</div>';
-
-  const { data: profiles, error } = await db
-    .from('profiles')
-    .select('id, full_name, phone, trial_started_at, subscription_status, role')
-    .eq('role', 'provider')
-    .order('trial_started_at', { ascending: true });
-
-  if (error || !profiles) {
-    container.innerHTML = '<div style="color:var(--muted)">Could not load trial data.</div>';
-    return;
-  }
-
-  const now = new Date();
-  const TRIAL_DAYS = 30;
-
-  // PERF FIX: this used to run one listings query per provider via
-  // Promise.all — fine with a handful of demo rows, but N+1 queries that
-  // scale with your provider count. One bulk query + a client-side map
-  // does the same job.
-  const providerIds = profiles.map(p => p.id);
-  const { data: theirListings } = providerIds.length
-    ? await db.from('listings').select('user_id, status, title').in('user_id', providerIds)
-    : { data: [] };
-  const listingByUser = {};
-  (theirListings || []).forEach(l => { if (!listingByUser[l.user_id]) listingByUser[l.user_id] = l; });
-
-  const rows = profiles.map(p => {
-    const started = p.trial_started_at ? new Date(p.trial_started_at) : new Date();
-    const daysUsed = Math.floor((now - started) / (1000 * 60 * 60 * 24));
-    const daysLeft = TRIAL_DAYS - daysUsed;
-    const status = p.subscription_status || 'trial';
-    // Show paused warning in listings tab
-    if (status === 'expired') {
-      const listingsWarn = document.getElementById('listings-paused-warn');
-      if (listingsWarn) listingsWarn.style.display = '';
-    }
-    const listing = listingByUser[p.id] || null;
-    return { ...p, daysLeft, started, status, listing };
-  });
-
-  rows.sort((a, b) => a.daysLeft - b.daysLeft);
-
-  const urgent = rows.filter(r => r.daysLeft <= 7 && r.status !== 'active').length;
+  container.innerHTML = '<div class="card"><div class="empty-state"><div class="empty-title">Servify is in a free beta until at least 31 May 2027.</div><p style="color:var(--muted);margin-top:8px">No provider trials, subscriptions, payment records or recurring revenue are tracked here.</p></div></div>';
   const badge = document.getElementById('trials-badge');
-  if (badge) { badge.style.display = urgent > 0 ? 'inline' : 'none'; badge.textContent = urgent; }
-
-  if (!rows.length) {
-    container.innerHTML = '<div class="card"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">No providers yet</div></div></div>';
-    return;
-  }
-
-  function statusBadge(r) {
-    if (r.status === 'active') return '<span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:600">✓ Paid</span>';
-    if (r.daysLeft < 0) return '<span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:600">⚠ Expired</span>';
-    if (r.daysLeft <= 3) return '<span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:600">🔴 ' + r.daysLeft + 'd left</span>';
-    if (r.daysLeft <= 7) return '<span style="background:#fef9c3;color:#854d0e;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:600">🟡 ' + r.daysLeft + 'd left</span>';
-    return '<span style="background:#f0fdf4;color:#166534;padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:600">🟢 ' + r.daysLeft + 'd left</span>';
-  }
-
-  function actionBtns(r) {
-    const waMsg = encodeURIComponent('Hi ' + (r.full_name || 'there') + ', thanks for listing on Servify! We are free during our beta until 31 May 2027. Reply here if you need any help.');
-    // WhatsApp the provider directly (Malaysian numbers: 01x... -> 601x...)
-    let waNum = String(r.phone || '').replace(/\D/g, '');
-    if (waNum.startsWith('0')) waNum = '6' + waNum;
-    let btns = waNum.length >= 10
-      ? '<a href="https://wa.me/' + waNum + '?text=' + waMsg + '" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="text-decoration:none;font-size:0.75rem">💬 Remind</a>'
-      : '';
-    if (r.status !== 'active') {
-      btns += '<button class="btn btn-accent btn-sm" style="font-size:0.75rem" onclick="markSubscribed(\'' + r.id + '\')">✓ Mark Paid</button>';
-    } else {
-      btns += '<button class="btn btn-ghost btn-sm" style="font-size:0.75rem" onclick="markTrialOnly(\'' + r.id + '\')">↩ Revert</button>';
-    }
-    if (r.listing && r.listing.status === 'active') {
-      btns += '<button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:none;font-size:0.75rem;padding:4px 10px;border-radius:6px;cursor:pointer" onclick="freezeProvider(\'' + r.id + '\')">🔒 Freeze</button>';
-    } else {
-      btns += '<button class="btn btn-ghost btn-sm" style="font-size:0.75rem" onclick="unfreezeProvider(\'' + r.id + '\')">🔓 Unfreeze</button>';
-    }
-    return btns;
-  }
-
-  const expired = rows.filter(r => r.daysLeft < 0 && r.status !== 'active').length;
-  const endingSoon = rows.filter(r => r.daysLeft >= 0 && r.daysLeft <= 7 && r.status !== 'active').length;
-  const paid = rows.filter(r => r.status === 'active').length;
-  const MONTHLY_PRICE_RM = 30;
-  const mrr = paid * MONTHLY_PRICE_RM;
-
-  let html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px">';
-  html += '<div style="background:#fee2e2;border-radius:12px;padding:16px;text-align:center"><div style="font-size:1.5rem;font-weight:700;color:#991b1b">' + expired + '</div><div style="font-size:0.75rem;color:#991b1b;margin-top:2px">Expired</div></div>';
-  html += '<div style="background:#fef9c3;border-radius:12px;padding:16px;text-align:center"><div style="font-size:1.5rem;font-weight:700;color:#854d0e">' + endingSoon + '</div><div style="font-size:0.75rem;color:#854d0e;margin-top:2px">Ending soon</div></div>';
-  html += '<div style="background:#f0fdf4;border-radius:12px;padding:16px;text-align:center"><div style="font-size:1.5rem;font-weight:700;color:#166534">' + paid + '</div><div style="font-size:0.75rem;color:#166534;margin-top:2px">Paid</div></div>';
-  html += '<div style="background:var(--cream);border-radius:12px;padding:16px;text-align:center"><div style="font-size:1.5rem;font-weight:700">' + rows.length + '</div><div style="font-size:0.75rem;color:var(--muted);margin-top:2px">Total</div></div>';
-  html += '<div style="background:#fff4ee;border-radius:12px;padding:16px;text-align:center" title="' + paid + ' paying provider(s) × RM' + MONTHLY_PRICE_RM + '/month"><div style="font-size:1.5rem;font-weight:700;color:var(--accent)">RM' + mrr.toLocaleString() + '</div><div style="font-size:0.75rem;color:var(--accent);margin-top:2px">Est. MRR</div></div>';
-  html += '</div>';
-
-  html += '<div class="card" style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:0.85rem">';
-  html += '<thead><tr style="border-bottom:2px solid var(--border);text-align:left">';
-  html += '<th style="padding:10px 12px;color:var(--muted);font-weight:500">Provider</th>';
-  html += '<th style="padding:10px 12px;color:var(--muted);font-weight:500">Listing</th>';
-  html += '<th style="padding:10px 12px;color:var(--muted);font-weight:500">Trial Started</th>';
-  html += '<th style="padding:10px 12px;color:var(--muted);font-weight:500">Status</th>';
-  html += '<th style="padding:10px 12px;color:var(--muted);font-weight:500">Actions</th>';
-  html += '</tr></thead><tbody>';
-
-  rows.forEach(r => {
-    html += '<tr style="border-bottom:1px solid var(--border)">';
-    html += '<td style="padding:12px">' + sanitize(r.full_name || 'Unknown') + '</td>';
-    html += '<td style="padding:12px;color:var(--muted);font-size:0.8rem">' + (r.listing ? sanitize(r.listing.title) : '—') + '</td>';
-    html += '<td style="padding:12px;color:var(--muted);font-size:0.8rem">' + r.started.toLocaleDateString('en-MY', {day:'numeric',month:'short',year:'numeric'}) + '</td>';
-    html += '<td style="padding:12px">' + statusBadge(r) + '</td>';
-    html += '<td style="padding:12px"><div style="display:flex;gap:6px;flex-wrap:wrap">' + actionBtns(r) + '</div></td>';
-    html += '</tr>';
-  });
-
-  html += '</tbody></table></div>';
-  container.innerHTML = html;
+  if (badge) badge.style.display = 'none';
 }
 
-async function markSubscribed(userId) {
-  const r1 = await db.from('profiles').update({ subscription_status: 'active' }).eq('id', userId);
-  // FIX: previously updated every listing this user owns to 'active' with no
-  // status filter — that would silently un-reject a listing a moderator had
-  // explicitly declined, or auto-publish one that was never reviewed at all.
-  // Paying only ever needs to resume a listing that trial-expiry froze
-  // (status 'suspended'); anything pending/rejected still needs real review.
-  const r2 = await db.from('listings').update({ status: 'active' }).eq('user_id', userId).eq('status', 'suspended');
-  if (r1.error || r2.error) {
-    showToast('error', 'Could not update — please try again.');
-    console.error('[markSubscribed]', r1.error || r2.error);
-    return;
-  }
-  showToast('success', '✅ Marked as paid — listing activated.');
-  loadTrialTracker();
+async function markSubscribed() {
+  showToast('info', 'Subscription status cannot be changed during the free beta.');
 }
-
-async function markTrialOnly(userId) {
-  const { error } = await db.from('profiles').update({ subscription_status: 'trial' }).eq('id', userId);
-  if (error) {
-    showToast('error', 'Could not update — please try again.');
-    console.error('[markTrialOnly]', error);
-    return;
-  }
-  showToast('success', 'Reverted to trial status.');
-  loadTrialTracker();
+async function markTrialOnly() {
+  showToast('info', 'There are no provider trials during the free beta.');
 }
 
 async function freezeProvider(userId) {

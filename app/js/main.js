@@ -132,19 +132,12 @@ window.addEventListener('online', net); window.addEventListener('offline', net);
 /* badges */
 export async function refreshBadges() {
   if (!S.user) { S.unreadChats = 0; S.unreadNotifs = 0; return; }
+  S.unreadChats = 0;
   try {
-    const [c, n] = await Promise.all([
-      db.rpc('my_conversations'),
-      db.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null),
-    ]);
-    S.unreadChats = (c.data || []).reduce((a, x) => a + (x.unread || 0), 0);
+    const n = await db.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
     S.unreadNotifs = n.count || 0;
-    document.querySelectorAll('[data-badge=chats]').forEach((el) => { el.textContent = S.unreadChats; el.hidden = !S.unreadChats; });
     document.querySelectorAll('[data-badge=notifs]').forEach((el) => { el.textContent = S.unreadNotifs; el.hidden = !S.unreadNotifs; });
-    const tabDot = document.querySelector('.tabs a[href="#/chats"] .dot');
-    if (tabDot) { tabDot.textContent = S.unreadChats; tabDot.hidden = !S.unreadChats; }
-    else if (S.unreadChats) { const a = document.querySelector('.tabs a[href="#/chats"]'); if (a) a.insertAdjacentHTML('beforeend', `<span class="dot">${S.unreadChats}</span>`); }
-  } catch (e) {}
+  } catch (e) { S.unreadNotifs = 0; }
 }
 window.__refreshBadges = refreshBadges;
 
@@ -166,7 +159,7 @@ function startRealtime() {
 async function loadMe() {
   if (!S.user) { S.profile = null; S.provider = null; S.saved = new Set(); S.blocked = new Set(); return; }
   const [p, pr, blk, kvr] = await Promise.all([
-    db.from('profiles').select('id,role,full_name,phone,location,banned,language,saved_listings,notif_prefs,subscription_status,trial_started_at,first_live_at,current_period_end,created_at,phone_verified_at').eq('id', S.user.id).maybeSingle(),
+    db.from('profiles').select('id,role,full_name,phone,location,banned,language,saved_listings,notif_prefs,created_at,phone_verified_at').eq('id', S.user.id).maybeSingle(),
     db.from('providers').select('*').eq('id', S.user.id).maybeSingle(),
     db.from('user_blocks').select('blocked_id').then((r) => r, () => ({ data: [] })),
     db.from('provider_verifications').select('status').eq('user_id', S.user.id).order('created_at', { ascending: false }).limit(1).then((r) => r, () => ({ data: [] })),
