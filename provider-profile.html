@@ -1955,9 +1955,25 @@ function openWhatsApp() {
   window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
 }
 
+
+// Visitors: if the provider hasn't built a gallery yet, show the photos from their live listings instead
+async function loadListingPhotosForGallery() {
+  try {
+    const q = new URLSearchParams(location.search), lid = q.get('id') || q.get('listing');
+    let uid = window._providerId || null;
+    if (!uid && lid) { const { data: one } = await db.from('listings').select('user_id').eq('id', lid).maybeSingle(); uid = one && one.user_id; }
+    if (!uid) return;
+    const { data: rows } = await db.from('listings').select('id,title,photos').eq('user_id', uid).eq('status', 'active').order('created_at', { ascending: true }).limit(30);
+    const base = SUPABASE_URL + '/storage/v1/object/public/provider-media/';
+    const imgs = []; const seen = new Set();
+    (rows || []).forEach((l) => (l.photos || []).forEach((p, i) => { if (!p || seen.has(p) || imgs.length >= 24) return; seen.add(p); imgs.push({ id: 'l_' + l.id + '_' + i, url: /^https?:/.test(p) ? p : base + String(p).split('/').map(encodeURIComponent).join('/'), name: l.title || '' }); }));
+    if (imgs.length && !galleryImages.length && !isEditMode) { galleryImages = imgs; renderGallery(); }
+  } catch (e) {}
+}
 function renderGallery() {
   const grid = document.getElementById('gallery-grid');
   const addBtn = `<div class="gallery-item add-photo ${isEditMode ? '' : 'view-only'}" onclick="openModal('gallery-modal')">📷<span>Add Photo</span></div>`;
+  if (!galleryImages.length && !isEditMode && !window._galFallbackTried) { window._galFallbackTried = true; loadListingPhotosForGallery(); }
   if (!galleryImages.length) {
     grid.innerHTML = addBtn + `<div class="gallery-item" style="grid-column:span 2;font-size:1rem;color:var(--muted);flex-direction:column;gap:8px"><div>No photos yet</div><div style="font-size:0.75rem">Add photos to attract more clients</div></div>`;
   } else {

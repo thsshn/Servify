@@ -722,6 +722,7 @@ function _updateNavGuest() {
     .cta-title { font-size:1.5rem; }
   }
 :focus-visible{outline:3px solid #c2410c !important;outline-offset:2px}
+.sv-badges{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2;pointer-events:none}.sv-badges .listing-badge{position:static!important;margin:0!important}
 </style>
 <script>
 const ServifyCrypto=(()=>{async function _deriveKey(){const raw=window.location.origin+navigator.userAgent.slice(0,40);const enc=new TextEncoder().encode(raw);const hash=await crypto.subtle.digest('SHA-256',enc);return crypto.subtle.importKey('raw',hash,{name:'AES-GCM'},false,['encrypt','decrypt']);}
@@ -1716,7 +1717,7 @@ function renderListings(filter, overrideList, labelOverride) {
       ${isDemo ? `<span style="position:absolute;top:10px;right:10px;z-index:5;background:#f59e0b;color:white;font-size:0.68rem;font-weight:800;padding:3px 10px;border-radius:100px;letter-spacing:0.05em;text-transform:uppercase">DEMO</span>` : ''}
       <div class="listing-img" style="background:${bg}">
         ${listingPhotoUrl((s.photos || [])[0]) ? `<img src="${listingPhotoUrl(s.photos[0])}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : `<span>${emoji}</span>`}
-        ${isVerified ? `<span class="listing-badge" style="background:#e8f7ef;color:#1a9e5c">✓ ${s.verified_business ? 'SSM registered' : 'ID verified'}</span>` : ''}${s.founding ? `<span class="listing-badge" style="background:#fff4e6;color:#b45309;margin-left:4px">⭐ Founding</span>` : ''}
+        <div class="sv-badges">${isVerified ? `<span class="listing-badge" style="background:#e8f7ef;color:#1a9e5c">✓ ${s.verified_business ? 'SSM registered' : 'ID verified'}</span>` : ''}${s.founding ? `<span class="listing-badge" style="background:#fff4e6;color:#b45309;">⭐ Founding</span>` : ''}</div>
       </div>
       <div class="listing-body">
         <div class="listing-meta">
