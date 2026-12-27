@@ -407,10 +407,11 @@ function showError(msg) {
       } else if (legacyRole) {
         // Old pending-role entries have no recorded consent, so keep the consent picker.
         roleWasChosen = false;
-      } else if (session.user.user_metadata?.role === 'provider' && session.user.user_metadata?.terms_accepted === true) {
-        // Email-confirmed signup: the provider details are in auth metadata.
+      } else if (['seeker', 'provider'].includes(session.user.user_metadata?.role) && session.user.user_metadata?.terms_accepted === true) {
+        // Email-confirmed app signup: role and provider details were saved with
+        // the consented signup metadata, so do not prompt the user a second time.
         roleWasChosen = true;
-        await applyProviderRole(session.user);
+        if (session.user.user_metadata.role === 'provider') await applyProviderRole(session.user);
       }
     } catch (err) {
       showError('Could not complete signup setup: ' + (err?.message || String(err)));
@@ -421,19 +422,27 @@ function showError(msg) {
     // Exposed for the role-picker buttons' onclick handlers.
     window.resolveRole = async function resolveRole(choice) {
       const consent = document.getElementById('role-consent');
+      const status = document.getElementById('status-sub');
+      const seekerButton = document.getElementById('role-btn-seeker');
+      const providerButton = document.getElementById('role-btn-provider');
+      if (!['seeker', 'provider'].includes(choice)) return;
       if (!consent || !consent.checked) {
-        document.getElementById('status-sub').textContent = 'Please confirm you are 18 or older and agree to the terms before continuing.';
-        consent?.focus();
+        status.textContent = 'Please confirm you are 18 or older and agree to the terms before continuing.';
+        consent?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        consent?.focus({ preventScroll: true });
         return;
       }
-      document.getElementById('role-btn-seeker').disabled = true;
-      document.getElementById('role-btn-provider').disabled = true;
-      document.getElementById('status-sub').textContent = 'Setting up your account…';
+      seekerButton.disabled = true;
+      providerButton.disabled = true;
+      status.textContent = 'Setting up your account…';
       try {
-        const { data: { session } } = await db.auth.getSession();
-        if (session && choice === 'provider') await applyProviderRole(session.user);
-        // 'seeker' needs no write — the profiles trigger already defaults to it.
+        const { data: { session }, error } = await db.auth.getSession();
+        if (error) throw error;
+        if (!session?.user?.id) throw new Error('Your sign-in session has expired. Please sign in again.');
+        if (choice === 'provider') await applyProviderRole(session.user);
       } catch (err) {
+        seekerButton.disabled = false;
+        providerButton.disabled = false;
         showError('Could not complete account setup: ' + (err?.message || String(err)));
         return;
       }

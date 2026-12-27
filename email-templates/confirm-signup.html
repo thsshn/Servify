@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Confirm your Servify account</title>
+  </head>
+  <body style="margin:0;padding:0;background:#f5f2eb;font-family:Arial,Helvetica,sans-serif;color:#171717">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f5f2eb;padding:32px 12px">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #e2ddd5;border-radius:16px;overflow:hidden">
+          <tr><td align="center" style="padding:32px 24px 16px">
+            <img src="https://servifymy.com/icon-192.png" width="64" height="64" alt="Servify" style="display:block;width:64px;height:64px;border:0;border-radius:16px">
+            <div style="margin-top:12px;color:#e8521a;font-size:24px;font-weight:700;letter-spacing:-.5px">Servify</div>
+          </td></tr>
+          <tr><td style="padding:8px 32px 32px">
+            <h1 style="margin:0 0 12px;font-size:25px;line-height:1.25;color:#171717">Confirm your email</h1>
+            <p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#555">Thanks for joining Servify. Confirm this email address to finish setting up your account.</p>
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="#e8521a" style="border-radius:10px">
+              <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 22px;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;border-radius:10px">Confirm email</a>
+            </td></tr></table>
+            <p style="margin:22px 0 6px;font-size:13px;line-height:1.55;color:#777">If the button does not open, copy this link into your browser:</p>
+            <p style="margin:0 0 22px;font-size:13px;line-height:1.55;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#c64212">{{ .ConfirmationURL }}</a></p>
+            <p style="margin:0;font-size:13px;line-height:1.55;color:#777">If you did not create a Servify account, you can ignore this email. Your account will not be confirmed.</p>
+          </td></tr>
+          <tr><td style="padding:16px 32px;background:#171717;text-align:center">
+            <p style="margin:0;font-size:12px;line-height:1.5;color:#c7c2bb">Servify · Ipoh, Perak, Malaysia<br><a href="https://servifymy.com" style="color:#ff8155;text-decoration:none">servifymy.com</a> · <a href="mailto:servify.my@gmail.com" style="color:#ff8155;text-decoration:none">Support</a></p>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>
