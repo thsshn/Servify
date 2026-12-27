@@ -21,7 +21,7 @@ export async function me() {
     ${isProv ? `<div id="provbox"></div>` : `<a class="plan" href="#/become-provider" style="text-decoration:none;background:linear-gradient(135deg,#e8521a,#f08a4b)"><div><div class="l">${esc(t('Earn with Servify'))}</div><div class="v">${esc(t('Offer your service'))}</div></div>${icon('chev')}</a>`}
     <div class="group-label">${esc(t('Activity'))}</div>
     <div class="list">${row('#/saved', 'heart', t('Saved'), t('{n} services', { n: S.saved.size }))}${row('#/enquiries', 'inbox', t('My enquiries'), t('Requests you’ve sent to providers'))}${row('#/notifications', 'bell', t('Notifications'))}</div>
-    ${isProv ? `<div class="group-label">${esc(t('My business'))}</div><div class="list">${row('#/my-listings', 'list', t('My listings'))}${row('#/leads', 'inbox', t('Customer leads'))}${row('#/business', 'store', t('Business profile'))}${row('#/verify', 'shield', t('IC verification'))}${row('#/plan', 'card', t('Plan & billing'))}</div>` : ''}
+    ${isProv ? `<div class="group-label">${esc(t('My business'))}</div><div class="list">${row('#/my-listings', 'list', t('My listings'))}${row('#/leads', 'inbox', t('Customer leads'))}${row('#/business', 'store', t('Business profile'))}${row('#/verify', 'shield', t('IC verification'))}${row('#/plan', 'card', t('Plan & beta'))}</div>` : ''}
     ${staff ? `<div class="group-label">${esc(t('Staff'))}</div><div class="list">${row(SITE + '/admin.html', 'shield', t('Open admin console'), t('Opens in your browser'))}</div>` : ''}
     <div class="group-label">${esc(t('Help & settings'))}</div>
     <div class="list">${row('#/help', 'help', t('Help & support'))}${row('#/safety', 'shield', t('Safety tips'))}${langRow()}${row('#/settings', 'lock', t('Settings'), t('Account, notifications, privacy'))}${row('#/about', 'info', t('About Servify'))}</div>
@@ -43,12 +43,8 @@ export async function me() {
 }
 export function planLabel(p) {
   if (p.role === 'provider' && S.kyc && S.kyc !== 'approved') return S.kyc === 'pending' ? t('Not active yet · MyKad being checked') : t('Not active yet · verify your MyKad');
-  if (p.subscription_status === 'active') return t('Pro · paid until {d}', { d: p.current_period_end ? new Date(p.current_period_end).toLocaleDateString(S.lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short' }) : '—' });
-  if (p.subscription_status === 'past_due') return t('Payment failed');
-  if (p.subscription_status === 'expired') return t('Plan ended');
-  if (p.role === 'provider' && !p.first_live_at && p.subscription_status !== 'active') return t('Free trial · starts when your first listing goes live');
-  if (p.trial_started_at) { const left = 30 - Math.floor((Date.now() - new Date(p.trial_started_at).getTime()) / 86400000); return left >= 0 ? t('Free trial · {n} days left', { n: left }) : t('Trial ended'); }
-  return t('Free trial');
+  if (p.role === 'provider') return t('Free during beta');
+  return t('Free account');
 }
 function langRow() { return `<button class="row" id="langrow"><span class="ic">${icon('globe')}</span><span class="tx"><span class="t">${esc(t('Language'))}</span><span class="d" style="display:block">${S.lang === 'ms' ? 'Bahasa Melayu' : 'English'}</span></span>${icon('chev', 'sm chev')}</button>`; }
 function bindLang() {
@@ -145,13 +141,30 @@ export async function settings() {
   $('#outall').onclick = async () => { if (await confirmSheet(t('Sign out everywhere?'), t('You’ll be signed out on every phone and computer, including this one.'), t('Sign out everywhere'))) { await db.auth.signOut({ scope: 'global' }); go('/', true); } };
   $('#dl').onclick = (e) => busy(e.currentTarget, async () => {
     const uid = S.user.id;
-    const [pr, pv, ls, ct, rv, tk, cv, ms] = await Promise.all([
+    const [pr, pv, ls, ct, rv, tk, convResult] = await Promise.all([
       db.from('profiles').select('*').eq('id', uid).maybeSingle(), db.from('providers').select('*').eq('id', uid).maybeSingle(),
       db.from('listings').select('*').eq('user_id', uid), db.from('contacts').select('*').eq('user_id', uid),
       db.from('reviews').select('*').eq('reviewer_id', uid), db.from('support_tickets').select('*').eq('user_id', uid),
-      db.from('conversations').select('*'), db.from('messages').select('*').eq('sender_id', uid).limit(5000),
+      db.rpc('my_conversations'),
     ]);
-    const out = { exported_at: new Date().toISOString(), account: { id: uid, email: S.user.email, created_at: S.user.created_at }, profile: pr.data, provider: pv.data, listings: ls.data, enquiries_sent: ct.data, reviews_written: rv.data, support_requests: tk.data, conversations: cv.data, messages_sent: ms.data };
+    const baseResults = [pr, pv, ls, ct, rv, tk];
+    if (baseResults.some((x) => x.error) || convResult.error) throw new Error(t('Could not export your data. Please try again or contact support.'));
+    const listingIds = (ls.data || []).map((x) => x.id).filter(Boolean);
+    const receivedReviewsResult = listingIds.length
+      ? await db.from('reviews').select('*').in('listing_id', listingIds).limit(5000)
+      : { data: [], error: null };
+    if (receivedReviewsResult.error) throw new Error(t('Could not export your data. Please try again or contact support.'));
+    const reviews = [...(rv.data || []), ...(receivedReviewsResult.data || [])]
+      .filter((review, index, all) => all.findIndex((x) => x.id === review.id) === index);
+    const conversations = convResult.data || [];
+    const conversationIds = conversations.map((x) => x.id).filter(Boolean);
+    let messages = [];
+    if (conversationIds.length) {
+      const { data, error } = await db.from('messages').select('*').in('conversation_id', conversationIds).limit(5000);
+      if (error) throw new Error(t('Could not export your data. Please try again or contact support.'));
+      messages = data || [];
+    }
+    const out = { exported_at: new Date().toISOString(), account: { id: uid, email: S.user.email, created_at: S.user.created_at }, profile: pr.data, provider: pv.data, listings: ls.data, enquiries_sent: ct.data, reviews, support_requests: tk.data, conversations, messages };
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'servify-my-data.json'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(t('Your data file is downloading'));
@@ -200,7 +213,7 @@ export async function myEnquiries() {
 }
 
 /* ───────── Help & support ───────── */
-const TOPICS = [['account', 'My account'], ['listing', 'A listing'], ['payment', 'Payments & plan'], ['problem_with_provider', 'Problem with a provider'], ['safety', 'Safety concern'], ['privacy', 'Privacy & my data'], ['other', 'Something else']];
+const TOPICS = [['account', 'My account'], ['listing', 'A listing'], ['payment', 'Free beta or future pricing'], ['problem_with_provider', 'Problem with a provider'], ['safety', 'Safety concern'], ['privacy', 'Privacy & my data'], ['other', 'Something else']];
 export async function help() {
   mount(`<div class="screen no-tabs">${header(t('Help & support'))}
     <div class="pad"><div class="card" style="padding:16px;display:flex;gap:12px;align-items:center"><span style="font-size:34px">🛟</span><div style="flex:1"><strong>${esc(t('We’re here to help'))}</strong><div style="color:var(--muted);font-size:13.5px">${esc(t('We usually reply within 24 hours. Urgent safety issues first.'))}</div></div></div>

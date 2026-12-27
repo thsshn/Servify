@@ -33,7 +33,7 @@ export function becomeProvider() {
     <div class="pad"><div style="font-size:64px;text-align:center;margin:6px 0">💼</div><h1 style="font-size:24px;text-align:center">${esc(t('Get customers near you'))}</h1>
     <p style="text-align:center;color:var(--muted)">${esc(t('Cleaners, tutors, technicians, caterers, makeup artists — if you offer a service, Servify brings you customers.'))}</p>
     <div class="list" style="margin:16px 0">
-      ${['🆓|Free during our beta|No card, no payment. We\u2019ll tell you about pricing well before the beta ends.', '🛡️|Verified badge|Verify your MyKad once and stand out from the crowd.', '💬|Customers message you directly|Chat in the app or get WhatsApp enquiries.', '📈|See your results|Track views, leads and jobs won.'].map((s) => { const [e, a, b] = s.split('|'); return `<div class="row"><span class="ic" style="font-size:18px">${e}</span><span class="tx"><span class="t">${esc(t(a))}</span><span class="d" style="display:block;white-space:normal">${esc(t(b))}</span></span></div>`; }).join('')}
+      ${['🆓|Free during our beta|No card, no payment. We\u2019ll tell you about pricing well before the beta ends.', '🛡️|Verified badge|Verify your MyKad once and stand out from the crowd.', '📞|Customers contact you directly|Use the phone or WhatsApp number on your listing.', '📈|See your results|Track views, leads and jobs won.'].map((s) => { const [e, a, b] = s.split('|'); return `<div class="row"><span class="ic" style="font-size:18px">${e}</span><span class="tx"><span class="t">${esc(t(a))}</span><span class="d" style="display:block;white-space:normal">${esc(t(b))}</span></span></div>`; }).join('')}
     </div>
     ${S.user ? `<form id="bf" novalidate><div class="group-label" style="padding:6px 0 10px">${esc(t('Your business'))}</div>
       <div class="field"><label for="bn">${esc(t('Business or display name'))}</label><input class="input" id="bn" maxlength="80" placeholder="${esc(t('e.g. Kak Ros Cleaning'))}" value="${esc((S.profile && S.profile.full_name) || '')}"><div class="hint">${esc(t('This is what customers see on your listings.'))}</div></div>
@@ -60,6 +60,31 @@ export function becomeProvider() {
 }
 
 /* ───────── My listings ───────── */
+const LISTING_DISCLOSURE_FIELDS = [
+  ['Full price and extra charges', 'Harga penuh dan caj tambahan'],
+  ['Payment method', 'Cara pembayaran'],
+  ['Cancellation terms', 'Syarat pembatalan'],
+  ['Estimated service time', 'Anggaran masa perkhidmatan'],
+  ['Required safety/health certificate (or N/A)', 'Sijil keselamatan/kesihatan yang diperlukan (atau N/A)']
+];
+function withListingDisclosureTemplate(description) {
+  const lines = String(description || '').split(/\r?\n/);
+  const lower = lines.map((x) => x.trim().toLowerCase());
+  const missing = LISTING_DISCLOSURE_FIELDS.filter((labels) => !labels.some((label) => {
+    const prefix = label.toLowerCase() + ':';
+    return lower.some((line) => line.startsWith(prefix));
+  }));
+  if (!missing.length) return description;
+  const langIndex = S.lang === 'ms' ? 1 : 0;
+  return [String(description || '').trim(), ...missing.map((labels) => labels[langIndex] + ': ')].filter(Boolean).join('\n');
+}
+function listingDisclosureComplete(description) {
+  const lines = String(description || '').split(/\r?\n/).map((x) => x.trim().toLowerCase());
+  return LISTING_DISCLOSURE_FIELDS.every((labels) => labels.some((label) => {
+    const prefix = label.toLowerCase() + ':';
+    return lines.some((line) => line.startsWith(prefix) && line.slice(prefix.length).trim());
+  }));
+}
 const ST = { active: 'Live', pending: 'In review', rejected: 'Needs changes', suspended: 'Suspended', paused: 'Paused' };
 export async function myListings() {
   if (needProvider()) return;
@@ -123,7 +148,7 @@ export async function editListing({ id }) {
     <div class="field"><label for="ca">${esc(t('Category'))}</label><select class="input" id="ca"><option value="">${esc(t('Choose a category'))}</option>${CATS.map((c) => `<option value="${c[0]}" ${l.category === c[0] ? 'selected' : ''}>${c[2]} ${esc(catName(c[0]))}</option>`).join('')}<option value="__new" ${l.suggested_category ? 'selected' : ''}>➕ ${esc(t('My service isn’t listed – suggest a category'))}</option></select>
       <input class="input" id="sc" maxlength="40" style="margin-top:8px;${l.suggested_category ? '' : 'display:none'}" placeholder="${esc(t('e.g. Car detailing'))}" value="${esc(l.suggested_category || '')}"><div class="hint" id="sch" style="${l.suggested_category ? '' : 'display:none'}">${esc(t('Our team will review it and add the category, or move you to the closest one.'))}</div></div>
     <div class="field"><label for="pr">${esc(t('Starting price (RM)'))}</label><input class="input" id="pr" inputmode="decimal" maxlength="9" value="${esc(l.price == null ? '' : l.price)}" placeholder="${esc(t('e.g. 80'))}"><div class="hint">${esc(t('The lowest price a customer would pay. You can give exact quotes on WhatsApp.'))}</div></div>
-    <div class="field"><label for="de">${esc(t('Description'))}</label><textarea class="input" id="de" maxlength="3000" style="min-height:160px" placeholder="${esc(t('What’s included, how long it takes, areas you cover, your experience…'))}">${esc(l.description || '')}</textarea><div class="hint" id="dec"></div></div>
+    <div class="field"><label for="de">${esc(t('Description'))}</label><textarea class="input" id="de" maxlength="3000" style="min-height:160px" placeholder="${esc(t('Complete the full price, payment method, cancellation terms, estimated service time, and required certificate (or N/A).'))}">${esc(withListingDisclosureTemplate(l.description || ''))}</textarea><div class="hint" id="dec"></div></div>
     <div class="field"><label for="lo">${esc(t('Area'))}</label><select class="input" id="lo"><option value="">${esc(t('Choose your area'))}</option>${LOCS.map((x) => `<option ${l.location === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}${l.location && !LOCS.includes(l.location) ? `<option selected>${esc(l.location)}</option>` : ''}</select></div>
     <div class="field"><label for="pn">${esc(t('Business or display name'))}</label><input class="input" id="pn" maxlength="80" value="${esc(l.provider_name || '')}"></div>
     <div class="field"><label for="ph2">${esc(t('WhatsApp / phone number'))}</label><input class="input" id="ph2" type="tel" inputmode="tel" maxlength="16" value="${esc(l.phone || '')}" placeholder="012-345 6789"><div class="hint">${esc(t('Only shown to signed-in customers.'))}</div></div>
@@ -157,6 +182,7 @@ export async function editListing({ id }) {
     if (v.category === '__new') { const sc = $('#sc').value.trim().replace(/\s+/g, ' '); if (sc.length < 2) return bad(t('Type the category you want.'), '#sc'); v.category = 'Other'; v.suggested_category = sc; }
     if (v.price && (isNaN(+v.price) || +v.price < 0 || +v.price > 1000000)) return bad(t('Enter a valid price.'), '#pr');
     if (v.description.length < 30) return bad(t('Describe your service in a bit more detail (at least 30 characters).'), '#de');
+    if (!listingDisclosureComplete(v.description)) return bad(t('Complete all five required service details in the description.'), '#de');
     if (!v.location) return bad(t('Choose your area.'), '#lo');
     if (v.provider_name.length < 2) return bad(t('Enter your business or display name.'), '#pn');
     if (!validPhoneMY(v.phone)) return bad(t('Enter a valid Malaysian phone number, e.g. 012-345 6789.'), '#ph2');
@@ -328,12 +354,11 @@ export async function verify() {
 export async function plan() {
   if (needProvider()) return;
   const p = S.profile || {};
-  mount(`<div class="screen no-tabs">${header(t('Plan & billing'))}
+  mount(`<div class="screen no-tabs">${header(t('Plan & beta'))}
     ${S.kyc !== 'approved' ? `<div class="banner warn" style="margin:6px 16px 0">${icon('shield')}<span>${esc(t('Servify is free during our beta, until at least 31 May 2027.'))}</span></div>` : ''}
-    <div class="plan" style="margin-top:6px"><div><div class="l">${esc(t('Current plan'))}</div><div class="v">${esc(planLabel(p))}</div></div><span style="font-size:30px">⭐</span></div>
+    <div class="plan" style="margin-top:6px"><div><div class="l">${esc(t('Current plan'))}</div><div class="v">${esc(S.kyc === 'approved' ? t('Free during beta') : planLabel(p))}</div></div><span style="font-size:30px">⭐</span></div>
     <div class="list" style="margin-top:14px">
-      <div class="row"><span class="tx"><span class="t">Servify Pro</span><span class="d" style="display:block;white-space:normal">${esc(t('Free during beta · unlimited enquiries · Verified badge · up to 30 listings'))}</span></span></div>
-      ${p.current_period_end ? `<div class="row"><span class="tx"><span class="t">${esc(t('Paid until'))}</span></span><strong>${esc(new Date(p.current_period_end).toLocaleDateString(S.lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long', year: 'numeric' }))}</strong></div>` : ''}
+      <div class="row"><span class="tx"><span class="t">Servify Provider</span><span class="d" style="display:block;white-space:normal">${esc(t('Free during beta · verified badge after approval · up to 30 listings'))}</span></span></div>
     </div>
     <div class="pad" style="margin-top:16px"><p class="fine">${esc(t('Nothing to pay. Before any fee starts, we\u2019ll email you the price and the date at least 30 days ahead.'))}</p></div></div>`);
 }
