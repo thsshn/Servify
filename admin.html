@@ -646,6 +646,7 @@ function listingBadge(s) {
   return `<span class="badge ${m[0]}">${esc(m[1])}</span>`;
 }
 function planBadge(p) {
+  if (p && p.role === 'provider' && !p.banned) return '<span class="badge" style="background:#e8f7ee;color:#15803d">Free beta</span>'; // free beta
   if (!p) return '<span class="badge b-grey">No profile</span>';
   if (p.banned) return '<span class="badge b-red">Banned</span>';
   if (p.subscription_status === 'active') return `<span class="badge b-green">Paid${p.current_period_end ? ' · until ' + esc(fmtDate(p.current_period_end)) : ''}</span>${p.gateway_subscription_id && p.auto_renew ? ' <span class="badge b-blue">Auto-renew</span>' : ''}`;
@@ -662,6 +663,7 @@ function roleBadge(r) {
   return `<span class="badge plain ${m}" style="text-transform:capitalize">${esc(r || 'seeker')}</span>`;
 }
 function trialBar(p) {
+  if (p && !p.banned) return '<span class="badge" style="background:#e8f7ee;color:#15803d">Free beta</span>'; // free beta: no trials
   if (!p || p.subscription_status === 'active') return '<span class="help">—</span>';
   const t = trial(p); if (!t) return '<span class="help">—</span>';
   if (t.day < 0) return `<span class="help">launch grace · trial ends ${new Date(t.ends).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' })}</span>`;
@@ -682,7 +684,7 @@ const PAGES = [
   { id: 'enquiries', label: 'Enquiries', icon: 'mail', sub: 'Messages sent through Servify', count: () => S.contacts.filter((c) => c.status === 'new' && !c.listing_id).length, quiet: true },
   { group: 'Manage' },
   { id: 'listings', label: 'Listings', icon: 'list', sub: 'Every listing on the marketplace' },
-  { id: 'providers', label: 'Providers & billing', icon: 'store', sub: 'Trials, subscriptions and payments', count: () => trialsEndingSoon().length + expiredButLive().length, quiet: true },
+  { id: 'providers', label: 'Providers', icon: 'store', sub: 'Free beta – no payments', count: () => 0, quiet: true },
   { id: 'users', label: 'Users', icon: 'users', sub: 'Accounts, roles and bans', adminOnly: true },
   { group: 'Platform' },
   { id: 'activity', label: 'Activity log', icon: 'activity', sub: 'Every admin action, newest first' },
@@ -719,7 +721,7 @@ function pOverview() {
   const tasks = [];
   if (pend.length) tasks.push({ href: 'queue', c: 'var(--accent)', t: `${pend.length} listing${pend.length > 1 ? 's' : ''} waiting for review`, d: `Oldest submitted ${ago(pend[0].created_at)} — every day waiting uses up the provider's trial` });
   if (openReports.length) tasks.push({ href: 'reports', c: 'var(--red)', t: `${openReports.length} open report${openReports.length > 1 ? 's' : ''}`, d: 'Customers flagged a listing as a problem' });
-  if (expired.length) tasks.push({ href: 'providers', c: 'var(--red)', t: `${expired.length} expired trial${expired.length > 1 ? 's' : ''} still live`, d: 'Mark as paid or freeze their listings' });
+  if (false && expired.length) tasks.push({ href: 'providers', c: 'var(--red)', t: `${expired.length} expired trial${expired.length > 1 ? 's' : ''} still live`, d: 'Mark as paid or freeze their listings' });
   if (ending.length) tasks.push({ href: 'providers', c: 'var(--amber)', t: `${ending.length} trial${ending.length > 1 ? 's' : ''} ending within 7 days`, d: 'Good time for a WhatsApp follow-up' });
   const unanswered = S.contacts.filter((c) => c.status === 'new' && !c.listing_id);
   if (unanswered.length) tasks.push({ href: 'enquiries', c: 'var(--blue)', t: `${unanswered.length} unanswered support message${unanswered.length > 1 ? 's' : ''}`, d: 'From the website contact form and provider help' });
@@ -858,7 +860,7 @@ function pProviders() {
       <span class="spacer"></span>
       <label class="search"><span class="sr">Search providers</span>${icon('search')}<input data-q="providerQ" value="${esc(S.providerQ)}" placeholder="Search business or email…"></label>
     </div>
-    <div class="note">Online payments are paused while Servify switches payment provider. Use <strong>Mark as paid</strong> after a provider pays you manually.</div>
+    <div class="note">Servify is in free beta until at least 31 May 2027. There are no trials or payments, and every provider stays live.</div>
     <div class="panel"><div class="table-wrap">${rows.length ? `<table>
       <thead><tr><th>Provider</th><th>Plan</th><th>Trial</th><th class="num">Live / total</th><th>Joined</th></tr></thead>
       <tbody>${rows.map((p) => { const ls = S.listings.filter((l) => l.user_id === p.id); return `<tr data-open-user="${esc(p.id)}">
@@ -1039,17 +1041,14 @@ function openUser(uid) {
   const prof = pr || {};
   const phone = prof.phone || p?.phone || ls[0]?.phone || '';
   const wa = waLink(phone);
-  const billing = isProv && p ? `<div class="sect"><h3>Billing</h3><div class="kv">
-      <div class="k">Plan</div><div class="v">${planBadge(p)}</div>
-      ${p.subscription_status !== 'active' && t ? `<div class="k">Trial</div><div class="v">${trialBar(p)}<div class="help" style="margin-top:4px">Ends ${esc(fmtDate(t.ends))}</div></div>` : ''}
+  const billing = isProv && p ? `<div class="sect"><h3>Plan</h3><div class="kv">
+      <div class="k">Plan</div><div class="v"><span class="badge" style="background:#e8f7ee;color:#15803d">Free beta</span><div class="help" style="margin-top:4px">Free until at least 31 May 2027 – no trial, no payments.</div></div>
       ${p.current_period_end ? `<div class="k">Paid until</div><div class="v">${esc(fmtDate(p.current_period_end))}</div>` : ''}
       ${p.billing_gateway ? `<div class="k">Auto-renew</div><div class="v">${p.gateway_subscription_id && p.auto_renew ? 'On (card, ' + esc(p.billing_gateway) + ')' : 'Off'}</div>` : ''}
       ${p.referral_credits ? `<div class="k">Referral credits</div><div class="v"><strong>${esc(p.referral_credits)} free month${p.referral_credits > 1 ? 's' : ''}</strong> earned <span class="help">(give it when you mark them paid)</span></div>` : ''}
       ${S.providers[uid]?.founding ? `<div class="k">Badge</div><div class="v"><span class="badge b-amber">⭐ Founding Provider</span></div>` : ''}
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
-      <button class="btn sm primary" data-uact="markPaid" data-id="${esc(uid)}">${icon('card')}${p.subscription_status === 'active' ? 'Add 30 days (paid)' : 'Mark as paid'}</button>
-      ${p.subscription_status !== 'active' ? `<button class="btn sm" data-uact="extendTrial" data-id="${esc(uid)}">${icon('clock')}Extend trial 7 days</button>` : `<button class="btn sm" data-uact="revertTrial" data-id="${esc(uid)}">Move back to trial</button>`}
       ${ls.some((l) => l.status === 'active') ? `<button class="btn sm danger" data-uact="freeze" data-id="${esc(uid)}">${icon('pause')}Freeze listings</button>` : ''}
       ${ls.some((l) => l.status === 'suspended') && !p.banned ? `<button class="btn sm" data-uact="unfreeze" data-id="${esc(uid)}">${icon('play')}Unfreeze listings</button>` : ''}
     </div></div>` : '';
