@@ -165,16 +165,18 @@ function startRealtime() {
 
 async function loadMe() {
   if (!S.user) { S.profile = null; S.provider = null; S.saved = new Set(); S.blocked = new Set(); return; }
-  const [p, pr] = await Promise.all([
+  const [p, pr, blk, kvr] = await Promise.all([
     db.from('profiles').select('id,role,full_name,phone,location,banned,language,saved_listings,notif_prefs,subscription_status,trial_started_at,first_live_at,current_period_end,created_at,phone_verified_at').eq('id', S.user.id).maybeSingle(),
     db.from('providers').select('*').eq('id', S.user.id).maybeSingle(),
+    db.from('user_blocks').select('blocked_id').then((r) => r, () => ({ data: [] })),
+    db.from('provider_verifications').select('status').eq('user_id', S.user.id).order('created_at', { ascending: false }).limit(1).then((r) => r, () => ({ data: [] })),
   ]);
   S.profile = p.data || null; S.provider = pr.data || null;
   S.saved = new Set((S.profile && S.profile.saved_listings) || []);
-  try { const { data: bl } = await db.from('user_blocks').select('blocked_id'); S.blocked = new Set((bl || []).map((b) => b.blocked_id)); } catch (e) { S.blocked = new Set(); }
+  S.blocked = new Set(((blk && blk.data) || []).map((b) => b.blocked_id));
   S.kyc = null;
   if (S.profile && S.profile.role === 'provider') {
-    const { data: kv } = await db.from('provider_verifications').select('status').eq('user_id', S.user.id).order('created_at', { ascending: false }).limit(1);
+    const kv = kvr && kvr.data;
     S.kyc = (kv && kv[0] && kv[0].status) || 'none';
   }
   // Provider sign-up details are kept in the account metadata until the first sign-in, then saved to the profile.
