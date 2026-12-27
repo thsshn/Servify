@@ -3,6 +3,8 @@
    listing = iklan · customer = pelanggan · provider = penyedia · enquiry = pertanyaan · chat = sembang
    verified = disahkan · trial = tempoh percubaan · lead = prospek · save = simpan */
 window.STR_MS = {
+  'Report this review': 'Laporkan ulasan ini',
+  'Read the Service Provider Agreement': 'Baca Perjanjian Penyedia Perkhidmatan',
   'My service isn’t listed – suggest a category': 'Perkhidmatan saya tiada – cadangkan kategori',
   'e.g. Car detailing': 'cth. Cuci kereta',
   'Our team will review it and add the category, or move you to the closest one.': 'Pasukan kami akan menyemaknya dan menambah kategori itu, atau memindahkan anda ke kategori yang paling hampir.',

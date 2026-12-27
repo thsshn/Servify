@@ -149,7 +149,7 @@ export async function settings() {
       db.from('profiles').select('*').eq('id', uid).maybeSingle(), db.from('providers').select('*').eq('id', uid).maybeSingle(),
       db.from('listings').select('*').eq('user_id', uid), db.from('contacts').select('*').eq('user_id', uid),
       db.from('reviews').select('*').eq('reviewer_id', uid), db.from('support_tickets').select('*').eq('user_id', uid),
-      db.from('conversations').select('*'), db.from('messages').select('*').eq('sender_id', uid).limit(5000),
+      db.from('conversations').select('*').or(`customer_id.eq.${uid},provider_id.eq.${uid}`), db.from('messages').select('*').eq('sender_id', uid).limit(5000),
     ]);
     const out = { exported_at: new Date().toISOString(), account: { id: uid, email: S.user.email, created_at: S.user.created_at }, profile: pr.data, provider: pv.data, listings: ls.data, enquiries_sent: ct.data, reviews_written: rv.data, support_requests: tk.data, conversations: cv.data, messages_sent: ms.data };
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
