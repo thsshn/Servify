@@ -2272,13 +2272,14 @@ function renderLocationInfo() {
 function renderHours() {
   const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const today = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];
+  const anyHours = days.some(d => hours[d] && hours[d].open); // never set -> N/A
   document.getElementById('hours-display').innerHTML = days.map(d => {
     const h = hours[d] || { open: false, from: '', to: '' };
     const safeFrom = sanitize(h.from || '');
     const safeTo   = sanitize(h.to || '');
     return `<div class="hour-row ${d===today?'today':''}">
       <span class="hour-day">${d===today?'<strong>'+d+'</strong>':d}</span>
-      <span class="hour-time">${h.open ? safeFrom+' – '+safeTo : 'Closed'}</span>
+      <span class="hour-time">${h.open ? safeFrom+' – '+safeTo : (anyHours ? 'Closed' : 'N/A')}</span>
     </div>`;
   }).join('');
 }
