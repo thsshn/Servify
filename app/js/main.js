@@ -190,6 +190,7 @@ async function loadMe() {
   }
   if (S.profile && S.profile.banned) { await db.auth.signOut(); toast(t('This account has been suspended. Contact support@servifymy.com.'), true); }
   if (S.profile && S.profile.language && S.profile.language !== S.lang && ['en', 'ms'].includes(S.profile.language)) { S.lang = S.profile.language; localStorage.setItem('servify_lang', S.lang); }
+  try { if (S.user) localStorage.setItem('sv_me_' + S.user.id, JSON.stringify({ profile: S.profile, provider: S.provider, kyc: S.kyc, blocked: [...(S.blocked || [])] })); } catch (e) {}
 }
 window.__loadMe = loadMe;
 
@@ -203,7 +204,14 @@ window.__loadMe = loadMe;
   if (qs.get('error_description')) setTimeout(() => toast(friendlyError({ message: qs.get('error_description') }), true), 400);
   const { data: { session } } = await db.auth.getSession();
   S.user = session ? session.user : null;
-  await loadMe();
+  let meCache = null; try { meCache = S.user && JSON.parse(localStorage.getItem('sv_me_' + S.user.id) || 'null'); } catch (e) {}
+  if (meCache && meCache.profile) {
+    // Show the app straight away from this phone's last copy, then refresh quietly
+    S.profile = meCache.profile; S.provider = meCache.provider; S.kyc = meCache.kyc;
+    S.saved = new Set((meCache.profile && meCache.profile.saved_listings) || []); S.blocked = new Set(meCache.blocked || []);
+    const before = JSON.stringify(meCache);
+    loadMe().then(() => { let now = ''; try { now = localStorage.getItem('sv_me_' + S.user.id) || ''; } catch (e) {} if (now && now !== before) render(); }).catch(() => {});
+  } else await loadMe();
   let firstEvent = true;
   db.auth.onAuthStateChange(async (ev, sess) => {
     if (firstEvent && ev === 'INITIAL_SESSION') { firstEvent = false; return; }
@@ -212,7 +220,7 @@ window.__loadMe = loadMe;
     if (ev === 'PASSWORD_RECOVERY') { go('/reset-password', true); return; }
     if ((S.user && S.user.id) !== was) {
       await loadMe(); startRealtime(); refreshBadges();
-      if (ev === 'SIGNED_OUT') { S.recent = []; localStorage.removeItem('servify_recent'); S.cache.clear(); go('/', true); }
+      if (ev === 'SIGNED_OUT') { try { Object.keys(localStorage).filter((k) => k.startsWith('sv_me_')).forEach((k) => localStorage.removeItem(k)); } catch (e) {} S.recent = []; localStorage.removeItem('servify_recent'); S.cache.clear(); go('/', true); }
     }
   });
   if (qs.get('code') && !S.user) { history.replaceState(null, '', location.pathname + '#/auth'); setTimeout(() => toast(t('That sign-in link didn\u2019t work on this device. Please sign in with your email and password.'), true), 400); }
