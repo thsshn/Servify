@@ -676,6 +676,7 @@ function trialBar(p) {
 const PAGES = [
   { group: 'Operate' },
   { id: 'overview', label: 'Overview', icon: 'overview', sub: 'What needs your attention today' },
+  { id: 'assistant', label: 'Assistant', icon: 'activity', sub: 'Your robot helper: checks everything and tells you what to do (it never acts on its own)', count: () => { try { return assistantScan().items.filter((i) => i.level === 'urgent').length; } catch (_) { return 0; } } },
   { id: 'queue', label: 'Review queue', icon: 'queue', sub: 'Approve or reject new listings', count: () => pending().length },
   { id: 'ic', label: 'IC verification', icon: 'shield', sub: 'Check provider MyKad before their listings can go live', adminOnly: true, count: () => S.kyc.filter((k) => k.status === 'pending').length },
   { id: 'reports', label: 'Reports', icon: 'flag', sub: 'Listings flagged by customers', count: () => S.reports.filter((r) => r.status === 'open').length },
@@ -704,7 +705,7 @@ function render() {
   $('#page-title').textContent = page.label;
   $('#page-sub').textContent = page.sub;
   document.title = page.label + ' · Servify Admin';
-  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce, ic: pIC, tickets: pTickets, flags: pFlags }[S.page] || pOverview;
+  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce, ic: pIC, tickets: pTickets, flags: pFlags, assistant: pAssistant }[S.page] || pOverview;
   $('#view').innerHTML = fn();
   if (S.page === 'queue') bindQueue();
 }
@@ -1171,6 +1172,130 @@ function pFlags() {
       <td>${(f.user_ids || []).map((u) => `<button class="btn sm" data-open-user="${esc(u)}">${esc(personEmail(u) || u.slice(0, 8))}</button>`).join(' ')}</td></tr>`).join('')}</tbody></table>`
       : `<div class="empty"><strong>No flags</strong>Nothing suspicious right now.</div>`}</div></div>`;
 }
+/* ─────────── Assistant (2026-12-27) ───────────
+   A rule-based helper (no AI, free). It scans everything already loaded in this console and tells you what to do.
+   It ADVISES only: every approve / reject / suspend still needs you to click and confirm. */
+const AS_BANNED = /\b(sensual|intimate\s*(massage|service)|erotic|happy\s*ending|nuru|b2b|escort|gfe|sugar\s*(baby|daddy)|teman\s*sosial|urut\s*batin|onlyfans|18\s*\+|adult\s*(service|massage)|ah\s*long|pinjaman\s*(segera|tanpa)|loan\s*shark|judi|gambling|betting|ganja|syabu|forex|guaranteed\s*(profit|returns?)|crypto\s*invest)(?![a-z])/i;
+const AS_DATES = [['You turn 18', '2027-04-10'], ['Domain servifymy.com expires', '2027-04-25'], ['Free beta ends', '2027-05-31']];
+const HOUR = 3600000;
+const asAge = (iso) => (now() - new Date(iso).getTime());
+function asListing(l) {
+  const bad = [], warn = [], text = `${l.title || ''} ${l.description || ''}`;
+  const m = text.match(AS_BANNED); if (m) bad.push(`banned word “${m[0]}”`);
+  if (l.price == null || Number(l.price) <= 0) warn.push('no price');
+  if (!l.photos || (Array.isArray(l.photos) && !l.photos.length)) warn.push('no photos');
+  if ((l.description || '').trim().length < 30) warn.push('very short description');
+  if ((l.title || '').length > 8 && l.title === l.title.toUpperCase()) warn.push('title in ALL CAPS');
+  const prov = l.user_id && S.profiles.find((p) => p.id === l.user_id);
+  if (prov?.banned) bad.push('provider is banned');
+  if (l.user_id && !S.kyc.some((k) => k.user_id === l.user_id && k.status === 'approved')) warn.push('provider not IC-verified yet');
+  return { level: bad.length ? 'bad' : warn.length ? 'warn' : 'ok', notes: bad.concat(warn) };
+}
+function asKyc(k) {
+  const bad = [], warn = [];
+  if (k.dob) { const age = asAge(k.dob) / (365.25 * DAY); if (age < 18) bad.push(`under 18 (age ${Math.floor(age)})`); }
+  if (k.provider_type === 'business') { if (!k.ssm_number) warn.push('no SSM number'); if (!k.ssm_path) warn.push('no SSM document'); if (!k.front_path) warn.push('no MyKad photo'); }
+  else { if (!k.front_path || !k.back_path) bad.push('MyKad photo missing'); if (!k.selfie_path) bad.push('selfie missing'); }
+  if (S.flags.some((f) => (f.user_ids || []).includes(k.user_id))) warn.push('shares a phone / IC / SSM with another account (see Fraud flags)');
+  const tries = S.kyc.filter((x) => x.user_id === k.user_id && x.status === 'rejected').length; if (tries >= 2) warn.push(`rejected ${tries} times before`);
+  return { level: bad.length ? 'bad' : warn.length ? 'warn' : 'ok', notes: bad.length || warn.length ? bad.concat(warn) : ['age 18+, all photos uploaded, no shared details'] };
+}
+function assistantScan() {
+  const items = [], ok = [];
+  const add = (level, title, detail, actions = []) => items.push({ level, title, detail, actions });
+  const btnL = (id, t = 'Open') => `<button class="btn sm" data-open-listing="${esc(id)}">${t}</button>`;
+  // 1. ID checks waiting
+  const kp = S.kyc.filter((k) => k.status === 'pending');
+  kp.forEach((k) => { const f = asKyc(k);
+    add(f.level === 'bad' ? 'urgent' : 'todo', `🪪 ID check: ${k.full_name}${k.provider_type === 'business' ? ' (' + (k.business_name || 'business') + ')' : ''}`,
+      `${f.level === 'bad' ? '❌ ' : f.level === 'warn' ? '⚠️ ' : '✅ '}${f.notes.join(' · ')} · waiting ${ago(k.created_at)}${f.level === 'ok' ? '. Still compare the face and name yourself.' : ''}`,
+      [`<button class="btn sm primary" data-kyc-open="${esc(k.id)}">Open &amp; compare photos</button>`, f.level === 'bad' ? `<button class="btn sm danger" data-kact="reject" data-id="${esc(k.id)}">Reject</button>` : '']); });
+  if (!kp.length) ok.push('No ID checks waiting');
+  // 2. Listings waiting for review
+  const pend = pending();
+  pend.forEach((l) => { const f = asListing(l);
+    add(f.level === 'bad' ? 'urgent' : 'todo', `📋 New listing: ${l.title}`,
+      `${f.level === 'bad' ? '❌ ' : f.level === 'warn' ? '⚠️ ' : '✅ '}${f.notes.length ? f.notes.join(' · ') : 'looks normal'} · ${esc(l.category || '')} · ${esc(l.location || '')} · waiting ${ago(l.created_at)}`,
+      [btnL(l.id), f.level !== 'bad' ? `<button class="btn sm success" data-act="approve" data-id="${esc(l.id)}">Approve</button>` : '', `<button class="btn sm danger" data-act="reject" data-id="${esc(l.id)}">Reject</button>`]); });
+  if (!pend.length) ok.push('No listings waiting for review');
+  // 3. Live listings that break the rules
+  const live = S.listings.filter((l) => l.status === 'active');
+  const liveBad = live.filter((l) => AS_BANNED.test(`${l.title || ''} ${l.description || ''}`) || S.profiles.find((p) => p.id === l.user_id)?.banned);
+  liveBad.forEach((l) => add('urgent', `🚫 Live listing breaks the rules: ${l.title}`, asListing(l).notes.join(' · ') + '. Customers can see it right now.', [btnL(l.id), `<button class="btn sm danger" data-act="suspend" data-id="${esc(l.id)}">Suspend now</button>`]));
+  if (!liveBad.length) ok.push(`All ${live.length} live listings pass the banned-word check`);
+  const liveUnverified = live.filter((l) => l.user_id && !S.kyc.some((k) => k.user_id === l.user_id && k.status === 'approved') && !String(l.provider_name || '').startsWith('[DEMO]'));
+  liveUnverified.forEach((l) => add('watch', `🪪 Live but provider not IC-verified: ${l.title}`, 'Listings should only go live after the MyKad check.', [btnL(l.id), `<button class="btn sm danger" data-act="suspend" data-id="${esc(l.id)}">Suspend</button>`]));
+  if (!liveUnverified.length) ok.push('Every live listing belongs to an IC-verified provider');
+  // 4. Reports
+  const openR = S.reports.filter((r) => r.status === 'open');
+  const byListing = {}; openR.forEach((r) => { byListing[r.listing_id] = (byListing[r.listing_id] || 0) + 1; });
+  Object.entries(byListing).forEach(([lid, n]) => { const l = listingById(lid);
+    add(n >= 2 ? 'urgent' : 'todo', `🚩 ${n} open report${n > 1 ? 's' : ''}: ${l ? l.title : 'a listing'}`, n >= 2 ? 'Several customers complained. Consider suspending while you check.' : 'Read the report and decide.',
+      [`<a class="btn sm" href="#reports">See report${n > 1 ? 's' : ''}</a>`, l && l.status === 'active' && n >= 2 ? `<button class="btn sm danger" data-act="suspend" data-id="${esc(l.id)}">Suspend</button>` : '']); });
+  if (!openR.length) ok.push('No open reports');
+  // 5. Support requests
+  const openT = S.tickets.filter((t) => t.status === 'open');
+  if (openT.length) add(openT.some((t) => asAge(t.created_at) > 48 * HOUR) ? 'urgent' : 'todo', `💬 ${openT.length} support request${openT.length > 1 ? 's' : ''} waiting`,
+    openT.some((t) => asAge(t.created_at) > 48 * HOUR) ? 'At least one has waited more than 2 days.' : 'Reply within a day if you can.', ['<a class="btn sm" href="#tickets">Open inbox</a>']);
+  else ok.push('Support inbox is clear');
+  // 6. Weird activity
+  const day = S.listings.filter((l) => asAge(l.created_at) < DAY);
+  const perUser = {}; day.forEach((l) => { perUser[l.user_id] = (perUser[l.user_id] || 0) + 1; });
+  Object.entries(perUser).filter(([, n]) => n > 3).forEach(([uid, n]) => add('watch', `⚡ ${personName(uid)} posted ${n} listings in 24 hours`, 'Could be spam or duplicates.', [`<button class="btn sm" data-open-user="${esc(uid)}">Open account</button>`]));
+  const phones = {}; S.listings.forEach((l) => { const p = String(l.phone || '').replace(/\D/g, '').replace(/^0/, '60'); if (p.length >= 9) (phones[p] = phones[p] || new Set()).add(l.user_id); });
+  Object.entries(phones).filter(([, s]) => s.size > 1).forEach(([p, s]) => add('watch', `📞 Same phone on ${s.size} different accounts (…${p.slice(-4)})`, 'Could be family or one business, or someone running fake accounts.', [...s].map((u) => `<button class="btn sm" data-open-user="${esc(u)}">${esc(personName(u))}</button>`)));
+  const hourSign = S.users.filter((u) => asAge(u.created_at) < HOUR).length;
+  if (hourSign >= 10) add('watch', `⚡ ${hourSign} new accounts in the last hour`, 'Great if you just posted on TikTok. If not, it could be bots.', ['<a class="btn sm" href="#users">See users</a>']);
+  if (S.flags.length) add('watch', `🔎 ${S.flags.length} fraud flag${S.flags.length > 1 ? 's' : ''}`, 'Accounts sharing a phone, MyKad or SSM, or repeat problems.', ['<a class="btn sm" href="#flags">Open fraud flags</a>']);
+  const bannedLive = S.profiles.filter((p) => p.banned && S.listings.some((l) => l.user_id === p.id && l.status === 'active'));
+  if (!bannedLive.length) ok.push('No banned users with live listings');
+  if (!Object.values(perUser).some((n) => n > 3) && hourSign < 10) ok.push('No spam bursts (listings or sign-ups)');
+  // 7. Countdowns
+  AS_DATES.forEach(([n, d]) => { const left = Math.ceil((new Date(d + 'T00:00:00+08:00').getTime() - now()) / DAY);
+    if (left >= 0 && left <= 45) add(left <= 14 ? 'urgent' : 'todo', `📅 ${n} in ${left} day${left === 1 ? '' : 's'}`, n.startsWith('Domain') ? 'Renew it or the website, app and QR posters stop working.' : n.startsWith('Free beta') ? 'Email providers about pricing at least 30 days before (Terms promise).' : 'Register SSM in your own name, then open the bank account.'); });
+  return { items, ok };
+}
+async function assistantHealth() {
+  const pages = [['Homepage', '/'], ['App', '/app/'], ['For providers', '/for-providers.html'], ['Privacy policy', '/privacy-policy.html']];
+  const res = await Promise.all(pages.map(async ([n, p]) => { const t0 = performance.now();
+    try { const r = await fetch(p + (p.includes('?') ? '&' : '?') + 'hc=' + Date.now(), { cache: 'no-store' }); const ms = Math.round(performance.now() - t0); return { n, ok: r.ok, ms, why: r.ok ? '' : 'error ' + r.status }; }
+    catch (e) { return { n, ok: false, ms: 0, why: 'could not load' }; } }));
+  const dbOk = !!S.loadedAt;
+  S.asHealth = { at: new Date(), res, dbOk };
+  if (S.page === 'assistant') render();
+}
+function pAssistant() {
+  if (!S.asHealth || now() - S.asHealth.at.getTime() > 5 * 60000) { S.asHealth = S.asHealth || null; setTimeout(assistantHealth, 0); }
+  const { items, ok } = assistantScan();
+  const urgent = items.filter((i) => i.level === 'urgent'), todo = items.filter((i) => i.level === 'todo'), watch = items.filter((i) => i.level === 'watch');
+  const clean = pending().filter((l) => asListing(l).level === 'ok');
+  const h = S.asHealth;
+  const healthHtml = !h ? '<div class="help">Checking the website…</div>' : `<div style="display:flex;flex-wrap:wrap;gap:8px">${h.res.map((r) => `<span class="pill" style="padding:4px 10px;border-radius:99px;background:${r.ok ? (r.ms > 4000 ? '#fff4d6' : '#e7f6ec') : '#fde8e8'}">${r.ok ? (r.ms > 4000 ? '🐢' : '🟢') : '🔴'} ${esc(r.n)}${r.ok ? ' · ' + (r.ms / 1000).toFixed(1) + 's' : ' · ' + esc(r.why)}</span>`).join('')}<span class="pill" style="padding:4px 10px;border-radius:99px;background:${h.dbOk ? '#e7f6ec' : '#fde8e8'}">${h.dbOk ? '🟢' : '🔴'} Database</span></div><div class="help" style="margin-top:6px">Checked ${h.at.toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' })}</div>`;
+  const card = (i) => `<div class="task" style="align-items:flex-start;cursor:default"><span class="dot" style="margin-top:6px;background:${i.level === 'urgent' ? 'var(--red)' : i.level === 'todo' ? 'var(--accent)' : 'var(--amber)'}"></span><div style="flex:1"><div class="t">${esc(i.title)}</div><div class="d">${esc(i.detail)}</div>${i.actions.filter(Boolean).length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${i.actions.filter(Boolean).join('')}</div>` : ''}</div></div>`;
+  const section = (title, list, empty) => `<div class="panel" style="margin-bottom:16px"><div class="panel-h"><h2>${title}</h2><span class="sub">${list.length || ''}</span></div>${list.length ? list.map(card).join('') : `<div class="empty" style="padding:18px"><strong>${empty}</strong></div>`}</div>`;
+  const summary = urgent.length ? `🔴 ${urgent.length} urgent thing${urgent.length > 1 ? 's' : ''} and ${todo.length} to-do${todo.length === 1 ? '' : 's'}. Start from the top.` : todo.length ? `🟠 ${todo.length} thing${todo.length > 1 ? 's' : ''} waiting for you. Nothing urgent.` : '✅ All caught up. Nothing needs you right now.';
+  return `<div class="panel" style="margin-bottom:16px"><div class="panel-b" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <div style="font-size:34px">🤖</div><div style="flex:1;min-width:220px"><div style="font-family:Syne;font-weight:700;font-size:18px">${esc(summary)}</div>
+      <div class="help">I check ID checks, new listings, live listings, reports, support, spam and fraud signals, the website and key dates. I only advise: you decide and click.</div></div>
+      ${clean.length > 1 ? `<button class="btn success" id="as-approve-clean">${icon('check')}Approve ${clean.length} clean listings</button>` : ''}
+      <button class="btn" id="as-refresh">${icon('refresh')}Check again</button></div>
+      <div class="panel-b" style="border-top:1px solid var(--line)"><div class="help" style="margin-bottom:6px"><b>Website &amp; app health</b></div>${healthHtml}</div></div>
+    ${section('🔴 Urgent', urgent, 'Nothing urgent')}
+    ${section('🟠 To do', todo, 'Nothing waiting')}
+    ${section('🟡 Keep an eye on', watch, 'No weird activity spotted')}
+    <div class="panel"><div class="panel-h"><h2>✅ Checked and fine</h2></div><div class="panel-b"><ul style="margin:0;padding-left:18px;line-height:1.8">${ok.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></div></div>`;
+}
+document.addEventListener('click', async (e) => {
+  if (e.target.closest('#as-refresh')) { S.asHealth = null; await refresh(true); return; }
+  if (e.target.closest('#as-approve-clean')) {
+    const clean = pending().filter((l) => asListing(l).level === 'ok'); if (!clean.length) return;
+    const ok = await confirmBox({ title: `Approve ${clean.length} clean listings?`, body: 'These passed every robot check (no banned words, has price and photos, provider IC-verified): ' + clean.map((l) => l.title).join(', ') + '. You are still responsible for them, so open any you are unsure about first.', cta: 'Approve all' });
+    if (!ok) return;
+    for (const l of clean) await act.approve(l.id);
+    render();
+  }
+});
+
 const kycAct = {
   async approve(id) {
     const k = kycById(id); if (!k) return;
