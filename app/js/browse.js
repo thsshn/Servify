@@ -11,7 +11,7 @@ const BM_SYNONYMS = {
   gambar: 'Photography', jurugambar: 'Photography', photographer: 'Photography', foto: 'Photography',
   solek: 'Beauty', makeup: 'Beauty', kecantikan: 'Beauty', rambut: 'Beauty', salon: 'Beauty',
   pindah: 'Moving', lori: 'Moving', mover: 'Moving', penghantaran: 'Moving',
-  pengantin: 'Bridal', kahwin: 'Bridal', wedding: 'Bridal', nikah: 'Bridal',
+  pengantin: 'Events', kahwin: 'Events', wedding: 'Events', nikah: 'Events',
   serangga: 'Pest', anai: 'Pest', lipas: 'Pest', termite: 'Pest', pest: 'Pest',
   baiki: 'Repair', paip: 'Repair', plumber: 'Repair', elektrik: 'Repair', electrician: 'Repair', handyman: 'Repair', tukang: 'Repair',
   komputer: 'IT', laptop: 'IT', website: 'IT',

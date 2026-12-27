@@ -39,7 +39,7 @@ export const CATS = [
   ['Cleaning', 'Cleaning', '🧹', 'Pembersihan'], ['AirCon', 'Aircond Services', '❄️', 'Servis Aircond'], ['Repair', 'Home Repair', '🔧', 'Baik Pulih Rumah'],
   ['Tutoring', 'Tutoring', '📚', 'Tuisyen'], ['Catering', 'Catering', '🍽️', 'Katering'], ['Events', 'Event Management', '🎉', 'Pengurusan Majlis'],
   ['Photography', 'Photography', '📸', 'Fotografi'], ['Beauty', 'Beauty & Wellness', '💄', 'Kecantikan'], ['Moving', 'Moving & Delivery', '📦', 'Pindah Rumah & Penghantaran'],
-  ['Bridal', 'Bridal & Wedding', '👰', 'Pengantin & Perkahwinan'], ['Pest', 'Pest Control', '🪲', 'Kawalan Serangga'], ['IT', 'IT & Tech', '💻', 'IT & Teknologi'],
+  ['Pest', 'Pest Control', '🪲', 'Kawalan Serangga'], ['IT', 'IT & Tech', '💻', 'IT & Teknologi'],
   ['Fitness', 'Fitness & Sports', '🏋️', 'Kecergasan & Sukan'], ['PersonalTrainer', 'Personal Training', '🏃', 'Jurulatih Peribadi'], ['Music', 'Music & Performing', '🎵', 'Muzik & Persembahan'],
   ['Pets', 'Pet Care', '🐾', 'Penjagaan Haiwan'], ['Massage', 'Massage & Spa', '💆', 'Urutan & Spa'], ['Laundry', 'Laundry & Ironing', '👕', 'Dobi & Seterika'],
   ['Landscaping', 'Landscaping & Gardening', '🌿', 'Landskap & Taman'], ['Childcare', 'Childcare & Babysitting', '👶', 'Penjagaan Kanak-kanak'], ['Elderly', 'Elderly Care', '🧓', 'Penjagaan Warga Emas'],

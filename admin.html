@@ -434,7 +434,7 @@ function expiredButLive() {
 }
 
 /* ─────────── data ─────────── */
-const BASE_CATS = ['Cleaning','AirCon','Repair','Tutoring','Catering','Events','Photography','Beauty','Moving','Bridal','Pest','IT','Fitness','PersonalTrainer','Music','Pets','Massage','Laundry','Landscaping','Childcare','Elderly','Printing','Tailor','Driver'];
+const BASE_CATS = ['Cleaning','AirCon','Repair','Tutoring','Catering','Events','Photography','Beauty','Moving','Pest','IT','Fitness','PersonalTrainer','Music','Pets','Massage','Laundry','Landscaping','Childcare','Elderly','Printing','Tailor','Driver'];
 function catOptions() { return [...BASE_CATS, ...(S.customCats || []).map((c) => c.slug)].map((c) => `<option>${esc(c)}</option>`).join(''); }
 async function catAccept(id) {
   const l = S.listings.find((x) => x.id === id); if (!l || !l.suggested_category) return;

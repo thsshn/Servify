@@ -27,8 +27,6 @@
       kw: ['music', 'band', 'singer', 'dj', 'piano', 'guitar', 'muzik', 'penyanyi', 'kugiran', 'persembahan', 'kompang'] },
     { code: 'Pets', label: 'Pet Care', bm: 'Penjagaan Haiwan', emoji: '🐾', bg: '#fff8f0', slug: 'pet-care',
       kw: ['pet', 'pets', 'dog', 'cat', 'grooming', 'pet sitting', 'haiwan', 'kucing', 'anjing', 'haiwan peliharaan', 'dandan'] },
-    { code: 'Bridal', label: 'Bridal & Wedding', bm: 'Pengantin & Perkahwinan', emoji: '👰', bg: '#fff0f8', slug: 'bridal-wedding',
-      kw: ['bridal', 'wedding', 'bride', 'groom', 'pelamin', 'kahwin', 'perkahwinan', 'pengantin', 'nikah', 'butik pengantin', 'mak andam'] },
     { code: 'PersonalTrainer', label: 'Personal Training', bm: 'Jurulatih Peribadi', emoji: '🏃', bg: '#f0fff4', slug: 'personal-training',
       kw: ['personal trainer', 'personal training', 'pt', 'trainer', 'weight loss', 'jurulatih peribadi', 'turun berat'] },
     { code: 'Massage', label: 'Massage & Spa', bm: 'Urut & Spa', emoji: '💆', bg: '#f5f0ff', slug: 'massage-spa',

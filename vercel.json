@@ -48,5 +48,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/services/bridal-wedding.html",
+      "destination": "/services/event-management.html",
+      "permanent": true
+    }
   ]
 }
