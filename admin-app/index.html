@@ -52,6 +52,17 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 .foot{text-align:center;margin-top:20px;font-size:13px}.foot a{color:var(--muted)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;background:none;color:var(--muted);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;position:relative}
+.tabs button span{font-size:20px;line-height:1.1;filter:grayscale(1);opacity:.7}.tabs button.on{color:var(--ink)}.tabs button.on span{filter:none;opacity:1}
+.tabs i{position:absolute;top:0;right:calc(50% - 22px);background:var(--accent);color:#fff;font-style:normal;font-size:10.5px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}.chips button{flex:0 0 auto;background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--ink)}.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.sm{padding:8px 12px;font-size:13px}.acts a.btn{flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.lrow{display:flex;gap:12px}.lrow img,.lrow .noimg{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#f3eee7;display:flex;align-items:center;justify-content:center;font-size:24px}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#f3eee7;color:var(--muted);text-transform:capitalize}.st-active,.st-resolved,.st-solved{background:#ecfdf3;color:var(--green)}.st-suspended,.st-rejected,.st-open{background:#fef2f2;color:var(--red)}.st-pending,.st-waiting{background:#fff7ed;color:#c2410c}
+.t-rep{background:#fef2f2;color:var(--red)}.t-sup{background:#eff6ff;color:#1d4ed8;text-transform:capitalize}
+.row2{margin-top:8px}
 </style>
 </head>
 <body>
@@ -103,31 +114,68 @@ async function start() {
   if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') return loginView('code');
   const { data: me } = await db.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
   if (!me || me.role !== 'admin') { await db.auth.signOut(); return loginView('pw', 'This account is not an admin.'); }
-  load();
+  ME = session.user.id; load();
 }
 
-/* ---------- to-do list ---------- */
-let busy = false;
+
+/* ---------- app shell: bottom tabs ---------- */
+const TABS = [['todo', '✅', 'To-do'], ['listings', '📋', 'Listings'], ['reports', '🚩', 'Reports'], ['support', '💬', 'Support'], ['users', '👥', 'Users']];
+let tab = (location.hash.slice(1).split('/')[0]) || 'todo'; if (tab === 'kyc') tab = 'todo';
+let busy = false, ME = null;
+async function log(action, table, id, details) { try { await db.from('admin_actions').insert({ admin_id: ME, action, target_table: table, target_id: String(id), details: details || {} }); } catch (e) {} }
+function shell(title, body, badge) {
+  root.innerHTML = `<div class="top"><img src="/admin-app/icon-192.png" alt=""><h1>${esc(title)}</h1><button class="rf" id="rf">↻</button></div>
+  <div class="wrap" id="view">${body}</div>
+  <nav class="tabs">${TABS.map(([k, i, l]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}"><span>${i}</span>${l}${badge && badge[k] ? `<i>${badge[k]}</i>` : ''}</button>`).join('')}</nav>`;
+  $('#rf').onclick = () => { toast('Refreshing…'); load(); };
+}
+root.addEventListener('click', (e) => { const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; history.replaceState(null, '', '#' + tab); window.scrollTo(0, 0); load(); } });
+let BADGE = {};
+async function counts() {
+  const c = (q) => q.then((r) => r.count || 0, () => 0);
+  const [k, l, r, s] = await Promise.all([
+    c(db.from('provider_verifications').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
+    c(db.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
+    c(db.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open')),
+    c(db.from('support_tickets').select('id', { count: 'exact', head: true }).eq('status', 'open')),
+  ]);
+  BADGE = { todo: k + l, reports: r, support: s };
+  if (navigator.setAppBadge) (k + l + r + s) ? navigator.setAppBadge(k + l + r + s).catch(() => {}) : navigator.clearAppBadge().catch(() => {});
+}
 async function load() {
   if (busy) return; busy = true;
   try {
-    const [kv, ls, live] = await Promise.all([
-      db.from('provider_verifications').select('*').eq('status', 'pending').order('created_at', { ascending: true }),
-      db.from('listings').select('id,user_id,title,category,suggested_category,price,description,provider_name,location,photos,created_at,updated_at').eq('status', 'pending').order('created_at', { ascending: true }),
-      db.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'active'),
-    ]);
-    const err = kv.error || ls.error;
-    if (err) { if (/permission denied|jwt/i.test(err.message)) { await db.auth.signOut(); return loginView('pw', 'Your login expired. Please sign in again.'); } throw err; }
-    const K = kv.data || [], L = ls.data || [];
-    const paths = K.flatMap((k) => [k.front_path, k.back_path, k.selfie_path, k.ssm_path]).filter(Boolean);
-    let urls = {};
-    if (paths.length) { const { data } = await db.storage.from('kyc-docs').createSignedUrls(paths, 1800); (data || []).forEach((x) => { if (x.signedUrl) urls[x.path] = x.signedUrl; }); }
-    render(K, L, live.count || 0, urls);
-    if (navigator.setAppBadge) (K.length + L.length) ? navigator.setAppBadge(K.length + L.length).catch(() => {}) : navigator.clearAppBadge().catch(() => {});
-  } catch (e) { toast('Could not load: ' + (e.message || e)); }
-  finally { busy = false; }
+    await counts();
+    if (tab === 'listings') await vListings(); else if (tab === 'reports') await vReports(); else if (tab === 'support') await vSupport(); else if (tab === 'users') await vUsers(); else await vTodo();
+  } catch (e) {
+    if (/permission denied|jwt/i.test(e.message || '')) { await db.auth.signOut(); return loginView('pw', 'Your login expired. Please sign in again.'); }
+    toast('Could not load: ' + (e.message || e));
+  } finally { busy = false; }
 }
+const chk = (r) => { if (r.error) throw r.error; return r.data || []; };
 
+/* ---------- To-do: ID checks + listings waiting ---------- */
+async function vTodo() {
+  const [K, L, live] = await Promise.all([
+    db.from('provider_verifications').select('*').eq('status', 'pending').order('created_at', { ascending: true }).then(chk),
+    db.from('listings').select('id,user_id,title,category,suggested_category,price,description,provider_name,location,photos,created_at,updated_at').eq('status', 'pending').order('created_at', { ascending: true }).then(chk),
+    db.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+  ]);
+  const paths = K.flatMap((k) => [k.front_path, k.back_path, k.selfie_path, k.ssm_path]).filter(Boolean);
+  const urls = {};
+  if (paths.length) { const { data } = await db.storage.from('kyc-docs').createSignedUrls(paths, 1800); (data || []).forEach((x) => { if (x.signedUrl) urls[x.path] = x.signedUrl; }); }
+  const pushOk = 'PushManager' in window && 'serviceWorker' in navigator;
+  const perm = window.Notification ? Notification.permission : 'denied', on = perm === 'granted' && localStorage.getItem('sv_push_ok');
+  shell('Servify Admin', `
+    <div class="stats"><div class="stat"><b>${K.length}</b><span>ID checks</span></div><div class="stat"><b>${L.length}</b><span>Listings</span></div><div class="stat"><b>${live.count || 0}</b><span>Live now</span></div></div>
+    ${pushOk ? `<div class="notif ${on ? 'on' : ''}">${on ? '<p>🔔 Notifications are on for this phone.</p><button class="btn b-ghost sm" id="ntest">Test</button>' : perm === 'denied' ? '<p>🔕 Notifications are blocked. Allow them for servifymy.com in your phone settings, then come back.</p>' : '<p>🔔 Get a notification when someone sends an ID check or a listing.</p><button class="btn b-acc sm" id="non">Turn on</button>'}</div>` : ''}
+    <h2>🪪 ID checks waiting (${K.length})</h2>${K.length ? K.map((k) => kycCard(k, urls)).join('') : '<div class="card empty"><div>✅</div>No ID checks waiting</div>'}
+    <h2>📋 Listings waiting (${L.length})</h2>${L.length ? L.map(lstCard).join('') : '<div class="card empty"><div>✅</div>No listings waiting</div>'}
+    <div class="foot"><a href="/admin.html">Desktop console</a> · <a href="#" id="so">Sign out</a></div>`, BADGE);
+  const non = $('#non'); if (non) non.onclick = enablePush;
+  const nt = $('#ntest'); if (nt) nt.onclick = testPush;
+  $('#so').onclick = async (e) => { e.preventDefault(); await db.auth.signOut(); loginView('pw'); };
+}
 function kycCard(k, urls) {
   const ph = (lbl, p) => p && urls[p] ? `<a href="${esc(urls[p])}" target="_blank" rel="noopener"><img src="${esc(urls[p])}" alt="${lbl}"><div class="lbl">${lbl}</div></a>` : '';
   const biz = k.provider_type === 'business';
@@ -135,60 +183,134 @@ function kycCard(k, urls) {
   <h3>${esc(biz ? (k.business_name || k.full_name) : k.full_name)}</h3><div class="sub">Sent ${ago(k.created_at)}</div>
   <dl class="kv"><dt>Name on MyKad</dt><dd>${esc(k.full_name)}</dd><dt>IC (last 4)</dt><dd>••••${esc(k.ic_last4 || '')}</dd><dt>Born</dt><dd>${esc(k.dob || '')} · ${esc(k.birth_state || '')} · ${k.gender === 'M' ? 'Male' : 'Female'}</dd>${biz ? `<dt>SSM no.</dt><dd>${esc(k.ssm_number || '')}</dd>` : ''}${k.contact_phone ? `<dt>Phone</dt><dd>${esc(k.contact_phone)}</dd>` : ''}</dl>
   <div class="ph">${ph('Front', k.front_path)}${ph('Back', k.back_path)}${ph('Selfie', k.selfie_path)}${ph('SSM', k.ssm_path)}</div>
-  <div class="acts"><button class="btn b-no" data-no="k:${esc(k.id)}">Reject</button><button class="btn b-ok" data-ok="k:${esc(k.id)}">✓ Approve</button></div>
-  <div class="why" id="why-k-${esc(k.id)}"><textarea placeholder="Reason (the provider will see this), e.g. Photo is blurry, please resend"></textarea><div class="acts"><button class="btn b-ghost" data-cancel="k:${esc(k.id)}">Cancel</button><button class="btn b-no" data-reject="k:${esc(k.id)}">Send rejection</button></div></div></div>`;
+  ${acts('k', k.id, 'Reject', '✓ Approve', 'Reason (the provider will see this), e.g. Photo is blurry, please resend')}</div>`;
 }
 function lstCard(l) {
   const pics = (l.photos || []).slice(0, 6).map((p) => `<a href="${esc(media(p))}" target="_blank" rel="noopener"><img src="${esc(media(p))}" alt="" loading="lazy"></a>`).join('');
   const price = parseFloat(l.price) > 0 ? 'RM ' + l.price : 'Ask for price';
   return `<div class="card" id="l-${esc(l.id)}"><span class="tag t-lst">📋 Listing · ${esc(l.category || '')}</span>
   <h3>${esc(l.title)}</h3><div class="sub">${esc(l.provider_name || '')} · ${esc(l.location || '')} · ${esc(price)} · ${ago(l.updated_at || l.created_at)}</div>
-  ${l.suggested_category ? `<div class="note">New category suggested: <b>${esc(l.suggested_category)}</b> (handle this in the full console)</div>` : ''}
+  ${l.suggested_category ? `<div class="note">New category suggested: <b>${esc(l.suggested_category)}</b><div class="row2"><button class="btn b-ghost sm" data-cat-add="${esc(l.id)}">Add as new category</button></div></div>` : ''}
   ${pics ? `<div class="ph">${pics}</div>` : ''}<div class="desc">${esc(l.description || '')}</div>
-  <div class="acts"><button class="btn b-no" data-no="l:${esc(l.id)}">Reject</button><button class="btn b-ok" data-ok="l:${esc(l.id)}">✓ Approve</button></div>
-  <div class="why" id="why-l-${esc(l.id)}"><textarea placeholder="Reason (the provider will see this), e.g. Please add real photos of your work"></textarea><div class="acts"><button class="btn b-ghost" data-cancel="l:${esc(l.id)}">Cancel</button><button class="btn b-no" data-reject="l:${esc(l.id)}">Send rejection</button></div></div></div>`;
+  ${acts('l', l.id, 'Reject', '✓ Approve', 'Reason (the provider will see this), e.g. Please add real photos of your work')}</div>`;
+}
+// shared Approve / Reject (with reason) block
+function acts(t, id, noLbl, okLbl, ph) {
+  return `<div class="acts"><button class="btn b-no" data-no="${t}:${esc(id)}">${noLbl}</button><button class="btn b-ok" data-ok="${t}:${esc(id)}">${okLbl}</button></div>
+  <div class="why" id="why-${t}-${esc(id)}"><textarea placeholder="${esc(ph)}"></textarea><div class="acts"><button class="btn b-ghost" data-cancel="${t}:${esc(id)}">Cancel</button><button class="btn b-no" data-reject="${t}:${esc(id)}">Send</button></div></div>`;
 }
 
-function render(K, L, live, urls) {
-  const pushOk = 'PushManager' in window && 'serviceWorker' in navigator;
-  const perm = window.Notification ? Notification.permission : 'denied';
-  root.innerHTML = `<div class="top"><img src="/admin-app/icon-192.png" alt=""><h1>Servify Admin</h1><button class="rf" id="rf">↻ Refresh</button></div>
-  <div class="wrap">
-    <div class="stats"><div class="stat"><b>${K.length}</b><span>ID checks</span></div><div class="stat"><b>${L.length}</b><span>Listings</span></div><div class="stat"><b>${live}</b><span>Live now</span></div></div>
-    ${pushOk ? `<div class="notif ${perm === 'granted' && localStorage.getItem('sv_push_ok') ? 'on' : ''}" id="nbox">${perm === 'granted' && localStorage.getItem('sv_push_ok') ? '<p>🔔 Notifications are on for this phone.</p><button class="btn b-ghost" id="ntest" style="padding:8px 12px;font-size:13px">Test</button>' : perm === 'denied' ? '<p>🔕 Notifications are blocked. Allow them for servifymy.com in your phone settings, then come back.</p>' : '<p>🔔 Get a notification when someone sends an ID check or a listing.</p><button class="btn b-acc" id="non" style="padding:9px 14px;font-size:13px">Turn on</button>'}</div>` : ''}
-    <div id="kyc"></div><h2>🪪 ID checks waiting (${K.length})</h2>${K.length ? K.map((k) => kycCard(k, urls)).join('') : '<div class="card empty"><div>✅</div>No ID checks waiting</div>'}
-    <div id="listings"></div><h2>📋 Listings waiting (${L.length})</h2>${L.length ? L.map(lstCard).join('') : '<div class="card empty"><div>✅</div>No listings waiting</div>'}
-    <div class="foot"><a href="/admin.html">Open full admin console</a> · <a href="#" id="so">Sign out</a></div>
-  </div>`;
-  $('#rf').onclick = () => { toast('Refreshing…'); load(); };
-  $('#so').onclick = async (e) => { e.preventDefault(); await db.auth.signOut(); loginView('pw'); };
-  const non = $('#non'); if (non) non.onclick = enablePush;
-  const nt = $('#ntest'); if (nt) nt.onclick = testPush;
-  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 100); }
+/* ---------- Listings: everything, with filters ---------- */
+let LF = 'active', LQ = '';
+async function vListings() {
+  let q = db.from('listings').select('id,title,category,price,provider_name,location,photos,status,suspension_reason,view_count,updated_at').order('updated_at', { ascending: false }).limit(200);
+  if (LF !== 'all') q = q.eq('status', LF);
+  const rows = (await q.then(chk)).filter((l) => !LQ || [l.title, l.provider_name, l.location, l.category].join(' ').toLowerCase().includes(LQ.toLowerCase()));
+  const chips = [['active', 'Live'], ['pending', 'Waiting'], ['paused', 'Paused'], ['suspended', 'Suspended'], ['rejected', 'Rejected'], ['all', 'All']];
+  shell('Listings', `<input class="in" id="lq" placeholder="Search title, provider, area…" value="${esc(LQ)}">
+    <div class="chips">${chips.map(([k, l]) => `<button class="${k === LF ? 'on' : ''}" data-lf="${k}">${l}</button>`).join('')}</div>
+    ${rows.length ? rows.map((l) => `<div class="card" id="L-${esc(l.id)}"><div class="lrow">${(l.photos || [])[0] ? `<img src="${esc(media(l.photos[0]))}" alt="" loading="lazy">` : '<div class="noimg">📋</div>'}<div style="flex:1;min-width:0">
+      <h3 class="one">${esc(l.title)}</h3><div class="sub">${esc(l.provider_name || '')} · ${esc(l.location || '')} · ${parseFloat(l.price) > 0 ? 'RM ' + esc(l.price) : 'Ask'} · 👁 ${l.view_count || 0}</div>
+      <span class="st st-${esc(l.status)}">${esc(l.status)}</span>${l.suspension_reason ? `<div class="sub" style="margin-top:4px">Reason: ${esc(l.suspension_reason)}</div>` : ''}</div></div>
+      <div class="acts">${l.status === 'active' ? `<a class="btn b-ghost" href="/provider-profile.html?id=${esc(l.id)}" target="_blank" rel="noopener">View</a><button class="btn b-no" data-no="S:${esc(l.id)}">Suspend</button>` : l.status === 'pending' ? `<button class="btn b-ok" data-tab="todo">Review in To-do</button>` : `<button class="btn b-ok" data-restore="${esc(l.id)}">Make live again</button>`}</div>
+      <div class="why" id="why-S-${esc(l.id)}"><textarea placeholder="Reason (the provider will see this)"></textarea><div class="acts"><button class="btn b-ghost" data-cancel="S:${esc(l.id)}">Cancel</button><button class="btn b-no" data-reject="S:${esc(l.id)}">Suspend listing</button></div></div></div>`).join('') : '<div class="card empty"><div>📭</div>Nothing here</div>'}`, BADGE);
+  const lq = $('#lq'); let tmr; lq.oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { LQ = lq.value.trim(); load().then(() => { const n = $('#lq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 400); };
 }
 
+/* ---------- Reports ---------- */
+let RF = 'open';
+async function vReports() {
+  let q = db.from('reports').select('*').order('created_at', { ascending: false }).limit(100); if (RF !== 'all') q = q.eq('status', RF);
+  const rows = await q.then(chk);
+  const ids = [...new Set(rows.map((r) => r.listing_id).filter(Boolean))];
+  const ls = ids.length ? await db.from('listings').select('id,title,provider_name,status').in('id', ids).then(chk) : [];
+  const LM = Object.fromEntries(ls.map((l) => [l.id, l]));
+  shell('Reports', `<div class="chips">${[['open', 'Open'], ['resolved', 'Resolved'], ['dismissed', 'Dismissed'], ['all', 'All']].map(([k, l]) => `<button class="${k === RF ? 'on' : ''}" data-rf="${k}">${l}</button>`).join('')}</div>
+    ${rows.length ? rows.map((r) => { const l = LM[r.listing_id] || {}; return `<div class="card"><span class="tag t-rep">🚩 ${esc(r.reason || 'Report')}</span>
+      <h3>${esc(l.title || 'Listing removed')}</h3><div class="sub">${esc(l.provider_name || '')} · listing ${esc(l.status || '—')} · ${ago(r.created_at)}</div>
+      ${r.details ? `<div class="desc" style="max-height:none">“${esc(r.details)}”</div>` : ''}<span class="st st-${esc(r.status)}">${esc(r.status)}</span>
+      <div class="acts">${r.status === 'open' ? `${l.id && l.status === 'active' ? `<button class="btn b-no" data-rsusp="${esc(r.id)}|${esc(l.id)}">Suspend listing</button>` : ''}<button class="btn b-ghost" data-rst="${esc(r.id)}|dismissed">Dismiss</button><button class="btn b-ok" data-rst="${esc(r.id)}|resolved">Resolved</button>` : `<button class="btn b-ghost" data-rst="${esc(r.id)}|open">Reopen</button>`}${l.id ? `<a class="btn b-ghost" href="/provider-profile.html?id=${esc(l.id)}" target="_blank" rel="noopener">View</a>` : ''}</div></div>`; }).join('') : '<div class="card empty"><div>✅</div>No reports here</div>'}`, BADGE);
+}
+
+/* ---------- Support ---------- */
+let SF = 'open';
+async function vSupport() {
+  let q = db.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(100); if (SF !== 'all') q = q.eq('status', SF);
+  const rows = await q.then(chk);
+  shell('Support', `<div class="chips">${[['open', 'New'], ['waiting', 'Replied'], ['solved', 'Solved'], ['all', 'All']].map(([k, l]) => `<button class="${k === SF ? 'on' : ''}" data-sf="${k}">${l}</button>`).join('')}</div>
+    ${rows.length ? rows.map((t) => `<div class="card"><span class="tag t-sup">💬 ${esc(String(t.topic || 'other').replace(/_/g, ' '))}</span>
+      <h3>${esc(t.subject || '')}</h3><div class="sub">${ago(t.created_at)} · ${esc(t.status)}</div>
+      <div class="desc" style="max-height:none">${esc(t.message || '')}</div>
+      ${t.admin_reply ? `<div class="note"><b>Your reply:</b> ${esc(t.admin_reply)}</div>` : ''}
+      <textarea class="in" id="rp-${esc(t.id)}" placeholder="Write a reply (they get it in the app/email)…" style="min-height:70px;margin-top:8px"></textarea>
+      <div class="acts">${t.status !== 'solved' ? `<button class="btn b-ghost" data-solve="${esc(t.id)}">Mark solved</button>` : `<button class="btn b-ghost" data-reopen="${esc(t.id)}">Reopen</button>`}<button class="btn b-acc" data-reply="${esc(t.id)}">Send reply</button></div></div>`).join('') : '<div class="card empty"><div>✅</div>No requests here</div>'}`, BADGE);
+}
+
+/* ---------- Users ---------- */
+let UQ = '', USERS = null;
+async function vUsers() {
+  if (!USERS) { const res = await db.functions.invoke('admin-users'); if (res.error || res.data?.error) throw new Error(res.data?.error || res.error.message); USERS = res.data.users || []; }
+  const rows = USERS.filter((u) => !UQ || [u.email, u.full_name, u.role].join(' ').toLowerCase().includes(UQ.toLowerCase())).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 150);
+  const n = (r) => USERS.filter((u) => u.role === r).length;
+  shell('Users', `<div class="stats"><div class="stat"><b>${USERS.length}</b><span>Accounts</span></div><div class="stat"><b>${n('provider')}</b><span>Providers</span></div><div class="stat"><b>${n('seeker')}</b><span>Customers</span></div></div>
+    <input class="in" id="uq" placeholder="Search email or name…" value="${esc(UQ)}">
+    ${rows.map((u) => `<div class="card"><h3 class="one">${esc(u.full_name || u.email)}</h3><div class="sub one">${esc(u.email)} · joined ${ago(u.created_at)}${u.last_sign_in_at ? ' · seen ' + ago(u.last_sign_in_at) : ''}</div>
+      <div class="acts" style="align-items:center"><select class="in" style="margin:0;flex:1" data-role="${esc(u.id)}">${['seeker', 'provider', 'moderator', 'admin'].map((r) => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r === 'seeker' ? 'Customer' : r[0].toUpperCase() + r.slice(1)}</option>`).join('')}</select>
+      ${u.id === ME ? '' : `<button class="btn ${u.banned ? 'b-ok' : 'b-no'}" data-ban="${esc(u.id)}|${u.banned ? '0' : '1'}">${u.banned ? 'Unban' : 'Ban'}</button>`}</div></div>`).join('')}`, BADGE);
+  const uq = $('#uq'); let tmr; uq.oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { UQ = uq.value.trim(); vUsers().then(() => { const x = $('#uq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }); }, 300); };
+}
+
+/* ---------- all buttons ---------- */
+async function run(q, msg) { const { error } = await q; if (error) { toast(error.message); return false; } toast(msg); return true; }
 root.addEventListener('click', async (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  const ok = b.dataset.ok, no = b.dataset.no, rej = b.dataset.reject, can = b.dataset.cancel;
-  if (no || can) { const [t, id] = (no || can).split(':'); document.getElementById(`why-${t}-${id}`).classList.toggle('show', !!no); return; }
-  if (ok) {
-    const [t, id] = ok.split(':'); b.disabled = true;
-    const q = t === 'k' ? db.from('provider_verifications').update({ status: 'approved', reject_reason: null }).eq('id', id)
-                        : db.from('listings').update({ status: 'active', suspension_reason: null }).eq('id', id);
-    const { error } = await q; if (error) { b.disabled = false; return toast(error.message); }
-    toast(t === 'k' ? '✅ ID approved: provider is verified' : '✅ Listing approved and live'); done(t, id);
-  }
-  if (rej) {
-    const [t, id] = rej.split(':'); const reason = document.querySelector(`#why-${t}-${id} textarea`).value.trim();
-    if (reason.length < 5) return toast('Please write a short reason for the provider.');
-    b.disabled = true;
-    const q = t === 'k' ? db.from('provider_verifications').update({ status: 'rejected', reject_reason: reason }).eq('id', id)
-                        : db.from('listings').update({ status: 'rejected', suspension_reason: reason }).eq('id', id);
-    const { error } = await q; if (error) { b.disabled = false; return toast(error.message); }
-    toast('Rejected. The provider will be told why.'); done(t, id);
-  }
+  const b = e.target.closest('button'); if (!b || b.dataset.tab) return; const d = b.dataset;
+  if (d.lf) { LF = d.lf; return load(); } if (d.rf) { RF = d.rf; return load(); } if (d.sf) { SF = d.sf; return load(); }
+  if (d.no || d.cancel) { const [t, id] = (d.no || d.cancel).split(':'); document.getElementById(`why-${t}-${id}`).classList.toggle('show', !!d.no); return; }
+  b.disabled = true;
+  try {
+    if (d.ok) {
+      const [t, id] = d.ok.split(':');
+      if (t === 'k' && await run(db.from('provider_verifications').update({ status: 'approved', reject_reason: null }).eq('id', id), '✅ ID approved: provider is verified')) { await log('kyc_approve', 'provider_verifications', id); return load(); }
+      if (t === 'l' && await run(db.from('listings').update({ status: 'active', suspension_reason: null }).eq('id', id), '✅ Listing approved and live')) { await log('approve_listing', 'listings', id); return load(); }
+    }
+    if (d.reject) {
+      const [t, id] = d.reject.split(':'); const reason = document.querySelector(`#why-${t}-${id} textarea`).value.trim();
+      if (reason.length < 5) { toast('Please write a short reason for the provider.'); return; }
+      if (t === 'k' && await run(db.from('provider_verifications').update({ status: 'rejected', reject_reason: reason }).eq('id', id), 'ID check rejected')) { await log('kyc_reject', 'provider_verifications', id, { reason }); return load(); }
+      if (t === 'l' && await run(db.from('listings').update({ status: 'rejected', suspension_reason: reason }).eq('id', id), 'Listing rejected')) { await log('reject_listing', 'listings', id, { reason }); return load(); }
+      if (t === 'S' && await run(db.from('listings').update({ status: 'suspended', suspension_reason: reason }).eq('id', id), 'Listing suspended')) { await log('suspend_listing', 'listings', id, { reason }); return load(); }
+    }
+    if (d.restore && await run(db.from('listings').update({ status: 'active', suspension_reason: null }).eq('id', d.restore), 'Listing is live again')) { await log('restore_listing', 'listings', d.restore); return load(); }
+    if (d.catAdd) {
+      const { data: l } = await db.from('listings').select('suggested_category').eq('id', d.catAdd).maybeSingle(); if (!l || !l.suggested_category) return;
+      const label = (prompt('Category name (as customers will see it):', l.suggested_category) || '').trim().replace(/\s+/g, ' ').slice(0, 40); if (label.length < 2) return;
+      const r1 = await db.from('custom_categories').upsert({ slug: label, label }, { onConflict: 'slug' }); if (r1.error) return toast(r1.error.message);
+      if (await run(db.from('listings').update({ category: label, suggested_category: null }).eq('id', d.catAdd), 'Category “' + label + '” added')) return load();
+    }
+    if (d.rst) { const [id, st] = d.rst.split('|'); if (await run(db.from('reports').update({ status: st }).eq('id', id), st === 'open' ? 'Report reopened' : 'Report ' + st)) { await log('report_' + st, 'reports', id); return load(); } }
+    if (d.rsusp) {
+      const [rid, lid] = d.rsusp.split('|'); const reason = prompt('Reason for suspending (the provider will see this):', 'Reported by a customer – under review'); if (!reason) return;
+      if (await run(db.from('listings').update({ status: 'suspended', suspension_reason: reason }).eq('id', lid), 'Listing suspended')) { await db.from('reports').update({ status: 'resolved' }).eq('id', rid); await log('suspend_listing', 'listings', lid, { reason, report: rid }); return load(); }
+    }
+    if (d.reply) {
+      const text = ($('#rp-' + d.reply).value || '').trim(); if (text.length < 2) { toast('Type a reply first.'); return; }
+      if (await run(db.from('support_tickets').update({ admin_reply: text, status: 'waiting', updated_at: new Date().toISOString() }).eq('id', d.reply), 'Reply sent')) { await log('ticket_reply', 'support_tickets', d.reply); return load(); }
+    }
+    if (d.solve && await run(db.from('support_tickets').update({ status: 'solved', updated_at: new Date().toISOString() }).eq('id', d.solve), 'Marked solved')) { await log('ticket_solved', 'support_tickets', d.solve); return load(); }
+    if (d.reopen && await run(db.from('support_tickets').update({ status: 'open', updated_at: new Date().toISOString() }).eq('id', d.reopen), 'Reopened')) return load();
+    if (d.ban) {
+      const [uid, on] = d.ban.split('|'); if (!confirm(on === '1' ? 'Ban this user? They are signed out and their listings are hidden.' : 'Unban this user?')) return;
+      const res = await db.functions.invoke('admin-ban-user', { body: { userId: uid, suspend: on === '1' } });
+      if (res.error || res.data?.error) { toast(res.data?.error || res.error.message); return; }
+      await log(on === '1' ? 'ban_user' : 'unban_user', 'profiles', uid); toast(on === '1' ? 'User banned' : 'User unbanned'); USERS = null; return load();
+    }
+  } finally { b.disabled = false; }
 });
-function done(t, id) { const c = document.getElementById(`${t}-${id}`); if (c) { c.style.transition = 'opacity .25s'; c.style.opacity = '0'; } setTimeout(load, 300); }
+root.addEventListener('change', async (e) => {
+  const s = e.target.closest('select[data-role]'); if (!s) return;
+  if (!confirm('Change this account to ' + s.value + '?')) { USERS = null; return load(); }
+  if (await run(db.from('profiles').update({ role: s.value }).eq('id', s.dataset.role), 'Role updated')) { await log('set_role', 'profiles', s.dataset.role, { role: s.value }); USERS = null; load(); }
+});
 
 /* ---------- notifications ---------- */
 function b64(s) { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); }
@@ -213,7 +335,7 @@ async function testPush() {
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/admin-app/sw.js', { scope: '/admin-app/' }).catch(() => {});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.querySelector('.top')) load(); });
-window.addEventListener('hashchange', () => { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ behavior: 'smooth' }); });
+window.addEventListener('hashchange', () => { const t = location.hash.slice(1).split('/')[0]; if (TABS.some((x) => x[0] === t) && t !== tab) { tab = t; load(); } else if (t === 'kyc' || t === 'listings') { tab = t === 'kyc' ? 'todo' : tab; } });
 start();
 </script>
 </body>
