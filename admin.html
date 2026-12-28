@@ -462,6 +462,9 @@ async function loadAll() {
     db.from('reviews').select('id,listing_id,rating,created_at').limit(2000),
   ]);
   const firstErr = [l, p, pr, r, c, a, rv].find((x) => x.error);
+  if (firstErr && /permission denied|jwt|JWT/.test(firstErr.error.message || '')) { // login ran out: go back to sign-in instead of showing errors
+    toast('Your admin login has expired. Please sign in again.', true); await db.auth.signOut().catch(() => {}); setTimeout(() => location.reload(), 1200); return;
+  }
   if (firstErr) toast('Some data failed to load: ' + firstErr.error.message, true);
   S.listings = l.data || []; S.profiles = p.data || []; S.reports = r.data || []; S.contacts = c.data || []; S.actions = a.data || []; S.reviews = rv.data || [];
   S.providers = Object.fromEntries((pr.data || []).map((x) => [x.id, x]));

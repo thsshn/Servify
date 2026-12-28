@@ -470,7 +470,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
   .profile-info-bar { padding: 0 20px 24px; }
   .profile-tabs { padding: 0 20px; overflow-x: auto; }
   .profile-body { padding: 24px 20px; grid-template-columns: 1fr; }
-  .profile-sidebar { order: -1; }
+  .profile-sidebar { order: 1; } /* tab content first, location/hours after */
   .gallery-grid { grid-template-columns: repeat(3,1fr); }
   .form-row { grid-template-columns: 1fr; }
 }
@@ -484,6 +484,14 @@ textarea.form-control { resize: vertical; min-height: 90px; }
   .stats-row { flex-wrap: wrap; }
   .stat-box { min-width: 50%; }
   .gallery-grid { grid-template-columns: repeat(2,1fr); }
+}
+.sv-wa{background:#25D366!important;color:#fff!important;border-color:#25D366!important;font-weight:700}
+.sv-wa:hover{background:#1ebe5b!important}
+@media (max-width:580px){
+  nav{padding:0 12px!important}
+  .nav-right{gap:6px!important}
+  .nav-right > span{display:none!important}
+  .nav-right .btn,.nav-right a,.nav-right button{padding:7px 11px!important;font-size:.8rem!important;white-space:nowrap;min-height:0!important;height:auto!important}
 }
 :focus-visible{outline:3px solid #c2410c !important;outline-offset:2px}
 /* Visitors (?id=…) never see owner controls, not even for a moment while the page loads */
@@ -720,7 +728,7 @@ SessionGuard.init();
     </div>
 
     <div class="profile-actions" id="profile-actions">
-      <button class="btn btn-ghost btn-sm" onclick="openWhatsApp()">💬 WhatsApp</button>
+      <button class="btn btn-sm sv-wa" onclick="openWhatsApp()">💬 WhatsApp</button>
       <button class="btn btn-accent" onclick="openModal('edit-profile-modal')" id="edit-profile-action-btn">✏️ Edit Profile</button>
       <button class="btn btn-ghost btn-sm" onclick="reportListing()" title="Report this listing" style="color:var(--muted);font-size:0.82rem;">🚩 Report</button>
     </div>
@@ -1808,6 +1816,7 @@ function switchTab(name) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
   event.currentTarget.classList.add('active');
+  if (window.innerWidth < 960) { const bar = event.currentTarget.closest('.profile-tabs'); if (bar) { const t = bar.getBoundingClientRect().top; const navH = (document.querySelector('nav') || { offsetHeight: 64 }).offsetHeight; if (t < navH || t > 160) window.scrollTo({ top: t + window.scrollY - navH - 4, behavior: 'smooth' }); } }
 }
 
 // ── APPLY DATA ──
