@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c0d05">
+<meta name="robots" content="noindex, nofollow">
+<title>Servify Admin</title>
+<link rel="manifest" href="/admin-app/manifest.webmanifest">
+<link rel="icon" href="/admin-app/icon-192.png">
+<link rel="apple-touch-icon" href="/admin-app/icon-192.png">
+<style>
+:root{--bg:#f5f2eb;--card:#fff;--ink:#1c0d05;--muted:#7a6d60;--line:#ebe4db;--accent:#e8521a;--green:#16a34a;--red:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:12px}
+.top img{width:34px;height:34px;border-radius:9px}
+.top h1{font-size:18px;font-weight:800;flex:1}
+.top .rf{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px}
+.wrap{max-width:620px;margin:0 auto;padding:16px 14px 90px}
+.stats{display:flex;gap:8px;margin-bottom:14px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.notif{display:flex;align-items:center;gap:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.notif p{flex:1;font-size:13.5px}
+.notif.on{background:#ecfdf3;border-color:#bbf7d0}
+.btn{border-radius:12px;padding:11px 16px;font-weight:700;font-size:14px}
+.b-acc{background:var(--accent);color:#fff}.b-ok{background:var(--green);color:#fff}.b-no{background:#fff;color:var(--red);border:1.5px solid #fecaca}.b-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(28,13,5,.04)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;margin-bottom:8px}
+.t-kyc{background:#eef2ff;color:#4338ca}.t-lst{background:#fff4ec;color:#c2410c}
+.card h3{font-size:17px;margin-bottom:2px}
+.sub{color:var(--muted);font-size:13.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:13.5px}.kv dt{color:var(--muted)}
+.ph{display:flex;gap:8px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
+.ph a{flex:0 0 auto}.ph img{height:120px;border-radius:10px;border:1px solid var(--line);display:block;background:#eee}
+.ph .lbl{font-size:11px;color:var(--muted);margin-top:3px;text-align:center}
+.desc{font-size:13.5px;white-space:pre-wrap;max-height:4.4em;overflow:hidden;margin:6px 0}
+.note{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+.acts{display:flex;gap:8px;margin-top:12px}.acts .btn{flex:1}
+.why{display:none;margin-top:10px}.why.show{display:block}
+.why textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;min-height:70px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}.empty div{font-size:40px;margin-bottom:6px}
+.login{max-width:380px;margin:40px auto;padding:0 18px}
+.login img{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto 12px}
+.login h1{text-align:center;font-size:22px;margin-bottom:4px}.login p{text-align:center;color:var(--muted);margin-bottom:18px;font-size:14px}
+.in{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-size:16px;margin-bottom:10px;background:#fff}
+.err{color:var(--red);font-size:13.5px;min-height:20px;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.foot{text-align:center;margin-top:20px;font-size:13px}.foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<script src="/app/vendor/supabase.js"></script>
+<script>
+'use strict';
+const SB_URL = 'https://cdxxltgowjlfbhcqjqkr.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNkeHhsdGdvd2psZmJoY3FqcWtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1MDU3OTQsImV4cCI6MjA5MjA4MTc5NH0.WCyz_pEqI0a_NHCYyIY_eF6YCj-4PKmQQUTc4i5vWF4';
+const VAPID = 'BBccYA5Qod-OWSgRdKSAk9R_atW0c-O5UA9ufE9B8c4VDdUn_ndjogknctVDbgB0ph2W7rVrHRJ2mC2OZ_7ejN4';
+const db = supabase.createClient(SB_URL, SB_ANON, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'sv-admin-app' } });
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const root = $('#root');
+let T; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(T); T = setTimeout(() => t.classList.remove('show'), 2600); }
+const media = (p) => !p ? '' : /^https?:/.test(p) ? p : SB_URL + '/storage/v1/object/public/provider-media/' + String(p).split('/').map(encodeURIComponent).join('/');
+const ago = (d) => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+
+/* ---------- sign in (password + 6-digit code) ---------- */
+function loginView(step, msg) {
+  root.innerHTML = `<div class="login"><img src="/admin-app/icon-192.png" alt=""><h1>Servify Admin</h1><p>${step === 'code' ? 'Enter the 6-digit code from your authenticator app.' : 'Sign in with your admin account.'}</p>
+  <form id="lf">${step === 'code'
+    ? '<input class="in" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" autofocus>'
+    : '<input class="in" id="em" type="email" autocomplete="username" placeholder="Email"><input class="in" id="pw" type="password" autocomplete="current-password" placeholder="Password">'}
+  <div class="err" id="err">${esc(msg || '')}</div><button class="btn b-acc" style="width:100%" id="go">${step === 'code' ? 'Verify' : 'Sign in'}</button></form></div>`;
+  $('#lf').onsubmit = async (e) => {
+    e.preventDefault(); const err = $('#err'); err.textContent = ''; $('#go').disabled = true;
+    try {
+      if (step === 'code') {
+        const { data: f } = await db.auth.mfa.listFactors(); const totp = (f && f.totp || []).find((x) => x.status === 'verified');
+        const { error } = await db.auth.mfa.challengeAndVerify({ factorId: totp.id, code: $('#code').value.trim() });
+        if (error) throw error;
+      } else {
+        const { error } = await db.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
+        if (error) throw error;
+      }
+      start();
+    } catch (x) { err.textContent = x.message || 'Could not sign in'; $('#go').disabled = false; }
+  };
+}
+
+async function start() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return loginView('pw');
+  const { data: aal } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') return loginView('code');
+  const { data: me } = await db.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+  if (!me || me.role !== 'admin') { await db.auth.signOut(); return loginView('pw', 'This account is not an admin.'); }
+  load();
+}
+
+/* ---------- to-do list ---------- */
+let busy = false;
+async function load() {
+  if (busy) return; busy = true;
+  try {
+    const [kv, ls, live] = await Promise.all([
+      db.from('provider_verifications').select('*').eq('status', 'pending').order('created_at', { ascending: true }),
+      db.from('listings').select('id,user_id,title,category,suggested_category,price,description,provider_name,location,photos,created_at,updated_at').eq('status', 'pending').order('created_at', { ascending: true }),
+      db.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+    ]);
+    const err = kv.error || ls.error;
+    if (err) { if (/permission denied|jwt/i.test(err.message)) { await db.auth.signOut(); return loginView('pw', 'Your login expired. Please sign in again.'); } throw err; }
+    const K = kv.data || [], L = ls.data || [];
+    const paths = K.flatMap((k) => [k.front_path, k.back_path, k.selfie_path, k.ssm_path]).filter(Boolean);
+    let urls = {};
+    if (paths.length) { const { data } = await db.storage.from('kyc-docs').createSignedUrls(paths, 1800); (data || []).forEach((x) => { if (x.signedUrl) urls[x.path] = x.signedUrl; }); }
+    render(K, L, live.count || 0, urls);
+    if (navigator.setAppBadge) (K.length + L.length) ? navigator.setAppBadge(K.length + L.length).catch(() => {}) : navigator.clearAppBadge().catch(() => {});
+  } catch (e) { toast('Could not load: ' + (e.message || e)); }
+  finally { busy = false; }
+}
+
+function kycCard(k, urls) {
+  const ph = (lbl, p) => p && urls[p] ? `<a href="${esc(urls[p])}" target="_blank" rel="noopener"><img src="${esc(urls[p])}" alt="${lbl}"><div class="lbl">${lbl}</div></a>` : '';
+  const biz = k.provider_type === 'business';
+  return `<div class="card" id="k-${esc(k.id)}"><span class="tag t-kyc">🪪 ID check · ${biz ? 'Business' : 'Individual'}</span>
+  <h3>${esc(biz ? (k.business_name || k.full_name) : k.full_name)}</h3><div class="sub">Sent ${ago(k.created_at)}</div>
+  <dl class="kv"><dt>Name on MyKad</dt><dd>${esc(k.full_name)}</dd><dt>IC (last 4)</dt><dd>••••${esc(k.ic_last4 || '')}</dd><dt>Born</dt><dd>${esc(k.dob || '')} · ${esc(k.birth_state || '')} · ${k.gender === 'M' ? 'Male' : 'Female'}</dd>${biz ? `<dt>SSM no.</dt><dd>${esc(k.ssm_number || '')}</dd>` : ''}${k.contact_phone ? `<dt>Phone</dt><dd>${esc(k.contact_phone)}</dd>` : ''}</dl>
+  <div class="ph">${ph('Front', k.front_path)}${ph('Back', k.back_path)}${ph('Selfie', k.selfie_path)}${ph('SSM', k.ssm_path)}</div>
+  <div class="acts"><button class="btn b-no" data-no="k:${esc(k.id)}">Reject</button><button class="btn b-ok" data-ok="k:${esc(k.id)}">✓ Approve</button></div>
+  <div class="why" id="why-k-${esc(k.id)}"><textarea placeholder="Reason (the provider will see this), e.g. Photo is blurry, please resend"></textarea><div class="acts"><button class="btn b-ghost" data-cancel="k:${esc(k.id)}">Cancel</button><button class="btn b-no" data-reject="k:${esc(k.id)}">Send rejection</button></div></div></div>`;
+}
+function lstCard(l) {
+  const pics = (l.photos || []).slice(0, 6).map((p) => `<a href="${esc(media(p))}" target="_blank" rel="noopener"><img src="${esc(media(p))}" alt="" loading="lazy"></a>`).join('');
+  const price = parseFloat(l.price) > 0 ? 'RM ' + l.price : 'Ask for price';
+  return `<div class="card" id="l-${esc(l.id)}"><span class="tag t-lst">📋 Listing · ${esc(l.category || '')}</span>
+  <h3>${esc(l.title)}</h3><div class="sub">${esc(l.provider_name || '')} · ${esc(l.location || '')} · ${esc(price)} · ${ago(l.updated_at || l.created_at)}</div>
+  ${l.suggested_category ? `<div class="note">New category suggested: <b>${esc(l.suggested_category)}</b> (handle this in the full console)</div>` : ''}
+  ${pics ? `<div class="ph">${pics}</div>` : ''}<div class="desc">${esc(l.description || '')}</div>
+  <div class="acts"><button class="btn b-no" data-no="l:${esc(l.id)}">Reject</button><button class="btn b-ok" data-ok="l:${esc(l.id)}">✓ Approve</button></div>
+  <div class="why" id="why-l-${esc(l.id)}"><textarea placeholder="Reason (the provider will see this), e.g. Please add real photos of your work"></textarea><div class="acts"><button class="btn b-ghost" data-cancel="l:${esc(l.id)}">Cancel</button><button class="btn b-no" data-reject="l:${esc(l.id)}">Send rejection</button></div></div></div>`;
+}
+
+function render(K, L, live, urls) {
+  const pushOk = 'PushManager' in window && 'serviceWorker' in navigator;
+  const perm = window.Notification ? Notification.permission : 'denied';
+  root.innerHTML = `<div class="top"><img src="/admin-app/icon-192.png" alt=""><h1>Servify Admin</h1><button class="rf" id="rf">↻ Refresh</button></div>
+  <div class="wrap">
+    <div class="stats"><div class="stat"><b>${K.length}</b><span>ID checks</span></div><div class="stat"><b>${L.length}</b><span>Listings</span></div><div class="stat"><b>${live}</b><span>Live now</span></div></div>
+    ${pushOk ? `<div class="notif ${perm === 'granted' && localStorage.getItem('sv_push_ok') ? 'on' : ''}" id="nbox">${perm === 'granted' && localStorage.getItem('sv_push_ok') ? '<p>🔔 Notifications are on for this phone.</p><button class="btn b-ghost" id="ntest" style="padding:8px 12px;font-size:13px">Test</button>' : perm === 'denied' ? '<p>🔕 Notifications are blocked. Allow them for servifymy.com in your phone settings, then come back.</p>' : '<p>🔔 Get a notification when someone sends an ID check or a listing.</p><button class="btn b-acc" id="non" style="padding:9px 14px;font-size:13px">Turn on</button>'}</div>` : ''}
+    <div id="kyc"></div><h2>🪪 ID checks waiting (${K.length})</h2>${K.length ? K.map((k) => kycCard(k, urls)).join('') : '<div class="card empty"><div>✅</div>No ID checks waiting</div>'}
+    <div id="listings"></div><h2>📋 Listings waiting (${L.length})</h2>${L.length ? L.map(lstCard).join('') : '<div class="card empty"><div>✅</div>No listings waiting</div>'}
+    <div class="foot"><a href="/admin.html">Open full admin console</a> · <a href="#" id="so">Sign out</a></div>
+  </div>`;
+  $('#rf').onclick = () => { toast('Refreshing…'); load(); };
+  $('#so').onclick = async (e) => { e.preventDefault(); await db.auth.signOut(); loginView('pw'); };
+  const non = $('#non'); if (non) non.onclick = enablePush;
+  const nt = $('#ntest'); if (nt) nt.onclick = testPush;
+  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 100); }
+}
+
+root.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ok = b.dataset.ok, no = b.dataset.no, rej = b.dataset.reject, can = b.dataset.cancel;
+  if (no || can) { const [t, id] = (no || can).split(':'); document.getElementById(`why-${t}-${id}`).classList.toggle('show', !!no); return; }
+  if (ok) {
+    const [t, id] = ok.split(':'); b.disabled = true;
+    const q = t === 'k' ? db.from('provider_verifications').update({ status: 'approved', reject_reason: null }).eq('id', id)
+                        : db.from('listings').update({ status: 'active', suspension_reason: null }).eq('id', id);
+    const { error } = await q; if (error) { b.disabled = false; return toast(error.message); }
+    toast(t === 'k' ? '✅ ID approved: provider is verified' : '✅ Listing approved and live'); done(t, id);
+  }
+  if (rej) {
+    const [t, id] = rej.split(':'); const reason = document.querySelector(`#why-${t}-${id} textarea`).value.trim();
+    if (reason.length < 5) return toast('Please write a short reason for the provider.');
+    b.disabled = true;
+    const q = t === 'k' ? db.from('provider_verifications').update({ status: 'rejected', reject_reason: reason }).eq('id', id)
+                        : db.from('listings').update({ status: 'rejected', suspension_reason: reason }).eq('id', id);
+    const { error } = await q; if (error) { b.disabled = false; return toast(error.message); }
+    toast('Rejected. The provider will be told why.'); done(t, id);
+  }
+});
+function done(t, id) { const c = document.getElementById(`${t}-${id}`); if (c) { c.style.transition = 'opacity .25s'; c.style.opacity = '0'; } setTimeout(load, 300); }
+
+/* ---------- notifications ---------- */
+function b64(s) { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); }
+async function enablePush() {
+  try {
+    const perm = await Notification.requestPermission(); if (perm !== 'granted') { toast('Notifications were not allowed.'); return load(); }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID) });
+    const j = sub.toJSON();
+    const { error } = await db.from('admin_push_subs').upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+    if (error) throw error;
+    localStorage.setItem('sv_push_ok', '1'); toast('🔔 Notifications are on'); load();
+  } catch (e) { toast('Could not turn on notifications: ' + (e.message || e)); }
+}
+async function testPush() {
+  const { data: { session } } = await db.auth.getSession();
+  const r = await fetch(SB_URL + '/functions/v1/ops-worker', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_ANON, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ action: 'push_test' }) });
+  const j = await r.json().catch(() => ({}));
+  toast(j.pushed ? 'Test sent – check your notifications' : 'Test failed: ' + (j.error || 'no devices registered'));
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/admin-app/sw.js', { scope: '/admin-app/' }).catch(() => {});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.querySelector('.top')) load(); });
+window.addEventListener('hashchange', () => { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ behavior: 'smooth' }); });
+start();
+</script>
+</body>
+</html>
