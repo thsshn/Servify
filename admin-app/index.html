@@ -516,6 +516,7 @@ const S = {
   page: 'overview', listingTab: 'all', listingQ: '', providerTab: 'all', providerQ: '', userTab: 'all', userQ: '',
   reportTab: 'open', contactQ: '', queueId: null, drawer: null, loadedAt: null,
   flags: [], flagsReady: false, tickets: [], ticketsReady: false, ticketTab: 'open',
+  leads: [], leadEvents: [], leadError: null, leadQ: '', leadTab: 'all',
 };
 const isAdmin = () => S.role === 'admin';
 const profileById = (id) => S.profiles.find((p) => p.id === id);
@@ -584,6 +585,12 @@ async function loadAll() {
     if (kv.error) toast('Could not load IC verifications: ' + kv.error.message, true); else S.kyc = (kv.data || []).map((k) => { delete k.ic_hash; return k; });
     const ff = await db.rpc('admin_fraud_flags');
     S.flags = ff.error ? [] : (ff.data || []); S.flagsReady = !ff.error;
+    const [leadRows, leadEvents] = await Promise.all([
+      db.from('lead_prospects').select('*').order('created_at', { ascending: false }).limit(500),
+      db.from('lead_outreach_events').select('*').order('created_at', { ascending: false }).limit(500),
+    ]);
+    S.leadError = leadRows.error || leadEvents.error ? (leadRows.error || leadEvents.error).message : null;
+    S.leads = leadRows.data || []; S.leadEvents = leadEvents.data || [];
     const tk = await db.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(500);
     S.tickets = tk.error ? [] : (tk.data || []); S.ticketsReady = !tk.error;
     try {
@@ -797,6 +804,7 @@ const PAGES = [
   { id: 'tickets', label: 'Support inbox', icon: 'mail', sub: 'Help requests from customers and providers', adminOnly: true, count: () => S.tickets.filter((t) => t.status === 'open').length },
   { id: 'flags', label: 'Fraud flags', icon: 'flag', sub: 'Accounts that share a phone, SSM or MyKad, and repeat problems', adminOnly: true, count: () => S.flags.length, quiet: true },
   { id: 'enquiries', label: 'Enquiries', icon: 'mail', sub: 'Messages sent through Servify', count: () => S.contacts.filter((c) => c.status === 'new' && !c.listing_id).length, quiet: true },
+  { id: 'leads', label: 'Lead Engine', icon: 'activity', sub: 'See every prospect discovered and every outreach action', adminOnly: true, count: () => S.leads.filter((x) => x.status === 'new').length, quiet: true },
   { group: 'Manage' },
   { id: 'listings', label: 'Listings', icon: 'list', sub: 'Every listing on the marketplace' },
   { id: 'providers', label: 'Providers', icon: 'store', sub: 'Free beta – no payments', count: () => 0, quiet: true },
@@ -819,9 +827,36 @@ function render() {
   $('#page-title').textContent = page.label;
   $('#page-sub').textContent = page.sub;
   document.title = page.label + ' · Servify Admin';
-  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce, ic: pIC, tickets: pTickets, flags: pFlags, assistant: pAssistant }[S.page] || pOverview;
+  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce, ic: pIC, tickets: pTickets, flags: pFlags, assistant: pAssistant, leads: pLeads }[S.page] || pOverview;
   $('#view').innerHTML = fn();
   if (S.page === 'queue') bindQueue();
+}
+
+function pLeads() {
+  const all = S.leads || [];
+  const q = (S.leadQ || '').trim().toLowerCase();
+  const visible = all.filter((x) => (S.leadTab === 'all' || x.status === S.leadTab) && (!q || [x.business_name, x.city, x.category, x.public_email, x.public_phone, x.platform, x.source_title].some((v) => String(v || '').toLowerCase().includes(q))));
+  const counts = (status) => all.filter((x) => x.status === status).length;
+  const fmt = (v) => v ? new Date(v).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  const statusClass = (v) => ({ new: 'b-blue', qualified: 'b-green', contacted: 'b-accent', replied: 'b-blue', interested: 'b-green', not_interested: 'b-grey', do_not_contact: 'b-red', converted: 'b-green', archived: 'b-grey' }[v] || 'b-grey');
+  const statusLabel = (v) => String(v || 'new').replace(/_/g, ' ');
+  const tabs = [['all','All'],['new','New'],['qualified','Qualified'],['contacted','Contacted'],['replied','Replied'],['interested','Interested'],['not_interested','Declined'],['do_not_contact','Do not contact'],['converted','Converted']];
+  return `<div class="note"><b>Visibility first:</b> this page records what the Lead Engine finds and what happens to each prospect. Discovery can be run manually. Automated outreach is currently disabled; no messages are being sent.</div>
+    <div class="grid kpis" style="margin-bottom:16px">
+      <div class="kpi"><div class="label">Businesses found</div><div class="val">${all.length}</div><div class="hint">Stored prospects</div></div>
+      <div class="kpi"><div class="label">New</div><div class="val">${counts('new')}</div><div class="hint">Need review</div></div>
+      <div class="kpi"><div class="label">Qualified</div><div class="val">${counts('qualified')}</div><div class="hint">Approved for consideration</div></div>
+      <div class="kpi"><div class="label">Contacted</div><div class="val">${counts('contacted')}</div><div class="hint">Outreach recorded</div></div>
+      <div class="kpi"><div class="label">Interested</div><div class="val">${counts('interested')}</div><div class="hint">Positive replies</div></div>
+      <div class="kpi"><div class="label">Do not contact</div><div class="val">${counts('do_not_contact')}</div><div class="hint">Suppressed</div></div>
+    </div>
+    <div class="panel" style="margin-bottom:16px"><div class="panel-h"><div><h2>Engine controls</h2><div class="sub">Discovery searches public business listings and stores evidence links.</div></div><span class="spacer"></span><span class="badge b-amber">Outreach OFF</span><button class="btn primary" id="lead-discover">${icon('search')}Run discovery</button></div>
+      <div class="panel-b" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><div><b>Area:</b> Ipoh, Perak</div><div><b>Channels:</b> public web results and social profile links</div><div><b>Sending:</b> disabled — no email or social DMs are sent by discovery</div></div></div>
+    ${S.leadError ? `<div class="note" style="background:var(--red-soft);color:var(--red)">Could not load lead records: ${esc(S.leadError)}. Apply the Lead Engine database migration first if it has not been applied.</div>` : ''}
+    <div class="toolbar"><div class="seg">${tabs.map(([v,l]) => `<button class="${S.leadTab === v ? 'on' : ''}" data-tab="leadTab" data-v="${v}">${l}${v === 'all' ? ' · ' + all.length : ' · ' + counts(v)}</button>`).join('')}</div><span class="spacer"></span><div class="search"><input data-q="leadQ" placeholder="Search business, category, email…" value="${esc(S.leadQ)}"></div></div>
+    <div class="panel"><div class="panel-h"><h2>Prospects</h2><span class="sub">${visible.length} shown · click a business for source and history</span></div>
+      ${visible.length ? `<div class="table-wrap"><table><thead><tr><th>Business</th><th>Category / area</th><th>Source</th><th>Contact</th><th>Status</th><th>Discovered</th><th>Review</th></tr></thead><tbody>${visible.map((x) => `<tr><td><div class="primary-t">${esc(x.business_name)}</div><div class="secondary-t">${esc(x.platform || 'Web')}</div><details style="margin-top:6px"><summary class="help">View evidence &amp; history</summary><div style="padding:8px 0;max-width:420px"><div class="help">${esc(x.source_title || '')}</div><p style="margin:6px 0;color:var(--ink-2)">${esc(x.source_snippet || 'No snippet recorded.')}</p><a href="${esc(x.evidence_url || x.profile_url || '#')}" target="_blank" rel="noopener noreferrer">Open original source ↗</a><div class="help" style="margin-top:8px">Last seen: ${fmt(x.last_seen_at)} · Profile: ${esc(x.profile_url || '—')}</div>${x.outreach_message ? `<hr style="border:0;border-top:1px solid var(--line);margin:8px 0"><b>Message recorded</b><div class="desc">${esc(x.outreach_message)}</div>` : ''}</div></details></td><td>${esc(x.category || '—')}<div class="secondary-t">${esc([x.city,x.state].filter(Boolean).join(', '))}</div></td><td>${x.profile_url ? `<a href="${esc(x.profile_url)}" target="_blank" rel="noopener noreferrer">${esc(x.platform || 'Open')} ↗</a>` : '—'}</td><td>${x.public_email ? `<a href="mailto:${esc(x.public_email)}">${esc(x.public_email)}</a>` : 'No email recorded'}${x.public_phone ? `<div class="secondary-t">${esc(x.public_phone)}</div>` : ''}</td><td><span class="badge ${statusClass(x.status)}">${esc(statusLabel(x.status))}</span><div class="secondary-t">${x.outreach_sent_at ? 'Sent ' + fmt(x.outreach_sent_at) : 'Not contacted'}</div></td><td>${fmt(x.discovered_at || x.created_at)}</td><td><select aria-label="Update lead status" data-lead-status="${esc(x.id)}"><option value="new" ${x.status === 'new' ? 'selected' : ''}>New</option><option value="qualified" ${x.status === 'qualified' ? 'selected' : ''}>Qualified</option><option value="interested" ${x.status === 'interested' ? 'selected' : ''}>Interested</option><option value="not_interested" ${x.status === 'not_interested' ? 'selected' : ''}>Declined</option><option value="do_not_contact" ${x.status === 'do_not_contact' ? 'selected' : ''}>Do not contact</option><option value="archived" ${x.status === 'archived' ? 'selected' : ''}>Archived</option></select></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty"><strong>${all.length ? 'No matching prospects' : 'No prospects yet'}</strong>${all.length ? 'Try another search or status filter.' : 'Run discovery to find the first businesses. No messages will be sent.'}</div>`}</div>
+    <div class="panel" style="margin-top:16px"><div class="panel-h"><h2>Outreach activity</h2><span class="sub">Most recent events · exact recorded actions</span></div>${S.leadEvents.length ? S.leadEvents.slice(0,100).map((ev) => { const lead = all.find((x) => x.id === ev.prospect_id); return `<div class="feed-item"><div class="ic">${icon(ev.event_type === 'sent' || ev.event_type === 'follow_up_sent' ? 'mail' : 'activity')}</div><div style="min-width:0;flex:1"><div><b>${esc(ev.event_type.replace(/_/g,' '))}</b> · ${esc(lead?.business_name || 'Business record')}</div><div class="meta">${esc(ev.channel)} · ${fmt(ev.created_at)}${ev.provider_message_id ? ' · Ref ' + esc(ev.provider_message_id) : ''}</div>${ev.message ? `<details style="margin-top:5px"><summary class="help">Read exact message</summary><div class="desc" style="margin-top:6px">${esc(ev.message)}</div></details>` : ''}</div></div>`; }).join('') : `<div class="empty"><strong>No outreach events recorded</strong>Discovery activity and prospect evidence are shown above. No outreach has been sent.</div>`}</div>`;
 }
 
 function pOverview() {
@@ -1475,7 +1510,29 @@ document.addEventListener('click', async (e) => {
     downloadCSV('servify-users.csv', [['Name', 'Email', 'Role', 'Banned', 'Joined', 'Last sign-in'], ...S.users.map((u) => [u.full_name, u.email, u.role, u.banned ? 'yes' : 'no', u.created_at, u.last_sign_in_at])]);
   }
 });
-document.addEventListener('change', (e) => {
+document.addEventListener('click', async (e) => {
+  const run = e.target.closest('#lead-discover');
+  if (!run) return;
+  run.disabled = true; run.textContent = 'Searching…';
+  const { data, error } = await db.functions.invoke('lead-engine', { body: { action: 'discover' } });
+  if (error || data?.error) toast('Discovery failed: ' + (data?.error || error?.message || 'unknown error'), true);
+  else toast('Discovery finished: ' + (data.inserted || 0) + ' new, ' + (data.updated || 0) + ' refreshed.');
+  await refresh(false);
+});
+document.addEventListener('change', async (e) => {
+  const id = e.target.dataset.leadStatus;
+  if (id) {
+    const next = e.target.value;
+    const lead = S.leads.find((x) => x.id === id);
+    if (!lead || lead.status === next) return;
+    const patch = { status: next };
+    if (next === 'do_not_contact') patch.opted_out_at = new Date().toISOString();
+    const { error } = await db.from('lead_prospects').update(patch).eq('id', id);
+    if (error) { toast('Could not update prospect: ' + error.message, true); return; }
+    await log('lead_status_' + next, 'lead_prospects', id, { business_name: lead.business_name, previous_status: lead.status, status: next });
+    toast(lead.business_name + ' marked ' + next.replace(/_/g, ' '));
+    await refresh(false); return;
+  }
   if (e.target.dataset.verify) act.verify(e.target.dataset.verify, e.target.checked);
   if (e.target.dataset.role) act.setRole(e.target.dataset.role, e.target.value);
 });
