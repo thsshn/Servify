@@ -516,6 +516,7 @@ const S = {
   page: 'overview', listingTab: 'all', listingQ: '', providerTab: 'all', providerQ: '', userTab: 'all', userQ: '',
   reportTab: 'open', contactQ: '', queueId: null, drawer: null, loadedAt: null,
   flags: [], flagsReady: false, tickets: [], ticketsReady: false, ticketTab: 'open',
+  leads: [], leadEvents: [], leadRuns: [], leadError: null, leadQ: '', leadTab: 'all',
 };
 const isAdmin = () => S.role === 'admin';
 const profileById = (id) => S.profiles.find((p) => p.id === id);
@@ -584,6 +585,13 @@ async function loadAll() {
     if (kv.error) toast('Could not load IC verifications: ' + kv.error.message, true); else S.kyc = (kv.data || []).map((k) => { delete k.ic_hash; return k; });
     const ff = await db.rpc('admin_fraud_flags');
     S.flags = ff.error ? [] : (ff.data || []); S.flagsReady = !ff.error;
+    const [leadRows, leadEvents, leadRuns] = await Promise.all([
+      db.from('lead_prospects').select('*').order('created_at', { ascending: false }).limit(500),
+      db.from('lead_outreach_events').select('*').order('created_at', { ascending: false }).limit(500),
+      db.from('lead_engine_runs').select('*').order('created_at', { ascending: false }).limit(100),
+    ]);
+    S.leadError = leadRows.error || leadEvents.error || leadRuns.error ? (leadRows.error || leadEvents.error || leadRuns.error).message : null;
+    S.leads = leadRows.data || []; S.leadEvents = leadEvents.data || []; S.leadRuns = leadRuns.data || [];
     const tk = await db.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(500);
     S.tickets = tk.error ? [] : (tk.data || []); S.ticketsReady = !tk.error;
     try {
@@ -797,6 +805,7 @@ const PAGES = [
   { id: 'tickets', label: 'Support inbox', icon: 'mail', sub: 'Help requests from customers and providers', adminOnly: true, count: () => S.tickets.filter((t) => t.status === 'open').length },
   { id: 'flags', label: 'Fraud flags', icon: 'flag', sub: 'Accounts that share a phone, SSM or MyKad, and repeat problems', adminOnly: true, count: () => S.flags.length, quiet: true },
   { id: 'enquiries', label: 'Enquiries', icon: 'mail', sub: 'Messages sent through Servify', count: () => S.contacts.filter((c) => c.status === 'new' && !c.listing_id).length, quiet: true },
+  { id: 'leads', label: 'Lead Engine', icon: 'activity', sub: 'See every prospect discovered and every outreach action', adminOnly: true, count: () => S.leads.filter((x) => x.status === 'new').length, quiet: true },
   { group: 'Manage' },
   { id: 'listings', label: 'Listings', icon: 'list', sub: 'Every listing on the marketplace' },
   { id: 'providers', label: 'Providers', icon: 'store', sub: 'Free beta – no payments', count: () => 0, quiet: true },
@@ -819,9 +828,37 @@ function render() {
   $('#page-title').textContent = page.label;
   $('#page-sub').textContent = page.sub;
   document.title = page.label + ' · Servify Admin';
-  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce, ic: pIC, tickets: pTickets, flags: pFlags, assistant: pAssistant }[S.page] || pOverview;
+  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce, ic: pIC, tickets: pTickets, flags: pFlags, assistant: pAssistant, leads: pLeads }[S.page] || pOverview;
   $('#view').innerHTML = fn();
   if (S.page === 'queue') bindQueue();
+}
+
+function pLeads() {
+  const all = S.leads || [];
+  const q = (S.leadQ || '').trim().toLowerCase();
+  const visible = all.filter((x) => (S.leadTab === 'all' || x.status === S.leadTab) && (!q || [x.business_name, x.city, x.category, x.public_email, x.public_phone, x.platform, x.source_title].some((v) => String(v || '').toLowerCase().includes(q))));
+  const counts = (status) => all.filter((x) => x.status === status).length;
+  const fmt = (v) => v ? new Date(v).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  const statusClass = (v) => ({ new: 'b-blue', qualified: 'b-green', contacted: 'b-accent', replied: 'b-blue', interested: 'b-green', not_interested: 'b-grey', do_not_contact: 'b-red', converted: 'b-green', archived: 'b-grey' }[v] || 'b-grey');
+  const statusLabel = (v) => String(v || 'new').replace(/_/g, ' ');
+  const tabs = [['all','All'],['new','New'],['qualified','Qualified'],['contacted','Contacted'],['replied','Replied'],['interested','Interested'],['not_interested','Declined'],['do_not_contact','Do not contact'],['converted','Converted']];
+  return `<div class="note"><b>How it works:</b> the Lead Engine finds real businesses on Google Maps in Perak and Selangor that are <b>not on Servify yet</b>. It runs by itself every Monday (Perak one week, Selangor the next). Nothing is sent automatically &mdash; you invite each business yourself with the green WhatsApp button. Anyone who says no or replies STOP: set them to <b>Do not contact</b> and they can never be contacted again.</div>
+    <div class="grid kpis" style="margin-bottom:16px">
+      <div class="kpi"><div class="label">Businesses found</div><div class="val">${all.length}</div><div class="hint">Stored prospects</div></div>
+      <div class="kpi"><div class="label">New</div><div class="val">${counts('new')}</div><div class="hint">Need review</div></div>
+      <div class="kpi"><div class="label">Qualified</div><div class="val">${counts('qualified')}</div><div class="hint">Approved for consideration</div></div>
+      <div class="kpi"><div class="label">Contacted</div><div class="val">${counts('contacted')}</div><div class="hint">Outreach recorded</div></div>
+      <div class="kpi"><div class="label">Interested</div><div class="val">${counts('interested')}</div><div class="hint">Positive replies</div></div>
+      <div class="kpi"><div class="label">Do not contact</div><div class="val">${counts('do_not_contact')}</div><div class="hint">Suppressed</div></div>
+    </div>
+    <div class="panel" style="margin-bottom:16px"><div class="panel-h"><div><h2>Engine controls</h2><div class="sub">Discovery searches public business listings and stores evidence links.</div></div><span class="spacer"></span><span class="badge b-amber">Outreach OFF</span><select id="lead-state" aria-label="Area to search" style="height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff"><option value="">Next area (auto)</option><option>Perak</option><option>Selangor</option></select><button class="btn primary" id="lead-discover">${icon('search')}Run discovery</button></div>
+      <div class="panel-b" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><div><b>Area:</b> Ipoh, Taiping, Teluk Intan, Sitiawan, Kampar &middot; Shah Alam, PJ, Klang, Subang Jaya, Kajang</div><div><b>Source:</b> Google Maps business listings (name, phone, address, rating)</div><div><b>Sending:</b> only by you, one at a time on WhatsApp</div></div></div>
+    ${S.leadError ? `<div class="note" style="background:var(--red-soft);color:var(--red)">Could not load lead records: ${esc(S.leadError)}. Apply the Lead Engine database migration first if it has not been applied.</div>` : ''}
+    <div class="toolbar"><div class="seg">${tabs.map(([v,l]) => `<button class="${S.leadTab === v ? 'on' : ''}" data-tab="leadTab" data-v="${v}">${l}${v === 'all' ? ' · ' + all.length : ' · ' + counts(v)}</button>`).join('')}</div><span class="spacer"></span><div class="search"><input data-q="leadQ" placeholder="Search business, category, email…" value="${esc(S.leadQ)}"></div></div>
+    <div class="panel"><div class="panel-h"><h2>Prospects</h2><span class="sub">${visible.length} shown · click a business for source and history</span></div>
+      ${visible.length ? `<div class="table-wrap"><table><thead><tr><th>Business</th><th>Category / area</th><th>Source</th><th>Contact</th><th>Status</th><th>Discovered</th><th>Review</th></tr></thead><tbody>${visible.map((x) => `<tr><td><div class="primary-t">${esc(x.business_name)}</div><div class="secondary-t">${esc(x.platform || 'Web')}</div><details style="margin-top:6px"><summary class="help">View evidence &amp; history</summary><div style="padding:8px 0;max-width:420px"><div class="help">${esc(x.source_title || '')}</div><p style="margin:6px 0;color:var(--ink-2)">${esc(x.source_snippet || 'No snippet recorded.')}</p><a href="${esc(x.evidence_url || x.profile_url || '#')}" target="_blank" rel="noopener noreferrer">Open original source ↗</a><div class="help" style="margin-top:8px">Last seen: ${fmt(x.last_seen_at)} · Profile: ${esc(x.profile_url || '—')}</div>${x.outreach_message ? `<hr style="border:0;border-top:1px solid var(--line);margin:8px 0"><b>Message recorded</b><div class="desc">${esc(x.outreach_message)}</div>` : ''}</div></details></td><td>${esc(x.category || '—')}<div class="secondary-t">${esc([x.city,x.state].filter(Boolean).join(', '))}</div>${x.metadata?.address ? `<div class="secondary-t" style="max-width:240px">${esc(x.metadata.address)}</div>` : ''}</td><td>${x.profile_url ? `<a href="${esc(x.profile_url)}" target="_blank" rel="noopener noreferrer">${esc(x.platform || 'Open')} ↗</a>` : '—'}</td><td>${x.public_phone ? `<div>${esc(x.public_phone)}</div>` : '<span class="secondary-t">No phone listed</span>'}${x.metadata?.rating ? `<div class="secondary-t">${esc(x.metadata.rating)}&#9733; &middot; ${esc(x.metadata.rating_count || 0)} reviews</div>` : ''}${x.website_url ? `<div class="secondary-t"><a href="${esc(x.website_url)}" target="_blank" rel="noopener noreferrer">Website &#8599;</a></div>` : ''}${x.public_phone && x.status !== 'do_not_contact' && x.status !== 'converted' ? `<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-lead-wa="${esc(x.id)}" style="background:#25d366;color:#fff;border-color:#25d366">${x.outreach_sent_at ? 'WhatsApp again' : 'WhatsApp invite'}</button><a class="btn sm ghost" href="tel:${esc(String(x.public_phone).replace(/[^0-9+]/g, ''))}">Call</a></div>` : ''}</td><td><span class="badge ${statusClass(x.status)}">${esc(statusLabel(x.status))}</span><div class="secondary-t">${x.outreach_sent_at ? 'Sent ' + fmt(x.outreach_sent_at) : 'Not contacted'}</div></td><td>${fmt(x.discovered_at || x.created_at)}</td><td><select aria-label="Update lead status" data-lead-status="${esc(x.id)}"><option value="new" ${x.status === 'new' ? 'selected' : ''}>New</option><option value="qualified" ${x.status === 'qualified' ? 'selected' : ''}>Qualified</option><option value="contacted" ${x.status === 'contacted' ? 'selected' : ''}>Contacted</option><option value="replied" ${x.status === 'replied' ? 'selected' : ''}>Replied</option><option value="converted" ${x.status === 'converted' ? 'selected' : ''}>Joined Servify</option><option value="interested" ${x.status === 'interested' ? 'selected' : ''}>Interested</option><option value="not_interested" ${x.status === 'not_interested' ? 'selected' : ''}>Declined</option><option value="do_not_contact" ${x.status === 'do_not_contact' ? 'selected' : ''}>Do not contact</option><option value="archived" ${x.status === 'archived' ? 'selected' : ''}>Archived</option></select></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty"><strong>${all.length ? 'No matching prospects' : 'No prospects yet'}</strong>${all.length ? 'Try another search or status filter.' : 'Run discovery to find the first businesses. No messages will be sent.'}</div>`}</div>
+    <div class="panel" style="margin-top:16px"><div class="panel-h"><h2>Discovery runs</h2><span class="sub">Search history and results</span></div>${S.leadRuns.length ? `<div class="table-wrap"><table><thead><tr><th>Started</th><th>Area</th><th>Result</th><th>Found</th><th>New</th><th>Refreshed</th><th>Skipped</th><th>Errors</th></tr></thead><tbody>${S.leadRuns.map((r) => `<tr><td>${fmt(r.started_at)}</td><td>${esc(r.city || "—")}</td><td><span class="badge ${r.status === "completed" ? "b-green" : r.status === "failed" ? "b-red" : "b-amber"}">${esc(r.status)}</span></td><td>${r.found_count}</td><td>${r.inserted_count}</td><td>${r.updated_count}</td><td>${r.skipped_count}</td><td>${r.error_summary ? `<span title="${esc(r.error_summary)}">View error</span>` : "—"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No discovery runs have been recorded yet.</div>`}</div>
+    <div class="panel" style="margin-top:16px"><div class="panel-h"><h2>Outreach activity</h2><span class="sub">Most recent events · exact recorded actions</span></div>${S.leadEvents.length ? S.leadEvents.slice(0,100).map((ev) => { const lead = all.find((x) => x.id === ev.prospect_id); return `<div class="feed-item"><div class="ic">${icon(ev.event_type === 'sent' || ev.event_type === 'follow_up_sent' ? 'mail' : 'activity')}</div><div style="min-width:0;flex:1"><div><b>${esc(ev.event_type.replace(/_/g,' '))}</b> · ${esc(lead?.business_name || 'Business record')}</div><div class="meta">${esc(ev.channel)} · ${fmt(ev.created_at)}${ev.provider_message_id ? ' · Ref ' + esc(ev.provider_message_id) : ''}</div>${ev.message ? `<details style="margin-top:5px"><summary class="help">Read exact message</summary><div class="desc" style="margin-top:6px">${esc(ev.message)}</div></details>` : ''}</div></div>`; }).join('') : `<div class="empty"><strong>No outreach events recorded</strong>Discovery activity and prospect evidence are shown above. No outreach has been sent.</div>`}</div>`;
 }
 
 function pOverview() {
@@ -1475,7 +1512,53 @@ document.addEventListener('click', async (e) => {
     downloadCSV('servify-users.csv', [['Name', 'Email', 'Role', 'Banned', 'Joined', 'Last sign-in'], ...S.users.map((u) => [u.full_name, u.email, u.role, u.banned ? 'yes' : 'no', u.created_at, u.last_sign_in_at])]);
   }
 });
-document.addEventListener('change', (e) => {
+document.addEventListener('click', async (e) => {
+  const wa = e.target.closest('[data-lead-wa]');
+  if (!wa) return;
+  const lead = S.leads.find((x) => x.id === wa.dataset.leadWa);
+  if (!lead || !lead.public_phone || lead.status === 'do_not_contact') return;
+  let num = String(lead.public_phone).replace(/\D/g, ''); if (num.startsWith('0')) num = '6' + num;
+  const msg = 'Hi ' + lead.business_name + '! I\'m Thasshan from Servify (servifymy.com), a new Malaysian website where customers in ' + (lead.city || 'your area') + ' find local services like yours. '
+    + 'Listing your business is FREE during our beta (until 31 May 2027) and takes about 5 minutes: https://servifymy.com/?ref=wa\n\n'
+    + 'Salam! Saya Thasshan dari Servify. Senaraikan perniagaan anda secara PERCUMA semasa beta. '
+    + '\n\nIf you\'d rather not hear from us, just reply STOP and we won\'t message again.';
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  const now = new Date().toISOString();
+  const patch = { outreach_channel: 'whatsapp', outreach_message: msg, outreach_sent_at: now };
+  if (['new', 'qualified'].includes(lead.status)) patch.status = 'contacted';
+  const { error } = await db.from('lead_prospects').update(patch).eq('id', lead.id);
+  if (error) { toast('WhatsApp opened, but could not record it: ' + error.message, true); return; }
+  await db.from('lead_outreach_events').insert({ prospect_id: lead.id, channel: 'whatsapp', event_type: 'prepared', message: msg, details: { business_name: lead.business_name, by: 'admin, sent by hand' } });
+  await log('lead_whatsapp_invite', 'lead_prospects', lead.id, { business_name: lead.business_name });
+  toast('WhatsApp opened for ' + lead.business_name + ' - press send there. Marked as contacted.');
+  await refresh(false);
+});
+document.addEventListener('click', async (e) => {
+  const run = e.target.closest('#lead-discover');
+  if (!run) return;
+  run.disabled = true; run.textContent = 'Searching…';
+  const st = document.getElementById('lead-state')?.value || undefined;
+  const { data, error } = await db.functions.invoke('lead-engine', { body: { action: 'discover', state: st } });
+  let msg = data?.error; if (!msg && error?.context?.json) { try { msg = (await error.context.json()).error; } catch (_) {} }
+  if (error || data?.error) toast('Discovery failed: ' + (msg || error?.message || 'unknown error'), true);
+  else toast(data.state + ': ' + (data.inserted || 0) + ' new businesses, ' + (data.updated || 0) + ' refreshed, ' + (data.already_on_servify || 0) + ' already on Servify.');
+  await refresh(false);
+});
+document.addEventListener('change', async (e) => {
+  const id = e.target.dataset.leadStatus;
+  if (id) {
+    const next = e.target.value;
+    const lead = S.leads.find((x) => x.id === id);
+    if (!lead || lead.status === next) return;
+    const patch = { status: next };
+    if (next === 'do_not_contact') patch.opted_out_at = new Date().toISOString();
+    const { error } = await db.from('lead_prospects').update(patch).eq('id', id);
+    if (error) { toast('Could not update prospect: ' + error.message, true); return; }
+    await log('lead_status_' + next, 'lead_prospects', id, { business_name: lead.business_name, previous_status: lead.status, status: next });
+    await db.from('lead_outreach_events').insert({ prospect_id: id, channel: 'admin', event_type: next === 'do_not_contact' ? 'opted_out' : 'status_changed', details: { business_name: lead.business_name, previous_status: lead.status, status: next } });
+    toast(lead.business_name + ' marked ' + next.replace(/_/g, ' '));
+    await refresh(false); return;
+  }
   if (e.target.dataset.verify) act.verify(e.target.dataset.verify, e.target.checked);
   if (e.target.dataset.role) act.setRole(e.target.dataset.role, e.target.value);
 });
