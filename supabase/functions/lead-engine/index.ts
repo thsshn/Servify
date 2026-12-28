@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    if (body.action === "discover") return json(await discover());
+    if (body.action === "discover") return json(await discover(user?.id || null));
     if (body.action === "send-approved") {
       if (!admin) return json({ error: "Admin session required for outreach" }, 403);
       return json(await sendApproved());
@@ -80,7 +80,9 @@ function platformOf(url: string) {
   return "Website";
 }
 
-async function discover() {
+async function discover(actorId: string | null) {
+  const { data: run, error: runError } = await db.from("lead_engine_runs").insert({ action: "discover", city: CITY, status: "running", actor_id: actorId }).select("id").single();
+  if (runError) throw runError;
   const found: any[] = [];
   const errors: string[] = [];
   for (const category of CATEGORIES) {
@@ -131,7 +133,10 @@ async function discover() {
       if (error) skipped++; else inserted++;
     }
   }
-  return { city: CITY, found: found.length, inserted, updated, skipped, errors };
+  const status = errors.length === CATEGORIES.length ? "failed" : "completed";
+  const errorSummary = errors.length ? errors.join(" | ").slice(0, 2000) : null;
+  await db.from("lead_engine_runs").update({ status, found_count: found.length, inserted_count: inserted, updated_count: updated, skipped_count: skipped, error_summary: errorSummary, completed_at: new Date().toISOString() }).eq("id", run.id);
+  return { run_id: run.id, city: CITY, found: found.length, inserted, updated, skipped, errors };
 }
 
 async function status() {
