@@ -805,6 +805,7 @@ const PAGES = [
   { id: 'tickets', label: 'Support inbox', icon: 'mail', sub: 'Help requests from customers and providers', adminOnly: true, count: () => S.tickets.filter((t) => t.status === 'open').length },
   { id: 'flags', label: 'Fraud flags', icon: 'flag', sub: 'Accounts that share a phone, SSM or MyKad, and repeat problems', adminOnly: true, count: () => S.flags.length, quiet: true },
   { id: 'enquiries', label: 'Enquiries', icon: 'mail', sub: 'Messages sent through Servify', count: () => S.contacts.filter((c) => c.status === 'new' && !c.listing_id).length, quiet: true },
+  { id: 'invites', label: "Today's invites", icon: 'mail', sub: 'Tap Send, then press Send in WhatsApp. New list every day at 11am', adminOnly: true, count: () => todayInvites().filter((x) => !invSent(x)).length },
   { id: 'leads', label: 'Lead Engine', icon: 'activity', sub: 'See every prospect discovered and every outreach action', adminOnly: true, count: () => S.leads.filter((x) => x.status === 'new').length, quiet: true },
   { group: 'Manage' },
   { id: 'listings', label: 'Listings', icon: 'list', sub: 'Every listing on the marketplace' },
@@ -828,11 +829,28 @@ function render() {
   $('#page-title').textContent = page.label;
   $('#page-sub').textContent = page.sub;
   document.title = page.label + ' · Servify Admin';
-  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce, ic: pIC, tickets: pTickets, flags: pFlags, assistant: pAssistant, leads: pLeads }[S.page] || pOverview;
+  const fn = { overview: pOverview, queue: pQueue, listings: pListings, providers: pProviders, users: pUsers, reports: pReports, enquiries: pEnquiries, activity: pActivity, announce: pAnnounce, ic: pIC, tickets: pTickets, flags: pFlags, assistant: pAssistant, leads: pLeads, invites: pInvites }[S.page] || pOverview;
   $('#view').innerHTML = fn();
   if (S.page === 'queue') bindQueue();
 }
 
+const myToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
+const todayInvites = () => (S.leads || []).filter((x) => x.queue_date === myToday() && x.status !== 'do_not_contact');
+const invSent = (x) => x.queue_kind === 'follow_up' ? !!(x.metadata && x.metadata.followed_up) : !!x.outreach_sent_at;
+function pInvites() {
+  const list = todayInvites().sort((a, b) => (a.queue_kind === 'follow_up') - (b.queue_kind === 'follow_up'));
+  const left = list.filter((x) => !invSent(x)), done = list.length - left.length;
+  const card = (x) => { const sent = invSent(x), fu = x.queue_kind === 'follow_up', m = x.metadata || {};
+    return `<div class="panel" style="margin-bottom:10px;${sent ? 'opacity:.55' : ''}" id="inv-${esc(x.id)}"><div class="panel-b" style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:15px">${esc(x.business_name)}</b>${fu ? '<span class="badge b-amber">Follow-up</span>' : ''}${sent ? '<span class="badge b-green">Sent</span>' : ''}</div>
+      <div class="secondary-t">${esc(x.category || '')} · ${esc(x.city || '')}${m.rating ? ' · ' + esc(m.rating) + '&#9733; (' + esc(m.rating_count || 0) + ')' : ''}</div>
+      ${m.address ? `<div class="secondary-t">${esc(m.address)}</div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">${sent ? '' : `<button class="btn" data-lead-wa="${esc(x.id)}" style="background:#25d366;color:#fff;border-color:#25d366;flex:1;justify-content:center">${fu ? 'Send follow-up' : 'Send on WhatsApp'}</button><button class="btn ghost" data-inv-skip="${esc(x.id)}">Skip</button><button class="btn ghost" data-inv-nofit="${esc(x.id)}">Not a fit</button>`}<a class="btn ghost" href="${esc(x.profile_url || '#')}" target="_blank" rel="noopener noreferrer">Maps &#8599;</a></div>
+    </div></div>`; };
+  return `<div class="note">${list.length ? `<b>${left.length} left today</b> · ${done} sent. Tap <b>Send on WhatsApp</b>, press Send in WhatsApp, come back and do the next one. A new list arrives every day at 11am, with a one-time follow-up for anyone who hasn't replied after 3 days.` : 'No invites for today yet. A new list is made every day at 11am. You can also make one now.'}</div>
+    ${list.length ? '' : '<button class="btn primary" id="inv-make" style="margin-bottom:14px">Make today\'s list now</button>'}
+    ${left.map(card).join('')}${list.filter(invSent).map(card).join('')}`;
+}
 function pLeads() {
   const all = S.leads || [];
   const q = (S.leadQ || '').trim().toLowerCase();
@@ -1518,20 +1536,33 @@ document.addEventListener('click', async (e) => {
   const lead = S.leads.find((x) => x.id === wa.dataset.leadWa);
   if (!lead || !lead.public_phone || lead.status === 'do_not_contact') return;
   let num = String(lead.public_phone).replace(/\D/g, ''); if (num.startsWith('0')) num = '6' + num;
-  const msg = 'Hi ' + lead.business_name + '! I\'m Thasshan from Servify (servifymy.com), a new Malaysian website where customers in ' + (lead.city || 'your area') + ' find local services like yours. '
+  const fu = lead.queue_kind === 'follow_up' && lead.outreach_sent_at && lead.queue_date === myToday();
+  const msg = fu ? ('Hi ' + lead.business_name + ', just following up on my message about listing on Servify (servifymy.com). It\'s free until 31 May 2027 and takes about 5 minutes: https://servifymy.com/?ref=wa\n\nNo worries if it\'s not for you, reply STOP and I won\'t message again.')
+    : 'Hi ' + lead.business_name + '! I\'m Thasshan from Servify (servifymy.com), a new Malaysian website where customers in ' + (lead.city || 'your area') + ' find local services like yours. '
     + 'Listing your business is FREE during our beta (until 31 May 2027) and takes about 5 minutes: https://servifymy.com/?ref=wa\n\n'
     + 'Salam! Saya Thasshan dari Servify. Senaraikan perniagaan anda secara PERCUMA semasa beta. '
     + '\n\nIf you\'d rather not hear from us, just reply STOP and we won\'t message again.';
   window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   const now = new Date().toISOString();
-  const patch = { outreach_channel: 'whatsapp', outreach_message: msg, outreach_sent_at: now };
+  const patch = fu ? { metadata: { ...(lead.metadata || {}), followed_up: now } } : { outreach_channel: 'whatsapp', outreach_message: msg, outreach_sent_at: now };
   if (['new', 'qualified'].includes(lead.status)) patch.status = 'contacted';
   const { error } = await db.from('lead_prospects').update(patch).eq('id', lead.id);
   if (error) { toast('WhatsApp opened, but could not record it: ' + error.message, true); return; }
-  await db.from('lead_outreach_events').insert({ prospect_id: lead.id, channel: 'whatsapp', event_type: 'prepared', message: msg, details: { business_name: lead.business_name, by: 'admin, sent by hand' } });
+  await db.from('lead_outreach_events').insert({ prospect_id: lead.id, channel: 'whatsapp', event_type: fu ? 'follow_up_sent' : 'prepared', message: msg, details: { business_name: lead.business_name, by: 'admin, sent by hand' } });
   await log('lead_whatsapp_invite', 'lead_prospects', lead.id, { business_name: lead.business_name });
-  toast('WhatsApp opened for ' + lead.business_name + ' - press send there. Marked as contacted.');
+  toast('WhatsApp opened for ' + lead.business_name + ' - press Send there.');
   await refresh(false);
+  if (S.page === 'invites') { const nx = document.querySelector('[data-lead-wa]'); if (nx) nx.closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+});
+document.addEventListener('click', async (e) => {
+  const sk = e.target.closest('[data-inv-skip],[data-inv-nofit],#inv-make'); if (!sk) return;
+  if (sk.id === 'inv-make') { sk.disabled = true; const { data, error } = await db.rpc('pick_daily_leads_admin'); if (error) toast(error.message, true); else toast((data.new || 0) + ' businesses picked for today'); await refresh(false); return; }
+  const id = sk.dataset.invSkip || sk.dataset.invNofit, lead = S.leads.find((x) => x.id === id); if (!lead) return;
+  const patch = sk.dataset.invNofit ? { status: 'archived', queue_date: null } : { queue_date: null };
+  const { error } = await db.from('lead_prospects').update(patch).eq('id', id);
+  if (error) { toast(error.message, true); return; }
+  if (sk.dataset.invNofit) await db.from('lead_outreach_events').insert({ prospect_id: id, channel: 'admin', event_type: 'status_changed', details: { business_name: lead.business_name, status: 'archived', why: 'not a fit' } });
+  toast(sk.dataset.invNofit ? lead.business_name + ' removed (not a fit)' : 'Skipped for today'); await refresh(false);
 });
 document.addEventListener('click', async (e) => {
   const run = e.target.closest('#lead-discover');
