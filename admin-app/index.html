@@ -852,7 +852,7 @@ function pLeads() {
       <div class="kpi"><div class="label">Do not contact</div><div class="val">${counts('do_not_contact')}</div><div class="hint">Suppressed</div></div>
     </div>
     <div class="panel" style="margin-bottom:16px"><div class="panel-h"><div><h2>Engine controls</h2><div class="sub">Discovery searches public business listings and stores evidence links.</div></div><span class="spacer"></span><span class="badge b-amber">Outreach OFF</span><button class="btn primary" id="lead-discover">${icon('search')}Run discovery</button></div>
-      <div class="panel-b" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><div><b>Area:</b> Ipoh, Perak</div><div><b>Channels:</b> public web results and social profile links</div><div><b>Sending:</b> disabled — no email or social DMs are sent by discovery</div></div></div>
+      <div class="panel-b" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><div><b>Area:</b> Perak &amp; Selangor</div><div><b>Channels:</b> public web results and social profile links</div><div><b>Sending:</b> disabled — no email or social DMs are sent by discovery</div></div></div>
     ${S.leadError ? `<div class="note" style="background:var(--red-soft);color:var(--red)">Could not load lead records: ${esc(S.leadError)}. Apply the Lead Engine database migration first if it has not been applied.</div>` : ''}
     <div class="toolbar"><div class="seg">${tabs.map(([v,l]) => `<button class="${S.leadTab === v ? 'on' : ''}" data-tab="leadTab" data-v="${v}">${l}${v === 'all' ? ' · ' + all.length : ' · ' + counts(v)}</button>`).join('')}</div><span class="spacer"></span><div class="search"><input data-q="leadQ" placeholder="Search business, category, email…" value="${esc(S.leadQ)}"></div></div>
     <div class="panel"><div class="panel-h"><h2>Prospects</h2><span class="sub">${visible.length} shown · click a business for source and history</span></div>
@@ -1532,6 +1532,7 @@ document.addEventListener('change', async (e) => {
     const { error } = await db.from('lead_prospects').update(patch).eq('id', id);
     if (error) { toast('Could not update prospect: ' + error.message, true); return; }
     await log('lead_status_' + next, 'lead_prospects', id, { business_name: lead.business_name, previous_status: lead.status, status: next });
+    await db.from('lead_outreach_events').insert({ prospect_id: id, channel: 'admin', event_type: next === 'do_not_contact' ? 'opted_out' : 'status_changed', details: { business_name: lead.business_name, previous_status: lead.status, status: next } });
     toast(lead.business_name + ' marked ' + next.replace(/_/g, ' '));
     await refresh(false); return;
   }
