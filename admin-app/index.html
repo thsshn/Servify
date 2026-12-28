@@ -586,7 +586,7 @@ async function loadAll() {
     const ff = await db.rpc('admin_fraud_flags');
     S.flags = ff.error ? [] : (ff.data || []); S.flagsReady = !ff.error;
     const [leadRows, leadEvents, leadRuns] = await Promise.all([
-      db.from('lead_prospects').select('*').order('created_at', { ascending: false }).limit(500),
+      db.from('lead_prospects').select('*').order('created_at', { ascending: false }).limit(5000),
       db.from('lead_outreach_events').select('*').order('created_at', { ascending: false }).limit(500),
       db.from('lead_engine_runs').select('*').order('created_at', { ascending: false }).limit(100),
     ]);
