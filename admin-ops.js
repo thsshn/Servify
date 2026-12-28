@@ -106,7 +106,7 @@
       setTimeout(function () { inp.focus(); }, 50);
       inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); if (inp.value.length === 6) go.click(); });
       go.addEventListener('click', function () { if (inp.value.length === 6) resolve({ code: inp.value, err: function (m) { document.getElementById('ops-mfa-err').textContent = m; inp.value = ''; inp.focus(); } }); });
-      document.getElementById('ops-mfa-out').addEventListener('click', async function (e) { e.preventDefault(); await db.auth.signOut(); location.href = '/index.html'; });
+      document.getElementById('ops-mfa-out').addEventListener('click', async function (e) { e.preventDefault(); await db.auth.signOut(); location.href = (window.SV_SIGNIN || '/index.html'); });
     });
   }
   async function verifyLoop(factorId, intro, extra) {
@@ -152,7 +152,7 @@
     var reset = function () {
       clearTimeout(idleT); clearTimeout(warnT);
       warnT = setTimeout(function () { try { toast('You\'ll be signed out in 2 minutes unless you do something.', true); } catch (e) {} }, (IDLE_MIN - 2) * 60000);
-      idleT = setTimeout(async function () { try { await db.auth.signOut(); } catch (e) {} location.href = '/index.html?signedout=idle'; }, IDLE_MIN * 60000);
+      idleT = setTimeout(async function () { try { await db.auth.signOut(); } catch (e) {} location.href = (window.SV_SIGNIN || '/index.html') + '?signedout=idle'; }, IDLE_MIN * 60000);
     };
     ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, reset, { passive: true }); });
     reset();

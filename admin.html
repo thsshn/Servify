@@ -726,7 +726,7 @@ function pOverview() {
   if (pend.length) tasks.push({ href: 'queue', c: 'var(--accent)', t: `${pend.length} listing${pend.length > 1 ? 's' : ''} waiting for review`, d: `Oldest submitted ${ago(pend[0].created_at)} — every day waiting uses up the provider's trial` });
   if (openReports.length) tasks.push({ href: 'reports', c: 'var(--red)', t: `${openReports.length} open report${openReports.length > 1 ? 's' : ''}`, d: 'Customers flagged a listing as a problem' });
   if (false && expired.length) tasks.push({ href: 'providers', c: 'var(--red)', t: `${expired.length} expired trial${expired.length > 1 ? 's' : ''} still live`, d: 'Mark as paid or freeze their listings' });
-  if (ending.length) tasks.push({ href: 'providers', c: 'var(--amber)', t: `${ending.length} trial${ending.length > 1 ? 's' : ''} ending within 7 days`, d: 'Good time for a WhatsApp follow-up' });
+  if (false && ending.length) tasks.push({ href: 'providers', c: 'var(--amber)', t: `${ending.length} trial${ending.length > 1 ? 's' : ''} ending within 7 days`, d: 'Good time for a WhatsApp follow-up' });
   const unanswered = S.contacts.filter((c) => c.status === 'new' && !c.listing_id);
   if (unanswered.length) tasks.push({ href: 'enquiries', c: 'var(--blue)', t: `${unanswered.length} unanswered support message${unanswered.length > 1 ? 's' : ''}`, d: 'From the website contact form and provider help' });
 
@@ -741,8 +741,8 @@ function pOverview() {
   <div class="grid kpis" style="margin-bottom:16px">
     ${kpi('queue', 'Awaiting review', pend.length, pend.length ? 'Oldest ' + ago(pend[0].created_at) : 'Queue is clear', pend.length > 0, 'queue')}
     ${kpi('listings', 'Live listings', live.length, S.listings.length + ' total', false, 'list')}
-    ${kpi('providers', 'Paying providers', paid.length, fmtRM(paid.length * PRICE_RM) + ' / month', false, 'card')}
-    ${kpi('providers', 'Trials ending', ending.length, 'Next 7 days', ending.length > 0, 'clock')}
+    ${kpi('providers', 'Providers', providerProfiles().filter((p) => !p.banned).length, 'Free beta until 31 May 2027', false, 'store')}
+    ${kpi('ic', 'IC checks', S.kyc.filter((k) => k.status === 'pending').length, 'Waiting for you', S.kyc.some((k) => k.status === 'pending'), 'shield')}
     ${kpi('reports', 'Open reports', openReports.length, S.reports.length + ' all time', openReports.length > 0, 'flag')}
     ${kpi('enquiries', 'Enquiries', newEnq.length, 'Last 7 days', false, 'mail')}
   </div>
