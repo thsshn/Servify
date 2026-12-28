@@ -30,6 +30,7 @@ Deno.serve(async (req) => {
   const secret = Deno.env.get("LEAD_ENGINE_SECRET");
   const internal = !!secret && req.headers.get("x-lead-engine-secret") === secret;
   let admin = false;
+  let actorId: string | null = null;
   if (!internal) {
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return json({ error: "Unauthorized" }, 401);
@@ -38,6 +39,7 @@ Deno.serve(async (req) => {
     });
     const { data: { user }, error } = await userClient.auth.getUser(token);
     if (error || !user) return json({ error: "Unauthorized" }, 401);
+    actorId = user.id;
     const { data: allowed } = await userClient.rpc("is_admin");
     admin = allowed === true;
     if (!admin) return json({ error: "Forbidden" }, 403);
@@ -45,7 +47,7 @@ Deno.serve(async (req) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    if (body.action === "discover") return json(await discover(user?.id || null));
+    if (body.action === "discover") return json(await discover(actorId));
     if (body.action === "send-approved") {
       if (!admin) return json({ error: "Admin session required for outreach" }, 403);
       return json(await sendApproved());
