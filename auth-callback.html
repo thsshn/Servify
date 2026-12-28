@@ -494,6 +494,7 @@ function showError(msg) {
 
   function finishSignIn() {
     // Came from the Servify app (sign-up confirmation): send them to the app instead of the website dashboard
+    if (new URLSearchParams(window.location.search).get('next') === 'admin') { window.location.replace('/admin-app/'); return; } // Servify Admin app
     if (new URLSearchParams(window.location.search).get('next') === 'app') {
       document.getElementById('status-title').textContent = 'Email confirmed ✅';
       document.getElementById('status-sub').textContent   = 'You can now sign in on the Servify app. Opening it…';
