@@ -971,7 +971,7 @@ function pOverview() {
   <div class="grid kpis" style="margin-bottom:16px">
     ${kpi('queue', 'Awaiting review', pend.length, pend.length ? 'Oldest ' + ago(pend[0].created_at) : 'Queue is clear', pend.length > 0, 'queue')}
     ${kpi('listings', 'Live listings', live.length, S.listings.length + ' total', false, 'list')}
-    ${kpi('providers', 'Providers', providerProfiles().filter((p) => !p.banned).length, 'Free beta until 31 May 2027', false, 'store')}
+    ${kpi('providers', 'Providers', providerProfiles().filter((p) => !p.banned).length, 'Free beta, no end date', false, 'store')}
     ${kpi('ic', 'IC checks', S.kyc.filter((k) => k.status === 'pending').length, 'Waiting for you', S.kyc.some((k) => k.status === 'pending'), 'shield')}
     ${kpi('reports', 'Open reports', openReports.length, S.reports.length + ' all time', openReports.length > 0, 'flag')}
     ${kpi('enquiries', 'Enquiries', newEnq.length, 'Last 7 days', false, 'mail')}
