@@ -5,7 +5,7 @@
  * Tone: friendly but professional; "anda" for the user; short verbs on buttons (Simpan, Hantar, Cari).
  * Keys are the exact English text on the page (emoji at the start and arrows at the end are ignored). */
 SERVIFY_MS({
-"We delete your IC photos (and SSM document) 30 days after your verification is decided.": "Kami akan memadam gambar IC (dan dokumen SSM) anda 30 hari selepas keputusan pengesahan dibuat.",
+"We automatically delete your IC photos, selfie and SSM document 30 days after your verification is approved or rejected. Only exception: if your account is banned or a customer report about you is still open, we keep them until that case is closed.": "Kami memadam gambar IC, swafoto dan dokumen SSM anda secara automatik 30 hari selepas pengesahan diluluskan atau ditolak. Satu-satunya pengecualian: jika akaun anda disekat atau laporan pelanggan tentang anda masih dibuka, kami menyimpannya sehingga kes itu selesai.",
 "Install the App": "Pasang Aplikasi",
 "e.g. Premium Malaysian catering for all occasions": "cth. Katering masakan Malaysia untuk semua majlis",
 "Servify — Services, Simplified": "Servify — Cari Perkhidmatan Dengan Mudah",
