@@ -834,6 +834,57 @@ function pOverview() {
 }
 
 /* Queue */
+/* ─────────── Review helper (29 Dec 2026): tells you what is wrong with a listing and drafts the WhatsApp message ─────────── */
+const QA_CATS = [['AirCon', /air ?-?cond|aircon|aircond|penghawa/i], ['Cleaning', /clean|cuci rumah|pembersih/i], ['Tutoring', /tuition|tutor|tuisyen|kelas/i],
+  ['Catering', /cater|katering|kuih|cake|kek|food|makanan|nasi/i], ['Photography', /photo|shoot|fotograf|videograph/i], ['Printing', /print|poster|banner|logo|graphic|design|kad kahwin|business card|e-?invitation/i],
+  ['Events', /event|majlis|wedding|kahwin|decor|pelamin/i], ['Beauty', /makeup|make-up|nail|henna|hair|salon|bridal/i], ['Moving', /lorry|moving|pindah|transport barang/i],
+  ['Repair', /plumb|paip|electric|elektrik|repair|handyman|baiki|renovat/i], ['Pest', /pest|termite|anai|serangga/i], ['Laundry', /laundry|dobi/i], ['Tailor', /tailor|jahit|alter/i]];
+function qaKyc(uid) { const rows = S.kyc.filter((k) => k.user_id === uid); return rows.find((k) => k.status === 'approved') || rows.find((k) => k.status === 'pending') || rows[0] || null; }
+function qaAdvice(l) {
+  const p = profileById(l.user_id), ms = p?.language === 'ms';
+  const name = (S.providers[l.user_id]?.business_name || l.provider_name || p?.full_name || '').trim() || (ms ? 'tuan/puan' : 'there');
+  const hi = ms ? `Hi ${name}! Saya Thasshan dari Servify 👋` : `Hi ${name}! This is Thasshan from Servify 👋`;
+  const out = [], add = (level, text, msg, block) => out.push({ level, text, msg, block });
+  const k = qaKyc(l.user_id), text = `${l.title || ''} ${l.description || ''}`;
+  if (!k) add('bad', 'This provider has not sent their MyKad yet, so the listing cannot be approved. Ask them to verify first.',
+    ms ? `${hi} Terima kasih kerana menyenaraikan "${l.title}". Sebelum iklan anda boleh disiarkan, kami perlu semak MyKad anda (2 minit sahaja). Buka https://servifymy.com/app/#/verify dan muat naik depan dan belakang MyKad serta swafoto. Ini untuk keselamatan pelanggan, dan gambar akan dipadam selepas disahkan. Selepas itu saya terus luluskan iklan anda 🙏`
+       : `${hi} Thanks for listing "${l.title}". Before it can go live, we just need a quick MyKad check (2 minutes). Open https://servifymy.com/app/#/verify and upload the front and back of your MyKad plus a selfie. It keeps customers safe, and the photos are deleted after we approve. Once done, I'll approve your listing straight away 🙏`, true);
+  else if (k.status === 'pending') add('warn', 'Their MyKad is waiting in IC checks. Approve the IC first, then this listing.', null, true);
+  else if (k.status === 'rejected') add('bad', `Their MyKad was rejected${k.reject_reason ? ` (${k.reject_reason})` : ''}. They need to send it again before the listing can go live.`,
+    ms ? `${hi} Semakan MyKad anda belum berjaya${k.reject_reason ? ` (${k.reject_reason})` : ''}. Boleh hantar semula di https://servifymy.com/app/#/verify ? Pastikan gambar jelas dan nama sama seperti di MyKad. Terima kasih! 🙏`
+       : `${hi} Your MyKad check didn't go through yet${k.reject_reason ? ` (${k.reject_reason})` : ''}. Could you send it again at https://servifymy.com/app/#/verify ? Please make sure the photos are clear and the name matches your MyKad. Thanks! 🙏`, true);
+  const bw = text.match(AS_BANNED);
+  if (bw) add('bad', `Contains a banned word ("${bw[0]}"). This kind of service is not allowed on Servify: reject it.`,
+    ms ? `${hi} Maaf, iklan "${l.title}" tidak dapat diluluskan kerana jenis perkhidmatan ini tidak dibenarkan di Servify mengikut Terma kami.` : `${hi} Sorry, we can't approve "${l.title}" because this type of service isn't allowed on Servify under our Terms.`);
+  const fixes = [];
+  if (!(Number(l.price) > 0)) fixes.push(ms ? 'harga bermula' : 'a starting price');
+  if (!l.photos || (Array.isArray(l.photos) && !l.photos.length)) fixes.push(ms ? '2 atau 3 gambar kerja anda' : '2 or 3 photos of your work');
+  if ((l.description || '').trim().length < 40) fixes.push(ms ? 'penerangan yang lebih jelas (apa yang termasuk, kawasan)' : 'a little more detail (what is included, which areas you cover)');
+  if (fixes.length) add('warn', `Could be better: missing ${fixes.join(', ')}. You can approve, or ask them to improve it first.`,
+    ms ? `${hi} Iklan "${l.title}" hampir siap! Supaya lebih ramai pelanggan hubungi anda, boleh tambah ${fixes.join(', ')}? Edit di https://servifymy.com/app/#/my-listings` : `${hi} Your listing "${l.title}" is nearly there! To get more customers, could you add ${fixes.join(', ')}? You can edit it at https://servifymy.com/app/#/my-listings`);
+  const guess = QA_CATS.find(([, re]) => re.test(text));
+  if (guess && guess[0] !== l.category && !(l.category || '').toLowerCase().includes(guess[0].toLowerCase())) add('info', `Category is "${l.category || 'none'}" but it reads like ${guess[0]}. Consider moving it so customers find it.`, null);
+  if (l.location && !/ipoh|perak|kinta|menglembu|bercham|chemor|tambun|simpang|gopeng|batu gajah|kampar|lahat|pasir|manjoi|falim|silibin|taiping|teluk intan|sitiawan|lumut|seri iskandar/i.test(l.location)) add('info', `Based in ${l.location}, outside your Ipoh focus. Fine to approve, but it won't count toward the Ipoh 100.`, null);
+  if (!out.some((a) => a.level === 'bad' || a.block)) add('ok', 'Looks good to approve. After approving, send the welcome message below.',
+    ms ? `${hi} Iklan "${l.title}" anda kini SIARAN di Servify ✅ Kongsi pautan anda di WhatsApp Status dan Facebook supaya pelanggan nampak lencana Disahkan anda. Ada soalan, WhatsApp saja saya. Semoga perniagaan maju jaya! 🙏`
+       : `${hi} Your listing "${l.title}" is now LIVE on Servify ✅ Share your Servify link on your WhatsApp Status and Facebook so customers see your Verified badge. Any questions, just WhatsApp me. Wishing your business all the best! 🙏`);
+  return out;
+}
+function qaWa(phone, msg) { const base = waLink(phone); return base ? `${base}?text=${encodeURIComponent(msg)}` : null; }
+function qaHtml(l) {
+  const items = qaAdvice(l); if (!items.length) return '';
+  const col = { bad: '#fde8e8', warn: '#fff4d6', info: '#eef4ff', ok: '#e7f6ec' }, ic = { bad: '⛔', warn: '⚠️', info: 'ℹ️', ok: '✅' };
+  return `<div class="qa" style="margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden"><div style="padding:10px 12px;font-weight:700;background:var(--bg-2,#f6f3ee)">🤖 Assistant</div>${items.map((a, i) => `
+    <div style="padding:10px 12px;background:${col[a.level]};border-top:1px solid var(--line)"><div style="font-size:13.5px">${ic[a.level]} ${esc(a.text)}</div>${a.msg ? `
+      <textarea class="input" id="qa-msg-${i}" rows="4" style="width:100%;margin-top:8px;font-size:13px">${esc(a.msg)}</textarea>
+      <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${l.phone ? `<button class="btn sm success" data-qa-send="${i}" data-phone="${esc(l.phone)}">Send on WhatsApp</button>` : '<span class="help">No phone number on this listing</span>'}<button class="btn sm" data-qa-copy="${i}">Copy</button></div>` : ''}${a.level === 'warn' && a.block ? `<div style="margin-top:6px"><a class="btn sm" href="#ic">Open IC checks</a></div>` : ''}</div>`).join('')}</div>`;
+}
+document.addEventListener('click', async (e) => {
+  const s = e.target.closest('[data-qa-send]'), c = e.target.closest('[data-qa-copy]');
+  if (s) { const msg = document.getElementById('qa-msg-' + s.dataset.qaSend)?.value || ''; const u = qaWa(s.dataset.phone, msg); if (u) window.open(u, '_blank', 'noopener'); }
+  if (c) { const msg = document.getElementById('qa-msg-' + c.dataset.qaCopy)?.value || ''; try { await navigator.clipboard.writeText(msg); toast('Message copied'); } catch (_) { toast('Could not copy', true); } }
+});
+
 function pQueue() {
   const items = pending();
   if (!items.length) return `<div class="panel"><div class="empty" style="padding:70px 16px"><strong>Queue is clear</strong>New listings will show up here for review.</div></div>`;
@@ -851,6 +902,7 @@ function pQueue() {
     [Number(l.price) > 0, Number(l.price) > 0 ? 'Price is set' : 'No price set'],
     [!priorRejects, priorRejects ? `Provider has ${priorRejects} rejected listing${priorRejects > 1 ? 's' : ''}` : 'No previous rejections'],
     [!(p?.banned), p?.banned ? 'Provider account is banned' : 'Provider account in good standing'],
+    ...(isAdmin() ? [[qaKyc(l.user_id)?.status === 'approved', qaKyc(l.user_id)?.status === 'approved' ? 'MyKad verified' : qaKyc(l.user_id)?.status === 'pending' ? 'MyKad waiting in IC checks' : qaKyc(l.user_id) ? 'MyKad was rejected' : 'MyKad not submitted yet']] : []),
   ];
   const wa = waLink(l.phone);
   return `<div class="queue">
@@ -874,9 +926,10 @@ function pQueue() {
         </div>
         <div class="desc">${esc(l.description || 'No description provided.')}</div>
         <div class="checks">${checks.map(([ok, t]) => `<div class="check">${icon(ok ? 'check' : 'flag', ok ? 'ok' : 'no')}${esc(t)}</div>`).join('')}</div>
+        ${isAdmin() ? qaHtml(l) : ''}
       </div>
       <div class="q-actions">
-        <button class="btn success" data-act="approve" data-id="${esc(l.id)}">${icon('check')}Approve <kbd>A</kbd></button>
+        <button class="btn success" data-act="approve" data-id="${esc(l.id)}" ${isAdmin() && (qaKyc(l.user_id)?.status !== 'approved') ? 'disabled title="Approve their MyKad first"' : ''}>${icon('check')}Approve <kbd>A</kbd></button>
         <button class="btn danger" data-act="reject" data-id="${esc(l.id)}">${icon('x')}Reject <kbd>R</kbd></button>
         <span class="spacer"></span>
         <a class="btn ghost" href="/provider-profile.html?id=${encodeURIComponent(l.id)}" target="_blank" rel="noopener">${icon('external')}Preview</a>
