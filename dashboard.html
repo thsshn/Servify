@@ -1020,7 +1020,7 @@ SessionGuard.init();
               <details><summary style="font-weight:600;cursor:pointer">How do I avoid scams?</summary><p style="color:var(--muted);margin-top:6px">Don't pay a full deposit before the job starts, pay to a business or named account, and check the account number on PDRM's <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener" style="color:var(--accent)">Semak Mule</a> first. Servify staff will never ask for your password or OTP.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">What does "Verified" mean?</summary><p style="color:var(--muted);margin-top:6px">Individuals sent us their MyKad and a selfie. "SSM registered" businesses sent their SSM details and the registering person's MyKad. We don't check professional licences or insurance, so ask the provider for those.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I get my listing approved?</summary><p style="color:var(--muted);margin-top:6px">Verify your identity, then submit your listing. We usually review within 1 working day.</p></details>
-              <details><summary style="font-weight:600;cursor:pointer">Do I have to pay anything?</summary><p style="color:var(--muted);margin-top:6px">Servify is in free beta until at least 31 May 2027, so there's nothing to pay. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">Do I have to pay anything?</summary><p style="color:var(--muted);margin-top:6px">Servify is in free beta, so there's nothing to pay. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I delete my account or get my data?</summary><p style="color:var(--muted);margin-top:6px">Go to Settings. You can download your data or delete your account there.</p></details>
             </div>
           </div>
@@ -1764,7 +1764,7 @@ function renderTrialBanner() {
   if (s.kind === 'not_started') {
     html = `<div class="trial-card"><div class="trial-icon">🎉</div><div style="flex:1">
       <div class="trial-title">Servify is in free beta</div>
-      <div class="trial-sub">Your listings will be free until at least 31 May 2027. No card, no payment.</div></div></div>`;
+      <div class="trial-sub">Your listings will be free. No card, no payment.</div></div></div>`;
   } else if (s.kind === 'ended') {
     html = `<div class="trial-card expired"><div class="trial-icon">⚠️</div><div style="flex:1">
       <div class="trial-title">Your listings are paused</div>
@@ -1805,7 +1805,7 @@ function renderBillingPage() {
   }[s.kind];
   const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.875rem"><span style="color:var(--muted)">${k}</span><span style="font-weight:600;text-align:right">${v}</span></div>`;
   const dateLabel = s.kind === 'trial' ? 'Free until' : s.kind === 'not_started' ? 'Free until' : s.kind === 'ended' ? 'Status' : autoOn ? 'Next charge' : 'Paid until';
-  const dateVal = s.kind === 'not_started' ? '31 May 2027' : s.kind === 'ended' ? 'Listings hidden' : s.until ? fmtMY(s.until) : '—';
+  const dateVal = s.kind === 'not_started' ? 'No end date' : s.kind === 'ended' ? 'Listings hidden' : s.until ? fmtMY(s.until) : '—';
   const wa = !SERVIFY_WA ? 'index.html?contact=renew' : `https://wa.me/${SERVIFY_WA}?text=${encodeURIComponent('Hi, I have a question about my Servify plan (' + (currentUser?.email || '') + ').')}`;
 
   let actions = '';
@@ -1832,7 +1832,7 @@ function renderBillingPage() {
       <div class="card" id="billing">
         <div class="card-title" style="margin-bottom:16px">Your plan</div>
         <div style="background:${pill[0]};border:1.5px solid ${pill[1]};border-radius:12px;padding:12px 16px;margin-bottom:8px;font-weight:700;color:${pill[2]}">${pill[3]}</div>
-        ${row('Plan', 'Servify Provider · Free during beta (until at least 31 May 2027)')}
+        ${row('Plan', 'Servify Provider · Free during beta')}
         ${row(dateLabel, dateVal)}
         ${b.online_available ? row('Auto-renew', autoOn ? '<span style="color:var(--success)">On</span>' : 'Off') : ''}
         <div style="margin-top:18px">${actions}</div>
@@ -2525,7 +2525,7 @@ async function loadTrialTracker() {
   }
 
   function actionBtns(r) {
-    const waMsg = encodeURIComponent('Hi ' + (r.full_name || 'there') + ', thanks for listing on Servify! We are free during our beta until 31 May 2027. Reply here if you need any help.');
+    const waMsg = encodeURIComponent('Hi ' + (r.full_name || 'there') + ', thanks for listing on Servify! We are free during our beta. Reply here if you need any help.');
     // WhatsApp the provider directly (Malaysian numbers: 01x... -> 601x...)
     let waNum = String(r.phone || '').replace(/\D/g, '');
     if (waNum.startsWith('0')) waNum = '6' + waNum;

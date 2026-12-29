@@ -1158,7 +1158,7 @@ function pProviders() {
       <span class="spacer"></span>
       <label class="search"><span class="sr">Search providers</span>${icon('search')}<input data-q="providerQ" value="${esc(S.providerQ)}" placeholder="Search business or email…"></label>
     </div>
-    <div class="note">Servify is in free beta until at least 31 May 2027. There are no trials or payments, and every provider stays live.</div>
+    <div class="note">Servify is in free beta. There are no trials or payments, and every provider stays live.</div>
     <div class="panel"><div class="table-wrap">${rows.length ? `<table>
       <thead><tr><th>Provider</th><th>Plan</th><th>Trial</th><th class="num">Live / total</th><th>Joined</th></tr></thead>
       <tbody>${rows.map((p) => { const ls = S.listings.filter((l) => l.user_id === p.id); return `<tr data-open-user="${esc(p.id)}">
@@ -1340,7 +1340,7 @@ function openUser(uid) {
   const phone = prof.phone || p?.phone || ls[0]?.phone || '';
   const wa = waLink(phone);
   const billing = isProv && p ? `<div class="sect"><h3>Plan</h3><div class="kv">
-      <div class="k">Plan</div><div class="v"><span class="badge" style="background:#e8f7ee;color:#15803d">Free beta</span><div class="help" style="margin-top:4px">Free until at least 31 May 2027 – no trial, no payments.</div></div>
+      <div class="k">Plan</div><div class="v"><span class="badge" style="background:#e8f7ee;color:#15803d">Free beta</span><div class="help" style="margin-top:4px">Free – no trial, no payments.</div></div>
       ${p.current_period_end ? `<div class="k">Paid until</div><div class="v">${esc(fmtDate(p.current_period_end))}</div>` : ''}
       ${p.billing_gateway ? `<div class="k">Auto-renew</div><div class="v">${p.gateway_subscription_id && p.auto_renew ? 'On (card, ' + esc(p.billing_gateway) + ')' : 'Off'}</div>` : ''}
       ${p.referral_credits ? `<div class="k">Referral credits</div><div class="v"><strong>${esc(p.referral_credits)} free month${p.referral_credits > 1 ? 's' : ''}</strong> earned <span class="help">(give it when you mark them paid)</span></div>` : ''}
@@ -1382,7 +1382,7 @@ function pIC() {
   const tabs = [['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['all', 'All']];
   const rows = S.kyc.filter((k) => S.kycTab === 'all' || k.status === S.kycTab);
   return `<div class="toolbar"><div class="seg" role="tablist">${tabs.map(([k, v]) => `<button role="tab" aria-selected="${S.kycTab === k}" class="${S.kycTab === k ? 'on' : ''}" data-tab="kycTab" data-v="${k}">${v}<span class="n">${k === 'all' ? S.kyc.length : S.kyc.filter((x) => x.status === k).length}</span></button>`).join('')}</div></div>
-    <div class="note">A provider's account is <strong>not active</strong> until you approve their IC here — approving activates the account, and only then can their listings go live (free during the beta, until 31 May 2027). <strong>Individuals</strong> (personal / in-home services): check the name and IC number match the card, the photo looks real, and the selfie shows the same person holding the same IC. <strong>Businesses</strong>: check the business name and SSM number match the SSM document (you can confirm on SSM e-Info), and the MyKad belongs to the person registering. Documents are private — only admins can see them, through links that expire after 10 minutes.</div>
+    <div class="note">A provider's account is <strong>not active</strong> until you approve their IC here — approving activates the account, and only then can their listings go live (free during the beta). <strong>Individuals</strong> (personal / in-home services): check the name and IC number match the card, the photo looks real, and the selfie shows the same person holding the same IC. <strong>Businesses</strong>: check the business name and SSM number match the SSM document (you can confirm on SSM e-Info), and the MyKad belongs to the person registering. Documents are private — only admins can see them, through links that expire after 10 minutes.</div>
     <div class="panel"><div class="table-wrap">${rows.length ? `<table>
       <thead><tr><th>Name on IC</th><th>IC</th><th>Age</th><th>Account</th><th>Status</th><th>Submitted</th></tr></thead>
       <tbody>${rows.map((k) => `<tr data-kyc-open="${esc(k.id)}">
@@ -1677,9 +1677,9 @@ document.addEventListener('click', async (e) => {
   const fu = lead.queue_kind === 'follow_up' && lead.outreach_sent_at && lead.queue_date === myToday();
   const nm = lead.business_name, town = lead.city || 'your area', cat = String(lead.category || 'local').toLowerCase();
   const msg = fu
-    ? 'Hi ' + nm + ', just a quick follow-up on my message about Servify 🙂\n\nListing is still free until 31 May 2027 and takes about 5 minutes: https://servifymy.com/?ref=wa\n\nNo worries if it\'s not for you, just reply STOP and I won\'t message again 🙏'
+    ? 'Hi ' + nm + ', just a quick follow-up on my message about Servify 🙂\n\nListing is still free and takes about 5 minutes: https://servifymy.com/?ref=wa\n\nNo worries if it\'s not for you, just reply STOP and I won\'t message again 🙏'
     : 'Hi ' + nm + ' 👋\n\nI\'m Thasshan from Servify, a new Malaysian website where people in ' + town + ' look for ' + cat + ' services. I found your business on Google Maps and would love to have you on Servify.\n\n'
-    + '✅ Free to list during our beta (until 31 May 2027)\n✅ Customers WhatsApp you directly, no commission\n✅ Takes about 5 minutes\n\n'
+    + '✅ Free to list during our beta\n✅ Customers WhatsApp you directly, no commission\n✅ Takes about 5 minutes\n\n'
     + 'Sign up here: https://servifymy.com/?ref=wa\n\n'
     + '(Boleh balas dalam BM juga 😊)\n\n'
     + 'Not interested? Just reply STOP and I won\'t message again 🙏';
