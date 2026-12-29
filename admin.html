@@ -938,6 +938,7 @@ function pQueue() {
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">${listingBadge(l.status)}<span class="help">${idx + 1} of ${items.length} · submitted ${esc(ago(l.created_at))}</span></div>
         <div class="q-title">${esc(l.title || 'Untitled')}</div>
         <div class="help">${esc(pr?.business_name || l.provider_name || personName(l.user_id))}${personEmail(l.user_id) ? ' · ' + esc(personEmail(l.user_id)) : ''}</div>
+        ${isAdmin() ? (() => { const ks = qaKyc(l.user_id)?.status; const m = { approved: ['b-green', '✓ MyKad verified'], pending: ['b-amber', 'MyKad waiting in IC checks'], rejected: ['b-red', 'MyKad rejected'] }[ks] || ['b-red', 'MyKad not sent yet']; return `<div style="margin-top:8px"><span class="badge ${m[0]}">${m[1]}</span></div>`; })() : ''}
         <div class="facts">
           <div class="fact"><div class="k">Category</div><div class="v">${esc(l.category || '—')}</div></div>${l.suggested_category ? `
           <div class="fact" style="grid-column:1/-1;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px"><div class="k">New category suggested by provider</div><div class="v" style="margin-bottom:8px"><strong>${esc(l.suggested_category)}</strong></div>
