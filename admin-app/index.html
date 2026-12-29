@@ -912,7 +912,7 @@ function pInvites() {
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">${sent ? '' : `<button class="btn" data-lead-wa="${esc(x.id)}" style="background:#25d366;color:#fff;border-color:#25d366;flex:1;justify-content:center">${fu ? 'Send follow-up' : 'Send on WhatsApp'}</button><button class="btn ghost" data-inv-skip="${esc(x.id)}">Skip</button><button class="btn ghost" data-inv-nofit="${esc(x.id)}">Not a fit</button>`}<a class="btn ghost" href="${esc(x.profile_url || '#')}" target="_blank" rel="noopener noreferrer">Maps &#8599;</a></div>
     </div></div>`; };
   return `<div class="note">${list.length ? `<b>${left.length} left today</b> · ${done} sent. Tap <b>Send on WhatsApp</b>, press Send in WhatsApp, come back and do the next one. A new list arrives every day at 11am, with a one-time follow-up for anyone who hasn't replied after 3 days.` : 'No invites for today yet. A new list is made every day at 11am. You can also make one now.'}</div>
-    ${list.length ? '' : '<button class="btn primary" id="inv-make" style="margin-bottom:14px">Make today\'s list now</button>'}
+    ${list.length ? `<button class="btn ${left.length ? '' : 'primary'}" id="inv-more" style="margin-bottom:14px;width:100%;justify-content:center;height:40px">+ Add 15 more businesses (Ipoh first)</button>` : '<button class="btn primary" id="inv-make" style="margin-bottom:14px">Make today\'s list now</button>'}
     ${left.map(card).join('')}${list.filter(invSent).map(card).join('')}`;
 }
 function pLeads() {
@@ -1689,7 +1689,8 @@ document.addEventListener('click', async (e) => {
   if (S.page === 'invites') { const nx = document.querySelector('[data-lead-wa]'); if (nx) nx.closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 });
 document.addEventListener('click', async (e) => {
-  const sk = e.target.closest('[data-inv-skip],[data-inv-nofit],#inv-make'); if (!sk) return;
+  const sk = e.target.closest('[data-inv-skip],[data-inv-nofit],#inv-make,#inv-more'); if (!sk) return;
+  if (sk.id === 'inv-more') { sk.disabled = true; const { data, error } = await db.rpc('add_more_leads', { n: 15 }); if (error) toast(error.message, true); else toast(data.added ? data.added + ' more businesses added' : 'No more businesses with a phone number left', !data.added); await refresh(false); return; }
   if (sk.id === 'inv-make') { sk.disabled = true; const { data, error } = await db.rpc('pick_daily_leads_admin'); if (error) toast(error.message, true); else toast((data.new || 0) + ' businesses picked for today'); await refresh(false); return; }
   const id = sk.dataset.invSkip || sk.dataset.invNofit, lead = S.leads.find((x) => x.id === id); if (!lead) return;
   const patch = sk.dataset.invNofit ? { status: 'archived', queue_date: null } : { queue_date: null };
