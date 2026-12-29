@@ -436,6 +436,7 @@ window.removeReviewById = async function () {
       </div>
       <div class="spacer"></div>
       <span class="help" id="synced"></span>
+      <button class="btn primary" id="install-admin" style="display:none"><svg class="i"><use href="#i-download"/></svg><span>Install app</span></button>
       <button class="btn" id="refresh"><svg class="i"><use href="#i-refresh"/></svg><span>Refresh</span></button>
     </header>
     <section class="content" id="view"></section>
@@ -1038,6 +1039,11 @@ function qaAdvice(l) {
             : `${hi}\n\nYour listing ${t} is now *LIVE* on Servify ✅\n\nShare your Servify link on your WhatsApp Status and Facebook so customers see your Verified badge.\n\nAny questions, just WhatsApp me. All the best with your business! 🙏` });
   return { main, tips };
 }
+/* Install the Servify Admin app straight from this page (shows only when the phone allows installing) */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; const b = document.getElementById('install-admin'); if (b) b.style.display = ''; });
+window.addEventListener('appinstalled', () => { installEvt = null; const b = document.getElementById('install-admin'); if (b) b.style.display = 'none'; toast('Servify Admin installed. Open it from your home screen.'); });
+document.addEventListener('click', async (e) => { if (!e.target.closest('#install-admin') || !installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (_) {} installEvt = null; e.target.closest('#install-admin').style.display = 'none'; });
 function qaSent(id, kind) { return (S.actions || []).find((a) => a.action === 'wa_message_sent' && a.target_id === String(id) && a.details?.kind === kind) || null; }
 function qaWa(phone, msg) { const base = waLink(phone); return base ? `${base}?text=${encodeURIComponent(msg)}` : null; }
 function qaHtml(l) {
