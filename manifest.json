@@ -4,7 +4,7 @@
   "description": "Find MyKad-verified local service providers in Malaysia. Free during our beta.",
   "id": "/app/",
   "start_url": "/app/",
-  "scope": "/",
+  "scope": "/app/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f5f2eb",
