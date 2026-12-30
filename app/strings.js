@@ -67,7 +67,7 @@ window.STR_MS = {
   // onboarding
   'Trusted local services, in one app': 'Perkhidmatan tempatan yang dipercayai, dalam satu aplikasi',
   'Cleaners, aircond, tutors, caterers and more — near you, across Malaysia.': 'Tukang cuci, servis aircond, guru tuisyen, katering dan banyak lagi — berhampiran anda, di seluruh Malaysia.',
-  'Every provider checks in with their MyKad': 'Setiap penyedia disahkan dengan MyKad',
+  'Every provider is MyKad-verified': 'Setiap penyedia disahkan dengan MyKad',
   'Look for the green Verified badge. Read real reviews from real customers.': 'Cari lencana hijau Disahkan. Baca ulasan sebenar daripada pelanggan sebenar.',
   'Compare, then contact': 'Banding, kemudian hubungi',
   'Check reviews and the Verified badge, then WhatsApp or call in one tap.': 'Semak ulasan dan lencana Disahkan, kemudian WhatsApp atau hubungi dengan satu ketikan.',

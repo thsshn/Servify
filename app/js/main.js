@@ -157,7 +157,7 @@ function startRealtime() {
       refreshBadges();
       const n = p.new;
       if (n && n.type === 'message' && location.hash === '#' + n.link) return;
-      if (n && document.visibilityState === 'visible') toast(t(n.title));
+      if (n && document.visibilityState === 'visible') { toast(t(n.title)); try { if (navigator.vibrate) navigator.vibrate([70, 50, 70]); } catch (e) { /* no vibration on this device */ } }
     })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + S.user.id }, () => refreshBadges())
     .subscribe();
