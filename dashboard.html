@@ -1758,7 +1758,7 @@ function renderTrialBanner() {
   let html = '';
   if (s.kind === 'not_started') {
     html = `<div class="trial-card"><div class="trial-icon">🎉</div><div style="flex:1">
-      <div class="trial-title">Servify is in free beta</div>
+      <div class="trial-title">Servify is free</div>
       <div class="trial-sub">Your listings will be free. No card, no payment.</div></div></div>`;
   } else if (s.kind === 'ended') {
     html = `<div class="trial-card expired"><div class="trial-icon">⚠️</div><div style="flex:1">
@@ -1775,7 +1775,7 @@ function renderTrialBanner() {
     const warn = false;
     html = `<div class="trial-card ${warn ? 'warning' : ''}"><div class="trial-icon">${warn ? '⏳' : '🎉'}</div><div style="flex:1">
       <div class="trial-title">Free beta: your listings are free until ${fmtMY(s.until)}</div>
-      <div class="trial-sub">No payment needed. We'll email you before any pricing starts.</div>
+      <div class="trial-sub">No fees and no commission.</div>
       <div class="trial-bar-wrap"><div class="trial-bar" style="width:${pct}%${warn ? ';background:var(--warning)' : ''}"></div></div>
       ${warn ? `${go}Keep my listings live →</button>` : ''}</div></div>`;
   } else if (s.kind === 'active' && !autoOn && s.daysLeft <= 7) {
@@ -1805,7 +1805,7 @@ function renderBillingPage() {
 
   let actions = '';
   if (s.kind === 'not_started') {
-    actions = `<p style="font-size:0.85rem;color:var(--muted);line-height:1.5">Nothing to pay. Servify is free during the beta.</p>`;
+    actions = `<p style="font-size:0.85rem;color:var(--muted);line-height:1.5">Nothing to pay. Servify is free.</p>`;
   } else if (b.online_available) {
     if (!b.has_card) {
       const firstCharge = (s.kind === 'trial' || s.kind === 'active') && s.until ? fmtMY(s.until) : 'today';
@@ -1819,7 +1819,7 @@ function renderBillingPage() {
     }
   } else {
     actions = `<div style="background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:14px;font-size:0.82rem;color:var(--muted);line-height:1.5">
-        <strong style="color:var(--ink)">Nothing to pay.</strong> Servify is free during the beta. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</div>`;
+        <strong style="color:var(--ink)">Nothing to pay.</strong> Servify is free to use, with no fees and no commission.</div>`;
   }
 
   document.getElementById('subscription-content').innerHTML = `
@@ -1837,7 +1837,7 @@ function renderBillingPage() {
         <div style="display:flex;flex-direction:column;gap:10px;font-size:0.875rem">
           ${['Unlimited service listings', 'Your own public profile page', 'Customer enquiries & WhatsApp contact', 'Verified badge after your ID check', 'Views & enquiry stats in your dashboard', '0% commission on your jobs'].map(f => `<div style="display:flex;align-items:center;gap:8px"><span style="color:var(--success)">✓</span>${f}</div>`).join('')}
         </div>
-        <p style="font-size:0.78rem;color:var(--muted);margin-top:18px;line-height:1.5">Free during the beta. See our <a href="terms.html" target="_blank">Terms</a>.</p>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:18px;line-height:1.5">Servify is free to use. See our <a href="terms.html" target="_blank">Terms</a>.</p>
       </div>
     </div>`;
 }
@@ -2521,7 +2521,7 @@ async function loadTrialTracker() {
   }
 
   function actionBtns(r) {
-    const waMsg = encodeURIComponent('Hi ' + (r.full_name || 'there') + ', thanks for listing on Servify! We are free during our beta. Reply here if you need any help.');
+    const waMsg = encodeURIComponent('Hi ' + (r.full_name || 'there') + ', thanks for listing on Servify! Servify is free to use. Reply here if you need any help.');
     // WhatsApp the provider directly (Malaysian numbers: 01x... -> 601x...)
     let waNum = String(r.phone || '').replace(/\D/g, '');
     if (waNum.startsWith('0')) waNum = '6' + waNum;
