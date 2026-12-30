@@ -21,7 +21,7 @@ export async function me() {
     ${isProv ? `<div id="provbox"></div>` : `<a class="plan" href="#/become-provider" style="text-decoration:none;background:linear-gradient(135deg,#e8521a,#f08a4b)"><div><div class="l">${esc(t('Earn with Servify'))}</div><div class="v">${esc(t('Offer your service'))}</div></div>${icon('chev')}</a>`}
     <div class="group-label">${esc(t('Activity'))}</div>
     <div class="list">${row('#/saved', 'heart', t('Saved'), t('{n} services', { n: S.saved.size }))}${row('#/enquiries', 'inbox', t('My enquiries'), t('Requests you’ve sent to providers'))}${row('#/notifications', 'bell', t('Notifications'))}</div>
-    ${isProv ? `<div class="group-label">${esc(t('My business'))}</div><div class="list">${row('#/my-listings', 'list', t('My listings'))}${row('#/leads', 'inbox', t('Customer leads'))}${row('#/business', 'store', t('Business profile'))}${row('#/verify', 'shield', t('IC verification'))}${row('#/plan', 'card', t('Plan & billing'))}</div>` : ''}
+    ${isProv ? `<div class="group-label">${esc(t('My business'))}</div><div class="list">${row('#/my-listings', 'list', t('My listings'))}${row('#/leads', 'inbox', t('Customer leads'))}${row('#/business', 'store', t('Business profile'))}${row('#/verify', 'shield', t('IC verification'))}</div>` : ''}
     ${staff ? `<div class="group-label">${esc(t('Staff'))}</div><div class="list">${row(SITE + '/admin.html', 'shield', t('Open admin console'), t('Opens in your browser'))}</div>` : ''}
     <div class="group-label">${esc(t('Help & settings'))}</div>
     <div class="list">${row('#/help', 'help', t('Help & support'))}${row('#/safety', 'shield', t('Safety tips'))}${langRow()}${row('#/settings', 'lock', t('Settings'), t('Account, notifications, privacy'))}${row('#/about', 'info', t('About Servify'))}</div>
@@ -38,17 +38,12 @@ export async function me() {
     ]);
     const live = (ls.data || []).filter((l) => l.status === 'active').length, pend = (ls.data || []).filter((l) => l.status === 'pending').length;
     if (pb) pb.innerHTML = `<div class="stat-row"><a class="stat" href="#/my-listings"><div class="v">${live}</div><div class="l">${esc(t('Live listings'))}</div></a><a class="stat" href="#/my-listings"><div class="v">${pend}</div><div class="l">${esc(t('In review'))}</div></a><a class="stat" href="#/leads"><div class="v" style="color:${ct.count ? 'var(--accent)' : 'inherit'}">${ct.count || 0}</div><div class="l">${esc(t('New leads'))}</div></a></div>
-      <a class="plan" href="#/plan" style="text-decoration:none"><div><div class="l">${esc(t('Your plan'))}</div><div class="v">${esc(planLabel(p))}</div></div>${icon('chev')}</a>`;
+      <a class="plan" href="#/verify" style="text-decoration:none"><div><div class="l">${esc(t('Account status'))}</div><div class="v">${esc(planLabel(p))}</div></div>${icon('chev')}</a>`;
   }
 }
 export function planLabel(p) {
   if (p.role === 'provider' && S.kyc && S.kyc !== 'approved') return S.kyc === 'pending' ? t('Not active yet · MyKad being checked') : t('Not active yet · verify your MyKad');
-  if (p.subscription_status === 'active') return t('Pro · paid until {d}', { d: p.current_period_end ? new Date(p.current_period_end).toLocaleDateString(S.lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short' }) : '—' });
-  if (p.subscription_status === 'past_due') return t('Payment failed');
-  if (p.subscription_status === 'expired') return t('Plan ended');
-  if (p.role === 'provider' && !p.first_live_at && p.subscription_status !== 'active') return t('Free trial · starts when your first listing goes live');
-  if (p.trial_started_at) { const left = 30 - Math.floor((Date.now() - new Date(p.trial_started_at).getTime()) / 86400000); return left >= 0 ? t('Free trial · {n} days left', { n: left }) : t('Trial ended'); }
-  return t('Free trial');
+  return t('Active · Servify is free to use');
 }
 function langRow() { return `<button class="row" id="langrow"><span class="ic">${icon('globe')}</span><span class="tx"><span class="t">${esc(t('Language'))}</span><span class="d" style="display:block">${S.lang === 'ms' ? 'Bahasa Melayu' : 'English'}</span></span>${icon('chev', 'sm chev')}</button>`; }
 function bindLang() {
@@ -200,7 +195,7 @@ export async function myEnquiries() {
 }
 
 /* ───────── Help & support ───────── */
-const TOPICS = [['account', 'My account'], ['listing', 'A listing'], ['payment', 'Payments & plan'], ['problem_with_provider', 'Problem with a provider'], ['safety', 'Safety concern'], ['privacy', 'Privacy & my data'], ['other', 'Something else']];
+const TOPICS = [['account', 'My account'], ['listing', 'A listing'], ['problem_with_provider', 'Problem with a provider'], ['safety', 'Safety concern'], ['privacy', 'Privacy & my data'], ['other', 'Something else']];
 export async function help() {
   mount(`<div class="screen no-tabs">${header(t('Help & support'))}
     <div class="pad"><div class="card" style="padding:16px;display:flex;gap:12px;align-items:center"><span style="font-size:34px">🛟</span><div style="flex:1"><strong>${esc(t('We’re here to help'))}</strong><div style="color:var(--muted);font-size:13.5px">${esc(t('We usually reply within 24 hours. Urgent safety issues first.'))}</div></div></div>

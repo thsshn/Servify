@@ -33,7 +33,7 @@ export function becomeProvider() {
     <div class="pad"><div style="font-size:64px;text-align:center;margin:6px 0">💼</div><h1 style="font-size:24px;text-align:center">${esc(t('Get customers near you'))}</h1>
     <p style="text-align:center;color:var(--muted)">${esc(t('Cleaners, tutors, technicians, caterers, makeup artists — if you offer a service, Servify brings you customers.'))}</p>
     <div class="list" style="margin:16px 0">
-      ${['🆓|Free during our beta|No card, no payment. We\u2019ll tell you about pricing well before the beta ends.', '🛡️|Verified badge|Verify your MyKad once and stand out from the crowd.', '💬|Customers message you directly|Chat in the app or get WhatsApp enquiries.', '📈|See your results|Track views, leads and jobs won.'].map((s) => { const [e, a, b] = s.split('|'); return `<div class="row"><span class="ic" style="font-size:18px">${e}</span><span class="tx"><span class="t">${esc(t(a))}</span><span class="d" style="display:block;white-space:normal">${esc(t(b))}</span></span></div>`; }).join('')}
+      ${['🆓|Free to use|No card, no fees and no commission.', '🛡️|Verified badge|Verify your MyKad once and stand out from the crowd.', '💬|Customers message you directly|Chat in the app or get WhatsApp enquiries.', '📈|See your results|Track views, leads and jobs won.'].map((s) => { const [e, a, b] = s.split('|'); return `<div class="row"><span class="ic" style="font-size:18px">${e}</span><span class="tx"><span class="t">${esc(t(a))}</span><span class="d" style="display:block;white-space:normal">${esc(t(b))}</span></span></div>`; }).join('')}
     </div>
     ${S.user ? `<form id="bf" novalidate><div class="group-label" style="padding:6px 0 10px">${esc(t('Your business'))}</div>
       <div class="field"><label for="bn">${esc(t('Business or display name'))}</label><input class="input" id="bn" maxlength="80" placeholder="${esc(t('e.g. Kak Ros Cleaning'))}" value="${esc((S.profile && S.profile.full_name) || '')}"><div class="hint">${esc(t('This is what customers see on your listings.'))}</div></div>
@@ -321,15 +321,4 @@ export async function verify() {
 }
 
 /* ───────── Plan ───────── */
-export async function plan() {
-  if (needProvider()) return;
-  const p = S.profile || {};
-  mount(`<div class="screen no-tabs">${header(t('Plan & billing'))}
-    ${S.kyc !== 'approved' ? `<div class="banner warn" style="margin:6px 16px 0">${icon('shield')}<span>${esc(t('Servify is free during our beta.'))}</span></div>` : ''}
-    <div class="plan" style="margin-top:6px"><div><div class="l">${esc(t('Current plan'))}</div><div class="v">${esc(planLabel(p))}</div></div><span style="font-size:30px">⭐</span></div>
-    <div class="list" style="margin-top:14px">
-      <div class="row"><span class="tx"><span class="t">Servify Pro</span><span class="d" style="display:block;white-space:normal">${esc(t('Free during beta · unlimited enquiries · Verified badge · up to 30 listings'))}</span></span></div>
-      ${p.current_period_end ? `<div class="row"><span class="tx"><span class="t">${esc(t('Paid until'))}</span></span><strong>${esc(new Date(p.current_period_end).toLocaleDateString(S.lang === 'ms' ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long', year: 'numeric' }))}</strong></div>` : ''}
-    </div>
-    <div class="pad" style="margin-top:16px"><p class="fine">${esc(t('Nothing to pay. Before any fee starts, we\u2019ll email you the price and the date at least 30 days ahead.'))}</p></div></div>`);
-}
+export async function plan() { go('/me', true); }

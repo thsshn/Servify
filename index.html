@@ -1041,8 +1041,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
       <h4>For Providers</h4>
       <a href="#" onclick="openPostModal();return false;">List a Service</a>
       <a href="/for-providers.html">How It Works for Providers</a>
-      <a href="/for-providers.html#pricing">Pricing Plans</a>
-      <a href="/for-providers.html#payment">Free beta</a>
+      <a href="/for-providers.html#pricing">Free to use</a>
       <a href="#" onclick="openContactModal();return false;">Get Support</a>
     </div>
     <div class="footer-col">
@@ -1249,7 +1248,7 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <p class="modal-sub">Get found by customers looking for your service</p>
     <div class="trial-banner">
       <div class="trial-banner-icon">🎉</div>
-      <p><strong>Free during our beta</strong> — Listing your service costs nothing. No card, no payment.</p>
+      <p><strong>Free to use</strong> — Listing your service costs nothing. No card, no fees.</p>
     </div>
     <div class="form-group">
       <label for="service-title">Service Title *</label>
@@ -1325,7 +1324,6 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
         <option>General Enquiry</option>
         <option>Booking Support</option>
         <option>Provider Support</option>
-        <option>Payment Issue</option>
         <option>Report a Problem</option>
         <option>Other</option>
       </select>
@@ -1376,10 +1374,10 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
     <button class="modal-close" onclick="closeModal('payment-modal')" aria-label="Close">✕</button>
     <div class="modal-title">Servify is free right now</div>
     <p class="modal-sub">We're in free beta</p>
-    <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin:10px 0 18px">There's nothing to pay. Your listings stay live for free during the beta. Before any pricing starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p>
+    <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin:10px 0 18px">Servify is free to use. Your listings stay live at no cost, with no fees and no commission.</p>
     <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px" onclick="closeModal('payment-modal')">Got it</button>
     <div style="display:none">
-    <a id="pay-wa-link" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;text-decoration:none" href="#">✉️ Message us to pay →</a>
+    <a id="pay-wa-link" class="btn btn-accent" style="width:100%;justify-content:center;padding:14px;text-decoration:none" href="#">✉️ Message us →</a>
     </div>
     <p style="font-size:0.78rem;color:var(--muted);margin-top:12px;text-align:center">🔒 Servify will never ask for your card number, CVV or online-banking password.</p>
   </div>
@@ -2679,7 +2677,7 @@ const SERVIFY_WA = '';
 function openRenewMessage(email) {
   closeModal('payment-modal');
   openContactModal();
-  const subj = document.getElementById('c-subject'); if (subj) subj.value = 'Payment Issue';
+  const subj = document.getElementById('c-subject'); if (subj) subj.value = 'Provider Support';
   const msg = document.getElementById('c-msg');
   if (msg && !msg.value) { msg.value = `Hi Servify, I have a question about my Servify provider listings. Please send me your DuitNow / bank details.${email ? '\nAccount email: ' + email : ''}`; msg.dispatchEvent(new Event('input')); }
   const em = document.getElementById('c-email'); if (em && email && !em.value) em.value = email;
@@ -2858,7 +2856,7 @@ window.addEventListener('load', async () => {
 <div class="trial-warning-bar" id="trial-warning-bar">
   <p id="trial-warning-msg"></p>
   <div class="twb-actions">
-    <button class="btn btn-accent" style="white-space:nowrap;padding:9px 18px;font-size:0.85rem" onclick="openPaymentModal('online-banking');dismissTrialBar()">Subscribe Now →</button>
+    <button class="btn btn-accent" style="white-space:nowrap;padding:9px 18px;font-size:0.85rem" onclick="dismissTrialBar()">OK</button>
     <button class="btn btn-ghost" id="trial-dismiss-btn" style="white-space:nowrap;padding:9px 18px;font-size:0.85rem" onclick="dismissTrialBar()">Remind Me Later</button>
   </div>
 </div>

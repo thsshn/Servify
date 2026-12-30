@@ -439,9 +439,6 @@ SessionGuard.init();
       <button class="sidebar-link provider-only" style="display:none" onclick="goTo('add-listing',this)">
         <span class="sidebar-icon">➕</span> Add New Listing
       </button>
-      <button class="sidebar-link provider-only admin-hide" style="display:none" onclick="goTo('subscription',this)">
-        <span class="sidebar-icon">⭐</span> My plan
-      </button>
       <button class="sidebar-link provider-only" style="display:none" onclick="goTo('analytics',this)">
         <span class="sidebar-icon">📈</span> Analytics
       </button>
@@ -821,8 +818,8 @@ SessionGuard.init();
     <!-- ══════════ SUBSCRIPTION (Provider) ══════════ -->
     <div class="page" id="page-subscription">
       <div class="page-header">
-        <div class="page-title">My plan</div>
-        <div class="page-sub">Manage your Servify Pro plan</div>
+        <div class="page-title">Servify is free</div>
+        <div class="page-sub">No fees and no commission</div>
       </div>
       <div id="subscription-content"></div>
     </div>
@@ -990,7 +987,6 @@ SessionGuard.init();
                 <option value="problem_with_provider">A problem with a provider (no-show, scam, poor work)</option>
                 <option value="safety">Safety concern</option>
                 <option value="listing">My listing</option>
-                <option value="payment">Payment or my plan</option>
                 <option value="account">My account or sign-in</option>
                 <option value="privacy">My personal data</option>
                 <option value="other">Something else</option>
@@ -1020,7 +1016,7 @@ SessionGuard.init();
               <details><summary style="font-weight:600;cursor:pointer">How do I avoid scams?</summary><p style="color:var(--muted);margin-top:6px">Don't pay a full deposit before the job starts, pay to a business or named account, and check the account number on PDRM's <a href="https://semakmule.rmp.gov.my/" target="_blank" rel="noopener" style="color:var(--accent)">Semak Mule</a> first. Servify staff will never ask for your password or OTP.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">What does "Verified" mean?</summary><p style="color:var(--muted);margin-top:6px">Individuals sent us their MyKad and a selfie. "SSM registered" businesses sent their SSM details and the registering person's MyKad. We don't check professional licences or insurance, so ask the provider for those.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I get my listing approved?</summary><p style="color:var(--muted);margin-top:6px">Verify your identity, then submit your listing. We usually review within 1 working day.</p></details>
-              <details><summary style="font-weight:600;cursor:pointer">Do I have to pay anything?</summary><p style="color:var(--muted);margin-top:6px">Servify is in free beta, so there's nothing to pay. Before any fee starts, we'll email you the price and the date at least 30 days ahead, and you decide whether to continue.</p></details>
+              <details><summary style="font-weight:600;cursor:pointer">Is Servify free?</summary><p style="color:var(--muted);margin-top:6px">Yes. Servify is free to use for providers and customers, with no fees and no commission.</p></details>
               <details><summary style="font-weight:600;cursor:pointer">How do I delete my account or get my data?</summary><p style="color:var(--muted);margin-top:6px">Go to Settings. You can download your data or delete your account there.</p></details>
             </div>
           </div>
@@ -1423,7 +1419,6 @@ function setupProviderUI(user, name, joinedDate) {
     <a class="btn btn-ghost" style="justify-content:flex-start;text-decoration:none;color:inherit" href="provider-profile.html">✏️ Edit My Profile</a>
     <a class="btn btn-ghost" style="justify-content:flex-start;text-decoration:none;color:inherit" id="public-profile-link" href="index.html#listings">🌐 View Public Profile</a>
     <button class="btn btn-ghost" style="justify-content:flex-start" onclick="goTo('profile')">👤 Account Settings</button>
-    <button class="btn btn-ghost" style="justify-content:flex-start" onclick="goTo('subscription')">⭐ My plan</button>
   `;
 
   // Populate the public profile links with the actual listing ID once listings load
@@ -1747,7 +1742,7 @@ function planState(b) {
 
 async function setupTrialBanner() {
   const wrap = document.getElementById('trial-banner-wrap');
-  if (isAdmin(currentUser) || currentUserRole !== 'provider') { wrap.style.display = 'none'; return; }
+  if (wrap) wrap.style.display = 'none'; return; // Servify is free: no plan or trial banners (30 Dec 2026)
   _billing = await fetchBilling();
   if (!_billing) return;
   renderTrialBanner();
@@ -3344,7 +3339,7 @@ function setupSubscriptionPage(user) {
       <div class="card" style="text-align:center;padding:40px">
         <div style="font-size:2rem;margin-bottom:12px">🔍</div>
         <div style="font-weight:700;font-size:1.1rem;margin-bottom:8px">Free for Service Seekers</div>
-        <div style="color:var(--muted);font-size:0.875rem">Browsing and contacting providers on Servify is completely free. No subscription needed.</div>
+        <div style="color:var(--muted);font-size:0.875rem">Browsing and contacting providers on Servify is completely free.</div>
       </div>`;
   }
 }

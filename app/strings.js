@@ -3,6 +3,8 @@
    listing = iklan · customer = pelanggan · provider = penyedia · enquiry = pertanyaan · chat = sembang
    verified = disahkan · trial = tempoh percubaan · lead = prospek · save = simpan */
 window.STR_MS = {
+  'Account status': 'Status akaun', 'Active · Servify is free to use': 'Aktif · Servify percuma digunakan',
+  'Free to use': 'Percuma digunakan', 'No card, no fees and no commission.': 'Tiada kad, tiada yuran dan tiada komisen.',
   'Report this review': 'Laporkan ulasan ini',
   'Read the Service Provider Agreement': 'Baca Perjanjian Penyedia Perkhidmatan',
   'My service isn’t listed – suggest a category': 'Perkhidmatan saya tiada – cadangkan kategori',
