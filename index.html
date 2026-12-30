@@ -1372,8 +1372,8 @@ function safeRedirect(url){try{const u=new URL(url,window.location.origin);if(u.
 <div class="modal-overlay payment-modal" id="payment-modal" onclick="closeModal('payment-modal')">
   <div class="modal" onclick="event.stopPropagation()" style="max-width:460px">
     <button class="modal-close" onclick="closeModal('payment-modal')" aria-label="Close">✕</button>
-    <div class="modal-title">Servify is free right now</div>
-    <p class="modal-sub">We're in free beta</p>
+    <div class="modal-title">Servify is free</div>
+    <p class="modal-sub">Free to use</p>
     <p style="color:var(--muted);font-size:0.9rem;line-height:1.6;margin:10px 0 18px">Servify is free to use. Your listings stay live at no cost, with no fees and no commission.</p>
     <button class="btn btn-accent" style="width:100%;justify-content:center;padding:14px" onclick="closeModal('payment-modal')">Got it</button>
     <div style="display:none">
@@ -2824,6 +2824,7 @@ function dismissTrialBar() {
 }
 
 async function showTrialBar() {
+  return; // Servify is free: no trial or plan bar (30 Dec 2026)
   const state = await getTrialState();
   if (!state || state.role !== 'provider') return; // Only show to providers
   const bar = document.getElementById('trial-warning-bar');

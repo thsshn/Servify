@@ -1361,6 +1361,7 @@ window.SERVIFY_MS({
  "for every provider": "untuk semua penyedia",
  "Servify is free to use. There are no fees and no commission, and customers contact you directly.": "Servify percuma digunakan. Tiada yuran dan tiada komisen, dan pelanggan menghubungi anda terus.",
  "Servify is free": "Servify percuma",
+ "Servify is free to use for providers and customers, with no fees and no commission.": "Servify percuma untuk penyedia dan pelanggan, tanpa yuran dan tanpa komisen.",
  "No fees and no commission": "Tiada yuran dan tiada komisen",
  "Is Servify free?": "Adakah Servify percuma?",
  "Yes. Servify is free to use for providers and customers, with no fees and no commission.": "Ya. Servify percuma untuk penyedia dan pelanggan, tanpa yuran dan tanpa komisen.",

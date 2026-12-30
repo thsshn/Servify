@@ -38,7 +38,7 @@ window.STR_MS = {
   'Choose a new password that is different from your current one.': 'Pilih kata laluan baharu yang berbeza daripada kata laluan semasa.',
   'Your current password is wrong.': 'Kata laluan semasa anda salah.',
   'We’re onboarding our first verified providers': 'Kami sedang menerima penyedia pertama yang disahkan',
-  'Every provider is MyKad-checked before going live, so listings appear here soon. Offer a service? Be one of the first — it’s free during our beta.': 'Setiap penyedia disemak MyKad sebelum disiarkan, jadi iklan akan muncul di sini tidak lama lagi. Ada perkhidmatan untuk ditawarkan? Jadilah antara yang terawal — percuma semasa beta kami.',
+  'Every provider is MyKad-checked before going live, so listings appear here soon. Offer a service? Be one of the first — it’s free.': 'Setiap penyedia disemak MyKad sebelum disiarkan, jadi iklan akan muncul di sini tidak lama lagi. Ada perkhidmatan untuk ditawarkan? Jadilah antara yang terawal — ia percuma.',
   'List my service free': 'Iklankan perkhidmatan saya secara percuma',
   'This permanently deletes your profile, listings, photos and saved services. It can’t be undone.': 'Ini memadam profil, iklan, gambar dan perkhidmatan yang disimpan anda secara kekal. Ia tidak boleh dibatalkan.',
   'Save services, contact providers and get updates on your requests.': 'Simpan perkhidmatan, hubungi penyedia dan dapatkan maklumat terkini tentang permintaan anda.',
@@ -116,7 +116,7 @@ window.STR_MS = {
   'Only customers who contacted this provider through Servify can leave a review (you can review 1 hour after contacting them).': 'Hanya pelanggan yang menghubungi penyedia ini melalui Servify boleh memberi ulasan (anda boleh mengulas 1 jam selepas menghubungi mereka).',
   'You have already reported this listing recently': 'Anda sudah melaporkan iklan ini baru-baru ini', 'Too many messages — please try again in a few minutes': 'Terlalu banyak mesej — cuba lagi dalam beberapa minit',
   'You\'ve sent 5 requests today. We\'ll reply to those first.': 'Anda sudah menghantar 5 permintaan hari ini. Kami akan membalasnya dahulu.',
-  'Your trial or subscription has ended — renew to resume this listing': 'Tempoh percubaan atau langganan anda sudah tamat — perbaharui untuk menyambung semula iklan ini',
+  
   'You can add up to 8 photos': 'Anda boleh menambah sehingga 8 gambar', 'Invalid photo': 'Gambar tidak sah',
   'IC number must be 12 digits (e.g. 900101-08-1234)': 'Nombor MyKad mesti 12 digit (cth. 900101-08-1234)', 'You must be 18 or older to register as a service provider': 'Anda mesti berumur 18 tahun ke atas untuk mendaftar sebagai penyedia',
   'This IC is already linked to another Servify account. Contact support if this is a mistake.': 'MyKad ini sudah dikaitkan dengan akaun Servify lain. Hubungi sokongan jika ini satu kesilapan.',
@@ -191,20 +191,20 @@ window.STR_MS = {
   'Awaiting approval': 'Menunggu kelulusan',
   'Not active': 'Belum aktif',
   'Activate your provider account': 'Aktifkan akaun penyedia anda',
-  'Verify your MyKad to activate your account. Your free trial starts when your first listing goes live.': 'Sahkan MyKad anda untuk mengaktifkan akaun. Percubaan percuma bermula apabila iklan pertama anda disiarkan.',
+  
   'Your MyKad is being checked': 'MyKad anda sedang disemak',
-  'We’ll activate your account once it’s approved. Your free trial starts when your first listing goes live.': 'Kami akan aktifkan akaun anda sebaik sahaja diluluskan. Percubaan percuma bermula apabila iklan pertama anda disiarkan.',
+  
   '30 days free': 'Percuma 30 hari',
   
   'Your account isn’t active yet. You can prepare listings now — they go live after we approve your MyKad.': 'Akaun anda belum aktif. Anda boleh sediakan iklan sekarang — iklan akan disiarkan selepas kami meluluskan MyKad anda.',
   'Your account isn’t active yet. Verify your MyKad first — listings only go live after we approve it.': 'Akaun anda belum aktif. Sahkan MyKad anda dahulu — iklan hanya disiarkan selepas kami meluluskannya.',
   'Verify now': 'Sahkan sekarang',
-  'Your free trial only starts when your first listing goes live, so you don’t lose any days waiting.': 'Percubaan percuma hanya bermula apabila iklan pertama anda disiarkan, jadi anda tidak rugi walau sehari pun.',
-  'Your provider account is now active. Post your first listing: your 30-day free trial starts the day it goes live.': 'Akaun penyedia anda kini aktif. Siarkan iklan pertama anda: percubaan percuma 30 hari bermula pada hari ia disiarkan.',
-  'Free trial · starts when your first listing goes live': 'Percubaan percuma · bermula apabila iklan pertama disiarkan',
+  
+  
+  
   
   'Tell customers who you are. Next you’ll verify your MyKad — we activate your account once it’s approved.': 'Perkenalkan diri anda kepada pelanggan. Seterusnya anda akan mengesahkan MyKad — kami aktifkan akaun anda sebaik sahaja ia diluluskan.',
-  'Your provider account is now active. Your 30-day free trial starts today.': 'Akaun penyedia anda kini aktif. Tempoh percubaan percuma 30 hari anda bermula hari ini.',
+  
   // home
   'Hi {name} 👋': 'Hai {name} 👋', 'Welcome 👋': 'Selamat datang 👋', 'What do you need done today?': 'Apa yang anda perlukan hari ini?',
   'Search cleaning, aircond, tuition…': 'Cari cuci rumah, aircond, tuisyen…', 'All Malaysia': 'Seluruh Malaysia', 'All of Malaysia': 'Seluruh Malaysia',
@@ -228,7 +228,7 @@ window.STR_MS = {
   'Browse services': 'Lihat perkhidmatan', 'IC verified': 'MyKad disahkan', 'SSM registered': 'Berdaftar SSM', 'Registered business': 'Perniagaan berdaftar', 'Founding provider': 'Penyedia perintis', 'Sample listing': 'Iklan contoh',
   '{n} views': '{n} tontonan', 'This is your listing. Customers see it like this.': 'Ini iklan anda. Begini rupanya di mata pelanggan.',
   'View profile and other services': 'Lihat profil dan perkhidmatan lain', 'About this service': 'Tentang perkhidmatan ini', 'Read more': 'Baca lagi',
-  'Keep chats in Servify. Never pay a full deposit before meeting the provider or seeing their work. Report anything suspicious.': 'Teruskan sembang dalam Servify. Jangan bayar deposit penuh sebelum berjumpa penyedia atau melihat hasil kerja mereka. Laporkan apa-apa yang mencurigakan.',
+  
   'Reviews': 'Ulasan', 'Write a review': 'Tulis ulasan', 'No reviews yet. Customers who contact this provider through Servify can leave one.': 'Belum ada ulasan. Pelanggan yang menghubungi penyedia ini melalui Servify boleh memberi ulasan.',
   'See all {n} reviews': 'Lihat kesemua {n} ulasan', 'More from {name}': 'Lagi daripada {name}', 'Report this listing': 'Laporkan iklan ini', 'Call': 'Telefon', 'Chat': 'Sembang',
   'Usually replies within {n} min': 'Biasanya membalas dalam {n} minit', 'Usually replies within {n} h': 'Biasanya membalas dalam {n} jam', 'Usually replies within a day': 'Biasanya membalas dalam sehari',
@@ -276,11 +276,11 @@ window.STR_MS = {
   'Sign in to Servify': 'Log masuk ke Servify', 'Save services, chat with providers and get updates on your requests.': 'Simpan perkhidmatan, bersembang dengan penyedia dan terima kemas kini tentang permintaan anda.',
   'Safety tips': 'Tip keselamatan', 'About Servify': 'Tentang Servify', 'Staff': 'Kakitangan', 'Phone verified': 'Telefon disahkan', 'Earn with Servify': 'Jana pendapatan dengan Servify',
   'Offer your service': 'Tawarkan perkhidmatan anda', 'Activity': 'Aktiviti', '{n} services': '{n} perkhidmatan', 'My enquiries': 'Pertanyaan saya', 'Requests you’ve sent to providers': 'Permintaan yang anda hantar kepada penyedia',
-  'My business': 'Perniagaan saya', 'My listings': 'Iklan saya', 'Customer leads': 'Prospek pelanggan', 'Business profile': 'Profil perniagaan', 'IC verification': 'Pengesahan MyKad', 'Plan & billing': 'Pelan & bil',
+  'My business': 'Perniagaan saya', 'My listings': 'Iklan saya', 'Customer leads': 'Prospek pelanggan', 'Business profile': 'Profil perniagaan', 'IC verification': 'Pengesahan MyKad', 
   'Open admin console': 'Buka konsol admin', 'Opens in your browser': 'Dibuka dalam pelayar', 'Help & settings': 'Bantuan & tetapan', 'Help & support': 'Bantuan & sokongan', 'Account & privacy': 'Akaun & privasi',
   'Sign out': 'Log keluar', 'Sign out?': 'Log keluar?', 'You can sign back in any time.': 'Anda boleh log masuk semula bila-bila masa.', 'Signed out': 'Telah log keluar',
-  'Live listings': 'Iklan aktif', 'In review': 'Dalam semakan', 'New leads': 'Prospek baharu', 'Your plan': 'Pelan anda',
-  'Pro · paid until {d}': 'Pro · dibayar hingga {d}', 'Payment failed': 'Pembayaran gagal', 'Plan ended': 'Pelan sudah tamat', 'Free trial · {n} days left': 'Percubaan percuma · tinggal {n} hari', 'Trial ended': 'Tempoh percubaan tamat', 'Free trial': 'Percubaan percuma',
+  'Live listings': 'Iklan aktif', 'In review': 'Dalam semakan', 'New leads': 'Prospek baharu', 
+   'Payment failed': 'Pembayaran gagal',    
   'Edit profile': 'Sunting profil', 'Phone number': 'Nombor telefon', 'Only shared with providers you contact.': 'Hanya dikongsi dengan penyedia yang anda hubungi.', 'Area': 'Kawasan', 'Choose your area': 'Pilih kawasan anda',
   'To change your email, contact support.': 'Untuk menukar e-mel, hubungi sokongan.', 'Save changes': 'Simpan perubahan', 'Enter a valid Malaysian phone number, e.g. 012-345 6789.': 'Masukkan nombor telefon Malaysia yang sah, cth. 012-345 6789.',
   'Email updates': 'Kemas kini melalui e-mel', 'Enquiries, listing updates and replies': 'Pertanyaan, kemas kini iklan dan balasan', 'Security': 'Keselamatan', 'Change password': 'Tukar kata laluan',
@@ -288,19 +288,19 @@ window.STR_MS = {
   'Delete my account': 'Padam akaun saya', 'At least 8 characters with a capital letter, a small letter and a number.': 'Sekurang-kurangnya 8 aksara dengan huruf besar, huruf kecil dan nombor.',
   'Sign out everywhere?': 'Log keluar di semua tempat?', 'You’ll be signed out on every phone and computer, including this one.': 'Anda akan dilog keluar daripada semua telefon dan komputer, termasuk peranti ini.', 'Sign out everywhere': 'Log keluar di semua tempat',
   'Your data file is downloading': 'Fail data anda sedang dimuat turun', 'Delete your account?': 'Padam akaun anda?',
-  'This permanently deletes your profile, listings, photos, saved services and chats. It can’t be undone. Active subscriptions are not refunded.': 'Tindakan ini akan memadam profil, iklan, gambar, simpanan dan sembang anda secara kekal. Ia tidak boleh dibatalkan. Langganan aktif tidak akan dipulangkan.',
+  
   'Type <strong>DELETE</strong> to confirm': 'Taip <strong>DELETE</strong> untuk mengesahkan', 'Delete forever': 'Padam selama-lamanya', 'Your account has been deleted.': 'Akaun anda telah dipadam.',
   'Blocked people can’t message you.': 'Orang yang disekat tidak boleh menghantar mesej kepada anda.', 'Blocked user {n}': 'Pengguna disekat {n}', 'Blocked {when}': 'Disekat {when}',
   'No one blocked': 'Tiada sesiapa disekat', 'You can block someone from a chat or their profile.': 'Anda boleh menyekat seseorang melalui sembang atau profil mereka.',
   'Enquiry': 'Pertanyaan', 'Provider replied': 'Penyedia telah membalas', 'Waiting for reply': 'Menunggu balasan', 'No enquiries yet': 'Belum ada pertanyaan', 'When you contact a provider, it’s tracked here.': 'Apabila anda menghubungi penyedia, ia direkodkan di sini.',
 
   // help
-  'My account': 'Akaun saya', 'A listing': 'Sesuatu iklan', 'Payments & plan': 'Pembayaran & pelan', 'Problem with a provider': 'Masalah dengan penyedia', 'Safety concern': 'Isu keselamatan', 'Privacy & my data': 'Privasi & data saya',
+  'My account': 'Akaun saya', 'A listing': 'Sesuatu iklan',  'Problem with a provider': 'Masalah dengan penyedia', 'Safety concern': 'Isu keselamatan', 'Privacy & my data': 'Privasi & data saya',
   'We’re here to help': 'Kami sedia membantu', 'We usually reply within 24 hours. Urgent safety issues first.': 'Kami biasanya membalas dalam 24 jam. Isu keselamatan yang mendesak diutamakan.',
   'Contact support': 'Hubungi sokongan', 'Common questions': 'Soalan lazim', 'Your requests': 'Permintaan anda', 'You haven’t contacted support yet.': 'Anda belum pernah menghubungi sokongan.',
   'Solved': 'Selesai', 'Waiting for you': 'Menunggu anda', 'Open': 'Dibuka', 'Servify Support': 'Sokongan Servify',
   'How do I know a provider is real?': 'Bagaimana saya tahu penyedia itu tulen?',
-  'Look for the green Verified badge. It means our team checked their MyKad (and SSM for businesses). Read reviews and chat before you pay.': 'Cari lencana hijau Disahkan. Ini bermakna pasukan kami telah menyemak MyKad mereka (dan SSM untuk perniagaan). Baca ulasan dan bersembang dahulu sebelum membayar.',
+  
   'Is Servify free for customers?': 'Adakah Servify percuma untuk pelanggan?', 'Yes. Searching, chatting and contacting providers is completely free.': 'Ya. Mencari, bersembang dan menghubungi penyedia adalah percuma sepenuhnya.',
   'How do I list my service?': 'Bagaimana saya mengiklankan perkhidmatan saya?', 'Tap “Offer” at the bottom, create your listing and verify your IC. Your first 30 days are free.': 'Ketik “Tawar” di bahagian bawah, buat iklan anda dan sahkan MyKad anda. 30 hari pertama adalah percuma.',
   'Someone asked me to pay a deposit. Is it safe?': 'Ada orang minta saya bayar deposit. Selamatkah?',
@@ -319,13 +319,13 @@ window.STR_MS = {
   'Check a bank account or phone number on <a class="link" href="https://semakmule.rmp.gov.my" target="_blank" rel="noopener">Semak Mule (PDRM)</a> before paying.': 'Semak akaun bank atau nombor telefon di <a class="link" href="https://semakmule.rmp.gov.my" target="_blank" rel="noopener">Semak Mule (PDRM)</a> sebelum membuat bayaran.',
   'In an emergency, call 999.': 'Dalam kecemasan, hubungi 999.', 'Report a problem': 'Laporkan masalah',
   'Servify connects Malaysians with identity-checked local service providers — cleaners, tutors, aircond technicians, caterers and more.': 'Servify menghubungkan rakyat Malaysia dengan penyedia perkhidmatan tempatan yang identitinya telah disemak — tukang cuci, guru tuisyen, juruteknik aircond, katering dan banyak lagi.',
-  'Version {v}': 'Versi {v}', 'Refund Policy': 'Dasar Bayaran Balik',
+  'Version {v}': 'Versi {v}', 
 
   // provider
   'Get customers near you': 'Dapatkan pelanggan berhampiran anda', 'Cleaners, tutors, technicians, caterers, makeup artists — if you offer a service, Servify brings you customers.': 'Tukang cuci, guru tuisyen, juruteknik, katering, jurusolek — jika anda menawarkan perkhidmatan, Servify bawakan pelanggan kepada anda.',
   'Free for 30 days': 'Percuma 30 hari', 'Verified badge': 'Lencana Disahkan', 'Verify your MyKad once and stand out from the crowd.': 'Sahkan MyKad sekali sahaja dan menonjol berbanding yang lain.',
   'Customers message you directly': 'Pelanggan terus menghubungi anda', 'Chat in the app or get WhatsApp enquiries.': 'Bersembang dalam aplikasi atau terima pertanyaan melalui WhatsApp.', 'See your results': 'Pantau prestasi anda', 'Track views, leads and jobs won.': 'Jejak tontonan, prospek dan kerja yang diperoleh.',
-  'Start my free trial': 'Mulakan percubaan percuma', 'Create a provider account': 'Daftar akaun penyedia', 'By continuing you agree to the Servify provider terms.': 'Dengan meneruskan, anda bersetuju dengan terma penyedia Servify.',
+   'Create a provider account': 'Daftar akaun penyedia', 'By continuing you agree to the Servify provider terms.': 'Dengan meneruskan, anda bersetuju dengan terma penyedia Servify.',
   'You’re a provider now. Let’s create your first listing!': 'Anda kini penyedia. Jom buat iklan pertama anda!', 'Live': 'Aktif', 'Needs changes': 'Perlu dibetulkan', 'Suspended': 'Digantung', 'Paused': 'Dihentikan sementara',
   'Your IC is being checked. Listings go live once it’s approved (usually within 24 hours).': 'MyKad anda sedang disemak. Iklan akan disiarkan sebaik sahaja diluluskan (biasanya dalam 24 jam).',
   'Verify your IC so your listings can go live. It takes 2 minutes.': 'Sahkan MyKad anda supaya iklan boleh disiarkan. Hanya ambil masa 2 minit.',
@@ -335,7 +335,7 @@ window.STR_MS = {
   'Listing not found': 'Iklan tidak dijumpai', 'Edit listing': 'Sunting iklan', 'Changing the text, price or photos sends your listing for a quick review before it’s live again.': 'Mengubah teks, harga atau gambar akan menghantar iklan anda untuk semakan ringkas sebelum disiarkan semula.',
   'Photos': 'Gambar', 'up to 8': 'sehingga 8', 'Real photos of your work get 3× more enquiries. No contact details or watermarks with phone numbers.': 'Gambar sebenar hasil kerja anda menarik 3× lebih banyak pertanyaan. Jangan letak maklumat hubungan atau tera air dengan nombor telefon.',
   'Title': 'Tajuk', 'e.g. Aircond servicing & chemical wash — Shah Alam': 'cth. Servis aircond & cucian kimia — Shah Alam', 'Category': 'Kategori', 'Choose a category': 'Pilih kategori',
-  'Starting price (RM)': 'Harga permulaan (RM)', 'The lowest price a customer would pay. You can give exact quotes in chat.': 'Harga paling rendah yang perlu dibayar pelanggan. Anda boleh beri sebut harga tepat dalam sembang.',
+  'Starting price (RM)': 'Harga permulaan (RM)', 
   'Description': 'Penerangan', 'What’s included, how long it takes, areas you cover, your experience…': 'Apa yang termasuk, berapa lama masa diambil, kawasan liputan, pengalaman anda…',
   'Business or display name': 'Nama perniagaan atau nama paparan', 'WhatsApp / phone number': 'Nombor WhatsApp / telefon', 'Only shown to signed-in customers.': 'Hanya dipaparkan kepada pelanggan yang telah log masuk.',
   'Submit for review': 'Hantar untuk semakan', 'Every listing is checked by our team, usually within a few hours.': 'Setiap iklan disemak oleh pasukan kami, biasanya dalam beberapa jam.',
@@ -360,22 +360,22 @@ window.STR_MS = {
   'Submit for verification': 'Hantar untuk pengesahan', 'Tap to take or choose a photo': 'Ketik untuk ambil atau pilih gambar', 'PDF must be under 10 MB.': 'PDF mesti kurang daripada 10 MB.',
   'Enter your full name exactly as on your MyKad.': 'Masukkan nama penuh tepat seperti dalam MyKad.', 'MyKad number must be 12 digits.': 'Nombor MyKad mesti 12 digit.', 'Please add all the photos.': 'Sila tambah semua gambar.',
   'Enter your business name and SSM number.': 'Masukkan nama perniagaan dan nombor SSM anda.', 'Please tick the consent box.': 'Sila tandakan kotak persetujuan.', 'Upload failed: {m}': 'Muat naik gagal: {m}',
-  'Submitted! We’ll let you know within 24 hours.': 'Dihantar! Kami akan maklumkan dalam masa 24 jam.', 'Current plan': 'Pelan semasa',
-  'Paid until': 'Dibayar hingga',
+  'Submitted! We’ll let you know within 24 hours.': 'Dihantar! Kami akan maklumkan dalam masa 24 jam.', 
+  
   
   
   // Free beta (21 Dec 2026)
-  "Tap “Offer” at the bottom, create your listing and verify your IC. It’s free during our beta.": "Ketik “Tawar” di bawah, buat iklan anda dan sahkan IC anda. Ia percuma semasa beta kami.",
-  "Get customers for your business. Free during our beta.": "Dapatkan pelanggan untuk perniagaan anda. Percuma semasa beta kami.",
-  "List your service free during our beta.": "Iklankan perkhidmatan anda secara percuma semasa beta kami.",
-  "Verify your MyKad to activate your account. Listing is free during our beta.": "Sahkan MyKad anda untuk mengaktifkan akaun. Mengiklan adalah percuma semasa beta kami.",
-  "We’ll activate your account once it’s approved. Listing is free during our beta.": "Kami akan aktifkan akaun anda sebaik sahaja ia diluluskan. Mengiklan adalah percuma semasa beta kami.",
-  "Free during our beta": "Percuma semasa beta kami",
-  "No card, no payment. We’ll tell you about pricing well before the beta ends.": "Tiada kad, tiada bayaran. Kami akan maklumkan tentang harga jauh sebelum beta tamat.",
+  "Tap “Offer” at the bottom, create your listing and verify your IC. It’s free.": "Ketik “Tawar” di bawah, buat iklan anda dan sahkan IC anda. Ia percuma.",
+  "Get customers for your business. It’s free.": "Dapatkan pelanggan untuk perniagaan anda. Ia percuma.",
+  "List your service for free.": "Iklankan perkhidmatan anda secara percuma.",
+  "Verify your MyKad to activate your account. Listing is free.": "Sahkan MyKad anda untuk mengaktifkan akaun. Pengiklanan adalah percuma.",
+  "We’ll activate your account once it’s approved. Listing is free.": "Kami akan aktifkan akaun anda sebaik sahaja ia diluluskan. Pengiklanan adalah percuma.",
+  
+  
   "List my service free": "Iklankan perkhidmatan saya secara percuma",
-  "Servify is free during our beta.": "Servify percuma semasa beta kami.",
-  "Free during beta · unlimited enquiries · Verified badge · up to 30 listings": "Percuma semasa beta · pertanyaan tanpa had · lencana Disahkan · sehingga 30 iklan",
-  "Nothing to pay. Before any fee starts, we’ll email you the price and the date at least 30 days ahead.": "Tiada apa-apa untuk dibayar. Sebelum sebarang yuran bermula, kami akan e-mel anda harga dan tarikhnya sekurang-kurangnya 30 hari lebih awal.",
+  
+  
+  
 };
 // Dynamic server text (notifications, errors with names) → Malay
 window.STR_MS_PATTERNS = [

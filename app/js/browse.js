@@ -105,7 +105,7 @@ export async function home() {
     <div id="provstrip"></div>
     <div class="section"><div class="hscroll">
       <a class="promo a" href="#/explore?verified=1"><div><h3>${esc(t('Only IC-verified providers'))}</h3><p>${esc(t('Look for the green Verified badge — we check every MyKad.'))}</p></div><span class="em">🛡️</span></a>
-      <a class="promo b" href="#${S.profile && S.profile.role === 'provider' ? '/listing-edit/new' : '/become-provider'}"><div><h3>${esc(t('Got a skill? Get customers.'))}</h3><p>${esc(t('List your service free during our beta.'))}</p></div><span class="em">💼</span></a>
+      <a class="promo b" href="#${S.profile && S.profile.role === 'provider' ? '/listing-edit/new' : '/become-provider'}"><div><h3>${esc(t('Got a skill? Get customers.'))}</h3><p>${esc(t('List your service for free.'))}</p></div><span class="em">💼</span></a>
       <a class="promo c" href="#/safety"><div><h3>${esc(t('Stay safe'))}</h3><p>${esc(t('Never pay a deposit to someone you haven’t checked.'))}</p></div><span class="em">✅</span></a>
     </div></div>
     <div id="recent"></div>
@@ -131,7 +131,7 @@ export async function home() {
   if (ver.length) $('#verified').innerHTML = `<div class="section"><div class="section-h"><h2>${esc(t('Verified providers'))}</h2><a href="#/explore?verified=1">${esc(t('See all'))}</a></div><div class="hscroll">${ver.map((l) => card(l, r[l.id])).join('')}</div></div>`;
   $('#fresh').innerHTML = list.length ? `<div class="grid2">${list.slice(0, 12).map((l) => card(l, r[l.id])).join('')}</div>`
     : S.loc ? `<div class="empty"><div class="em">🔎</div><h3>${esc(t('Nothing here yet'))}</h3><p>${esc(t('No listings in {loc} yet. Try all of Malaysia.', { loc: S.loc }))}</p><button class="btn" id="allmy">${esc(t('Show all of Malaysia'))}</button></div>`
-    : `<div class="empty"><div class="em">🚀</div><h3>${esc(t('We’re onboarding our first verified providers'))}</h3><p>${esc(t('Every provider is MyKad-checked before going live, so listings appear here soon. Offer a service? Be one of the first — it’s free during our beta.'))}</p><a class="btn primary" href="#${S.profile && S.profile.role === 'provider' ? '/listing-edit/new' : '/become-provider'}">${esc(t('List my service free'))}</a></div>`;
+    : `<div class="empty"><div class="em">🚀</div><h3>${esc(t('We’re onboarding our first verified providers'))}</h3><p>${esc(t('Every provider is MyKad-checked before going live, so listings appear here soon. Offer a service? Be one of the first — it’s free.'))}</p><a class="btn primary" href="#${S.profile && S.profile.role === 'provider' ? '/listing-edit/new' : '/become-provider'}">${esc(t('List my service free'))}</a></div>`;
   const allmy = $('#allmy'); if (allmy) allmy.onclick = () => { S.loc = ''; localStorage.setItem('servify_loc', ''); home(); };
   // recently viewed
   const rec = S.recent.slice(0, 10);
@@ -153,8 +153,8 @@ async function providerStrip() {
   const el = $('#provstrip'); if (!el) return;
   const rows = ls.data || [], live = rows.filter((x) => x.status === 'active').length, review = rows.filter((x) => x.status === 'pending').length, fix = rows.filter((x) => x.status === 'rejected').length;
   const k = kv.data && kv.data[0] && kv.data[0].status;
-  const todo = k !== 'approved' && k !== 'pending' ? [`#/verify`, '🛡️', t('Activate your provider account'), t('Verify your MyKad to activate your account. Listing is free during our beta.')]
-    : k === 'pending' ? ['#/verify', '⏳', t('Your MyKad is being checked'), t('We\u2019ll activate your account once it\u2019s approved. Listing is free during our beta.')]
+  const todo = k !== 'approved' && k !== 'pending' ? [`#/verify`, '🛡️', t('Activate your provider account'), t('Verify your MyKad to activate your account. Listing is free.')]
+    : k === 'pending' ? ['#/verify', '⏳', t('Your MyKad is being checked'), t('We\u2019ll activate your account once it\u2019s approved. Listing is free.')]
     : !rows.length ? ['#/listing-edit/new', '📋', t('Create your first listing'), t('Customers can\u2019t find you yet')]
     : fix ? ['#/my-listings', '✏️', t('{n} listing needs changes', { n: fix }), t('Fix it and send it back for review')]
     : (ct.count || 0) ? ['#/leads', '📩', t('{n} new customer leads', { n: ct.count }), t('Reply fast — customers pick whoever answers first')] : null;
