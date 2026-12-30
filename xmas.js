@@ -1,4 +1,6 @@
-/* Servify seasonal theme. Christmas until 31 Dec 2026, then New Year (fireworks, confetti, party hat) from 1 to 7 Jan 2027 (Malaysia time), then nothing.
+/* Servify seasonal theme. Christmas until 31 Dec 2026, with a live "2027 in hh:mm:ss" countdown all day on 31 Dec.
+   At midnight the page switches straight to New Year (fireworks, confetti, party hat, gold/orange bunting under the top bar,
+   faint "2027" watermark) from 1 to 7 Jan 2027 (Malaysia time), then nothing. Previews: ?theme=countdown, ?theme=newyear, ?theme=xmas.
    Christmas theme: Santa hat on the logo, twinkling lights under the menu bar,
    Santa's sleigh and reindeer flying across the top, a faint "Merry Christmas" watermark,
    gentle snow and a short greeting. Switches itself off after 31 Dec 2026 (Malaysia time). */
@@ -9,10 +11,13 @@
   try {
     var END = Date.UTC(2026, 11, 31, 16, 0, 0);   // 1 Jan 2027 00:00 MYT: Christmas ends, New Year starts
     var NY_END = Date.UTC(2027, 0, 7, 16, 0, 0);  // 8 Jan 2027 00:00 MYT: New Year theme ends
-    var q = (location.search.match(/[?&]theme=(xmas|newyear)/) || [])[1]; // preview: ?theme=newyear
+    var CD_START = Date.UTC(2026, 11, 30, 16, 0, 0); // 31 Dec 2026 00:00 MYT: New Year countdown starts
+    var q = (location.search.match(/[?&]theme=(xmas|newyear|countdown)/) || [])[1]; // preview: ?theme=newyear or ?theme=countdown (15-second countdown)
     var now = Date.now();
     if (q === 'newyear' || (!q && now >= END && now < NY_END)) { newYear(); return; }
-    if (q !== 'xmas' && now >= END) return;
+    if (q !== 'xmas' && q !== 'countdown' && now >= END) return;
+    var cdOn = q === 'countdown' || (!q && now >= CD_START && now < END);
+    var xmasOff = false;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var ms = (document.documentElement.lang || '').toLowerCase().indexOf('ms') === 0 ||
       (function () { try { return localStorage.getItem('servify_lang') === 'ms'; } catch (e) { return false; } })();
@@ -109,7 +114,7 @@
 
     onReady(function () {
       // 1. Santa hat on every Servify logo
-      function hats() { document.querySelectorAll(SV_LOGOS).forEach(function (el) {
+      function hats() { if (xmasOff) return; document.querySelectorAll(SV_LOGOS).forEach(function (el) {
         if (el.querySelector('.sv-xmas-hat')) return;
         if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
         if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
@@ -135,7 +140,8 @@
 
       // 4. Greeting (once per visit)
       var seen = false; try { seen = sessionStorage.getItem('sv_xmas_bar') === '1'; } catch (e) {}
-      if (!seen) {
+      if (cdOn) countdown();
+      if (!seen && !cdOn) {
         var bar = document.createElement('div');
         bar.className = 'sv-xmas-bar'; bar.setAttribute('role', 'status');
         bar.innerHTML = '<span>🎄 ' + (ms ? 'Selamat Hari Krismas daripada Servify! 🎅' : 'Merry Christmas from Servify! 🎅') + '</span><button type="button" aria-label="Close">✕</button>';
@@ -179,7 +185,39 @@
       requestAnimationFrame(tick);
     });
 
-    function newYear() {
+    // 31 Dec: live countdown to 2027. At midnight the Christmas decorations go and the New Year show starts on the spot.
+    function countdown() {
+      var target = q === 'countdown' ? Date.now() + 15000 : END;
+      var cs = document.createElement('style');
+      cs.textContent = '.sv-cd{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9002;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;' +
+        'background:linear-gradient(135deg,#1c0d05,#3d2c12);color:#fff;border:2px solid #ffd166;box-shadow:0 8px 24px rgba(0,0,0,.28);font:600 13px/1.2 inherit;max-width:calc(100% - 32px)}' +
+        '.sv-cd b{font:800 17px/1 Syne,system-ui,sans-serif;color:#ffd166;font-variant-numeric:tabular-nums;letter-spacing:.02em}' +
+        '.sv-cd button{background:rgba(255,209,102,.2);border:0;color:#ffd166;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;flex:none}' +
+        '.sv-cd.final b{color:#e8521a;animation:svCdP .5s ease-in-out infinite alternate}@keyframes svCdP{to{transform:scale(1.18)}}' +
+        (SV_APP ? '.sv-cd{top:auto;bottom:96px}' : '') + '@media(max-width:700px){.sv-cd{top:76px}' + (SV_APP ? '.sv-cd{top:auto}' : '') + '}';
+      document.head.appendChild(cs);
+      var cd = document.createElement('div'); cd.className = 'sv-cd'; cd.setAttribute('aria-hidden', 'true');
+      cd.innerHTML = '<span>🎆 ' + (ms ? 'Tahun Baru 2027 dalam' : '2027 in') + '</span><b>--:--:--</b><button type="button" aria-label="Close">✕</button>';
+      var hidden = false; try { hidden = sessionStorage.getItem('sv_cd') === '1'; } catch (e) {}
+      if (hidden) cd.style.display = 'none';
+      cd.querySelector('button').onclick = function () { cd.style.display = 'none'; try { sessionStorage.setItem('sv_cd', '1'); } catch (e) {} };
+      document.body.appendChild(cd);
+      var t = cd.querySelector('b');
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function upd() {
+        var s = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+        t.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
+        if (s <= 10) cd.classList.add('final');
+        if (s === 0) {
+          clearInterval(iv); xmasOff = true;
+          document.querySelectorAll('.sv-cd, [class^="sv-xmas"], [class*=" sv-xmas"]').forEach(function (e) { e.remove(); });
+          newYear(true);
+        }
+      }
+      var iv = setInterval(upd, 1000); upd();
+    }
+
+    function newYear(live) {
       var reduce2 = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var ms2 = (document.documentElement.lang || '').toLowerCase().indexOf('ms') === 0 ||
         (function () { try { return localStorage.getItem('servify_lang') === 'ms'; } catch (e) { return false; } })();
@@ -190,7 +228,27 @@
         '.sv-ny-fx{position:fixed;inset:0;pointer-events:none;z-index:9000}' +
         '.sv-ny-bar{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9001;background:linear-gradient(135deg,#1a1208,#3d2c12);color:#ffd166;font:700 14px/1.3 inherit;padding:10px 12px 10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);border:2px solid #ffd166}' +
         '.sv-ny-bar button{background:rgba(255,209,102,.2);border:0;color:#ffd166;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;flex:none}' +
+        '.sv-ny-flags{position:absolute;left:0;right:0;bottom:-15px;height:18px;pointer-events:none;z-index:5;overflow:hidden}.sv-ny-flags svg{display:block;width:100%;height:18px}' +
+        '.sv-ny-flag{transform-box:fill-box;transform-origin:top center;animation:svFlag 2.4s ease-in-out infinite alternate}@keyframes svFlag{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}' +
+        '.sv-ny-mark{position:fixed;inset:0;pointer-events:none;z-index:1;display:flex;flex-direction:column;justify-content:space-around;align-items:center;overflow:hidden;' +
+          'font-family:Syne,sans-serif;font-weight:800;letter-spacing:-.04em;color:#e8521a;opacity:.05;mix-blend-mode:multiply;user-select:none}' +
+        '.sv-ny-mark span{display:block;white-space:nowrap;font-size:clamp(60px,14vw,220px);line-height:1;transform:rotate(-8deg)}.sv-ny-mark span:nth-child(2){margin-left:22vw}' +
         '@media(max-width:700px){.sv-ny-hat{width:26px;height:30px;left:-9px;top:-14px}.sv-ny-bar{top:76px;font-size:13px}}';
+      // gold-and-orange party bunting under the top bar
+      function flagsSvg(width) {
+        var cols = ['#e8521a', '#ffd166', '#1c0d05', '#ffd166'], step = 26, n = Math.ceil(width / step) + 1, wire = 'M0 2 ', flags = '';
+        for (var i = 0; i < n; i++) {
+          var x = i * step;
+          wire += 'Q' + (x + step / 2) + ' 6 ' + (x + step) + ' 2 ';
+          flags += '<path class="sv-ny-flag" style="animation-delay:' + (-(i % 4) * 0.6).toFixed(1) + 's" d="M' + (x + 5) + ' 3 L' + (x + 21) + ' 3 L' + (x + 13) + ' 17 Z" fill="' + cols[i % 4] + '"/>';
+        }
+        return '<svg viewBox="0 0 ' + (n * step) + ' 18" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="' + wire + '" stroke="#b08a3e" stroke-width="1.2" fill="none"/>' + flags + '</svg>';
+      }
+      function addFlags(host) {
+        if (!host || host.querySelector('.sv-ny-flags')) return;
+        if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+        var d = document.createElement('div'); d.className = 'sv-ny-flags'; d.innerHTML = flagsSvg(Math.max(innerWidth, 320)); host.appendChild(d);
+      }
       document.head.appendChild(st);
       var HATNY = '<svg class="sv-ny-hat" viewBox="0 0 40 48" aria-hidden="true">' +
         '<path d="M20 4 L36 44 L4 44 Z" fill="#ffd166"/>' +
@@ -204,10 +262,18 @@
           if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
           if (getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
           el.insertAdjacentHTML('afterbegin', HATNY);
-        }); }
+        });
+          if (SV_APP) document.querySelectorAll('.head').forEach(function (h) { if (h.querySelector('.logo')) addFlags(h); });
+        }
         hats(); svWatch(hats);
+        var lg = document.querySelector('.nav-logo');
+        addFlags(lg && lg.closest('nav, header, .topbar, .navbar'));
+        if (!document.querySelector('.sv-ny-mark')) {
+          var mk = document.createElement('div'); mk.className = 'sv-ny-mark'; mk.setAttribute('aria-hidden', 'true');
+          mk.innerHTML = '<span>2027</span><span>2027</span>'; document.body.appendChild(mk);
+        }
         var seen = false; try { seen = sessionStorage.getItem('sv_ny_bar') === '1'; } catch (e) {}
-        if (!seen) {
+        if (live || !seen) {
           var bar = document.createElement('div'); bar.className = 'sv-ny-bar'; bar.setAttribute('role', 'status');
           bar.innerHTML = '<span>🎆 ' + (ms2 ? 'Selamat Tahun Baru 2027 daripada Servify!' : 'Happy New Year 2027 from Servify!') + ' 🎉</span><button type="button" aria-label="Close">✕</button>';
           var done = function () { if (bar.isConnected) bar.remove(); try { sessionStorage.setItem('sv_ny_bar', '1'); } catch (e) {} };
