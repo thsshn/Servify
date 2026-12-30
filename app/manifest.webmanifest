@@ -1,7 +1,7 @@
 {
   "name": "Servify — Trusted local services",
   "short_name": "Servify",
-  "description": "Find MyKad-verified local service providers in Malaysia. Free during our beta.",
+  "description": "Find MyKad-verified local service providers in Malaysia. Free to use.",
   "id": "/app/",
   "start_url": "/app/",
   "scope": "/app/",

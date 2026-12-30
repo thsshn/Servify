@@ -65,6 +65,8 @@ window.STR_MS = {
   'You’re offline': 'Anda di luar talian', 'Ask for price': 'Tanya harga', 'starting price': 'harga bermula', 'Language': 'Bahasa',
 
   // onboarding
+  'Your provider account is now active. You can post your listing now.': 'Akaun penyedia anda kini aktif. Anda boleh siarkan iklan anda sekarang.',
+  'This listing cannot be turned back on right now. Please contact Servify for help.': 'Iklan ini tidak boleh diaktifkan semula sekarang. Sila hubungi Servify untuk bantuan.',
   'Trusted local services, in one app': 'Perkhidmatan tempatan yang dipercayai, dalam satu aplikasi',
   'Cleaners, aircond, tutors, caterers and more — near you, across Malaysia.': 'Tukang cuci, servis aircond, guru tuisyen, katering dan banyak lagi — berhampiran anda, di seluruh Malaysia.',
   'Every provider is MyKad-verified': 'Setiap penyedia disahkan dengan MyKad',
