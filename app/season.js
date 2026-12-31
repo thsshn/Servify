@@ -190,11 +190,12 @@
       var target = q === 'countdown' ? Date.now() + 15000 : END;
       var cs = document.createElement('style');
       cs.textContent = '.sv-cd{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:9002;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;' +
-        'background:linear-gradient(135deg,#1c0d05,#3d2c12);color:#fff;border:2px solid #ffd166;box-shadow:0 8px 24px rgba(0,0,0,.28);font:600 13px/1.2 inherit;max-width:calc(100% - 32px)}' +
+        'background:linear-gradient(135deg,#1c0d05,#3d2c12);color:#fff;border:2px solid #ffd166;box-shadow:0 8px 24px rgba(0,0,0,.28);font:600 13px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;width:max-content;max-width:calc(100vw - 24px);white-space:nowrap;box-sizing:border-box}' +
+        '.sv-cd span{white-space:nowrap}@media(max-width:380px){.sv-cd{gap:7px;padding:6px 8px 6px 12px;font-size:12px}.sv-cd b{font-size:15px}}' +
         '.sv-cd b{font:800 17px/1 Syne,system-ui,sans-serif;color:#ffd166;font-variant-numeric:tabular-nums;letter-spacing:.02em}' +
         '.sv-cd button{background:rgba(255,209,102,.2);border:0;color:#ffd166;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;flex:none}' +
         '.sv-cd.final b{color:#e8521a;animation:svCdP .5s ease-in-out infinite alternate}@keyframes svCdP{to{transform:scale(1.18)}}' +
-        (SV_APP ? '.sv-cd{top:auto;bottom:96px}' : '') + '@media(max-width:700px){.sv-cd{top:76px}' + (SV_APP ? '.sv-cd{top:auto}' : '') + '}';
+        '@media(max-width:700px){.sv-cd{top:76px}}' + (SV_APP ? '.sv-cd{top:calc(env(safe-area-inset-top,0px) + 76px)}' : '');
       document.head.appendChild(cs);
       var cd = document.createElement('div'); cd.className = 'sv-cd'; cd.setAttribute('aria-hidden', 'true');
       cd.innerHTML = '<span>🎆 ' + (ms ? 'Tahun Baru 2027 dalam' : '2027 in') + '</span><b>--:--:--</b><button type="button" aria-label="Close">✕</button>';
